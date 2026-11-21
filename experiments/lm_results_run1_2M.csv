@@ -1,0 +1,25 @@
+model,task,metric,value,subset,notes
+gru_lm,next_word,top1,0.1189,test,40661 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top3,0.2136,test,40661 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top5,0.2715,test,40661 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix1_top3,0.4823,test,40661 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix2_top3,0.587,test,40661 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix3_top3,0.7757,test,40661 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,perplexity,484.7329,test,40661 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top1,0.1072,test_lowoverlap,43222 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top3,0.2013,test_lowoverlap,43222 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top5,0.2584,test_lowoverlap,43222 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix1_top3,0.4695,test_lowoverlap,43222 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix2_top3,0.5678,test_lowoverlap,43222 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix3_top3,0.7551,test_lowoverlap,43222 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,perplexity,549.5996,test_lowoverlap,43222 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top1,0.1165,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top3,0.2104,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,top5,0.2699,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix1_top3,0.4844,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix2_top3,0.5941,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,prefix3_top3,0.7777,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,next_word,perplexity,474.8058,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
+gru_lm,performance,median_latency_ms,0.495,,
+gru_lm,performance,p95_latency_ms,0.513,,
+gru_lm,performance,model_size_mb,16.8,,fp32 checkpoint

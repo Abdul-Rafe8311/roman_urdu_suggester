@@ -1,0 +1,86 @@
+# Central configuration for Phase 1. All paths are relative to the repo root.
+seed: 42
+device: auto            # auto | cpu | cuda | mps
+
+paths:
+  raw_train: train_set.txt
+  raw_val: validation_set.txt
+  raw_test: test_set.txt
+  interim_dir: data/interim
+  processed_dir: data/processed
+  vocab_dir: data/vocab
+  gold_dir: data/gold
+  checkpoints_dir: artifacts/checkpoints
+  models_dir: artifacts/models
+  export_dir: artifacts/export
+  experiments_dir: experiments
+
+data:
+  dataset_version: v1
+  min_words: 2
+  dedupe: true
+  near_dup_trigram_threshold: 0.8   # reported in the data report (leakage)
+
+vocab:
+  min_count: 3
+  max_size: 30000
+  english_size: 5000
+  variant:
+    max_edit_distance: 2
+    min_count_ratio: 0.0
+    review_top_n: 3000
+
+typos:
+  train_pairs: 1000000
+  val_pairs: 50000
+  test_pairs: 50000
+  unchanged_fraction: 0.15
+  seeds: {train: 1, val: 2, test: 3}
+  error_probs:           # relative weights, normalised at use time
+    delete: 0.22
+    insert: 0.10
+    swap: 0.15
+    keyboard: 0.18
+    double: 0.08
+    drop_vowel: 0.15
+    phonetic: 0.12
+  variant_test_size: 1000
+
+ngram:
+  order: 3
+  backoff: 0.4
+  max_train_sentences: 0   # 0 = use all deduped train sentences
+
+lm:
+  emb_dim: 128
+  hidden_dim: 256
+  layers: 1
+  dropout: 0.3
+  context_len: 4
+  lr: 0.002
+  batch_size: 512      # run 1 used 128 / 2M windows / 3 epochs (see experiments/lm_results_run1_2M.csv)
+  epochs: 6
+  patience: 2
+  max_train_samples: 8000000
+  val_samples: 50000
+
+char_scorer:
+  emb_dim: 64
+  hidden_dim: 128
+  lr: 0.001
+  batch_size: 256
+  epochs: 3
+  max_train_pairs: 500000   # of the 1M generated pairs; candidate generation dominates build time
+  negatives: 4
+
+engine:
+  max_edit_distance: 2
+  confidence_threshold: 0.5   # overwritten by validation tuning
+  weights: {char: 1.0, freq: 0.3, ctx: 0.5}
+  target_false_correction_rate: 0.03
+
+eval:
+  test_sentences: 5000
+  typo_rows: 20000
+  prefix_lengths: [1, 2, 3]
+  top_k: [1, 3, 5]

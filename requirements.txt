@@ -1,0 +1,11 @@
+torch>=2.2
+numpy
+PyYAML
+fastapi
+uvicorn
+pydantic>=2
+httpx
+onnx
+onnxruntime
+wordfreq   # build-time only: builds data/vocab/english_common.txt
+pytest

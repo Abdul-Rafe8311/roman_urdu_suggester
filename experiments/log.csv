@@ -1,0 +1,4 @@
+date,experiment_id,model,hyperparameters,dataset_version,metrics,duration_s,notes
+2026-11-21T23:42:32,baseline-ngram,ngram,"{'order': 3, 'backoff': 0.4, 'max_train_sentences': 0}",v1,{'top3_test': 0.2881},20.9,stupid backoff ranking
+2026-11-21T23:44:24,baseline-edit,edit_distance,{'max_ed': 2},v1,{'acc_test': 0.5576},0.3,
+2026-11-22T00:05:28,lm-20261122-0005,gru_lm,"{'emb_dim': 128, 'hidden_dim': 256, 'layers': 1, 'dropout': 0.3, 'context_len': 4, 'lr': 0.001, 'batch_size': 128, 'epochs': 3, 'patience': 2, 'max_train_samples': 2000000, 'val_samples': 50000}",v1,{'val_loss': 6.2745},1022.7,

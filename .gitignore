@@ -1,3 +1,11 @@
 training_data/
 training_data/*
-
+train_set.txt
+validation_set.txt
+test_set.txt
+data/
+artifacts/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
