@@ -26,7 +26,7 @@ RULES = """Category rules (first match wins):
 
 
 def classify_typo_failure(eng: Engine, noisy: str, clean: str, prev: list[str]) -> str:
-    if eng.codemix.is_english(noisy):
+    if eng.codemix.is_english(noisy, prev[-1] if prev else None):
         return "code_mixing"
     if noisy in eng.freq and eng.freq[noisy] >= eng.w.rare_count:
         return "ambiguous_variant_or_real_word"

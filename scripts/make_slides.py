@@ -99,6 +99,37 @@ def main() -> None:
           "## 9. Phase 2 integration", "",
           "- The `/suggest` and `/correct` HTTP API is the integration boundary; ONNX models in `artifacts/export/` are for on-device use.",
           "- Needs: human review of variants, real typo collection, on-device (mobile) latency measurement, a user-style persistence design."]
+    def f(v):
+        try:
+            return float(v)
+        except ValueError:
+            return None
+
+    def ok(v, cond):
+        return "n/a" if v is None else ("MET" if cond(v) else "NOT MET")
+
+    acc = f(get(final, "full_engine", "correction", "accuracy", "synthetic_test"))
+    fcr = f(get(final, "full_engine", "correction", "false_correction_rate", "synthetic_test"))
+    vfcr = f(get(final, "full_engine", "correction", "variant_false_correction_rate", "synthetic_test"))
+    eh = f(get(final, "full_engine", "correction", "english_keep_rate", "synthetic_test"))
+    ec = f(get(final, "full_engine", "correction", "english_common_keep_rate", "synthetic_test"))
+    t3 = f(get(final, "full_engine", "next_word", "top3", "test"))
+    t3b = f(get(base, "ngram", "next_word", "top3", "test"))
+    g3 = f(get(lm, "gru_lm", "next_word", "top3", "test"))
+    lat = f(get(final, "full_engine", "performance", "correct_median_latency_ms"))
+    sz = rep.get("total_int8_mb")
+    L += ["", "## 10. Acceptance criteria (computed)", "", "| requirement | target | actual | status |", "|---|---|---|---|",
+          f"| Next-word top-3, engine suggester vs N-gram | beat N-gram | {t3 and round(100*t3,1)}% vs {t3b and round(100*t3b,1)}% | {ok(t3, lambda v: v > (t3b or 1))} |",
+          f"| Next-word top-3, GRU LM alone vs N-gram | beat N-gram | {g3 and round(100*g3,1)}% vs {t3b and round(100*t3b,1)}% | {ok(g3, lambda v: v > (t3b or 1))} |",
+          f"| Synthetic correction accuracy | >= 80% | {acc and round(100*acc,1)}% | {ok(acc, lambda v: v >= .8)} |",
+          f"| False-correction rate (unchanged words) | < 3% | {fcr and round(100*fcr,2)}% | {ok(fcr, lambda v: v < .03)} |",
+          f"| False-correction rate (valid-variant words, draft map) | < 3% | {vfcr and round(100*vfcr,2)}% | {ok(vfcr, lambda v: v < .03)} |",
+          f"| English keep rate, in-list words | > 97% | {ec and round(100*ec,1)}% | {ok(ec, lambda v: v > .97)} |",
+          f"| English keep rate, held-out words | > 97% | {eh and round(100*eh,1)}% | {ok(eh, lambda v: v > .97)} |",
+          f"| Median CPU latency (engine, per sentence) | < 50 ms | {lat and round(lat,2)} ms | {ok(lat, lambda v: v < 50)} |",
+          f"| Exported model size (INT8 ONNX) | < 25 MB | {sz and round(sz,2)} MB | {ok(sz, lambda v: v < 25)} |",
+          f"| Real typo gold set | >= 300 rows | {get(final, 'full_engine', 'correction', 'real_typo_accuracy', 'real')} | NOT MET (needs human annotation) |",
+          "| Reviewed variant coverage | top 3,000 words | 0 reviewed | NOT MET (needs human review) |", ""]
     out = resolve("docs") / "results_for_slides.md"
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print("wrote", out)

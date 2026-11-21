@@ -14,7 +14,7 @@ def build_cache(eng: Engine, rows: list[tuple[str, str, str]]):
         if len(noisy) < eng.min_len or not noisy.isalpha():
             cache.append((noisy, clean, None))
             continue
-        if eng.codemix.is_english(noisy):
+        if eng.codemix.is_english(noisy, prev.split()[-1] if prev.split() else None):
             cache.append((noisy, clean, None))
             continue
         if noisy in eng.freq and eng.freq[noisy] >= 1000:   # never considered under any rare_count in the grid

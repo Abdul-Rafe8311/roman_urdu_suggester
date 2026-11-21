@@ -123,11 +123,11 @@ class Engine:
         return Features(cands, char, freq, ctx, pref)
 
     # ------------------------------------------------------------------ decisions
-    def needs_candidates(self, word: str) -> tuple[bool, str]:
+    def needs_candidates(self, word: str, prev: list[str] | None = None) -> tuple[bool, str]:
         """Steps 1-4 of the decision flow. Returns (consider_correcting, reason_if_kept)."""
         if len(word) < self.min_len or not word.isalpha():
             return False, "short_or_nonalpha"
-        if self.flags.use_codemix and self.codemix.is_english(word):
+        if self.flags.use_codemix and self.codemix.is_english(word, prev[-1] if prev else None):
             return False, "english"
         if self.flags.use_variants and word in self.trusted:
             return False, "approved_variant"
@@ -136,7 +136,7 @@ class Engine:
         return True, ""
 
     def decide(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Decision:
-        go, why = self.needs_candidates(word)
+        go, why = self.needs_candidates(word, prev)
         if not go:
             return Decision(word, word, 1.0, why)
         known = word in self.freq

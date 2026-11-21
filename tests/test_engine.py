@@ -113,6 +113,13 @@ def test_codemix_rules():
     assert not cm.is_english("ghar") and not cm.is_english("qwzx")
 
 
+def test_short_english_words_need_core_status_or_english_context():
+    cm = CodeMix({"men", "he", "the", "phone", "run"})
+    assert cm.is_english("the")                      # core function word
+    assert not cm.is_english("men") and not cm.is_english("he", "mein")   # 'he'/'men' collide with Roman Urdu typos
+    assert cm.is_english("men", "phone")             # English context => protected
+
+
 def test_empty_and_odd_input(engine):
     assert engine.correct("")["corrected"] == ""
     assert engine.correct("   ")["changes"] == []

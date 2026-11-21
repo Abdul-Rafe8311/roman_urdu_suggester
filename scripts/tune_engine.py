@@ -73,7 +73,7 @@ def main() -> None:
         vset = set(eng.vocab.itos[3:])
         ex = R.nextword_examples(M.sample(R.read_lines(resolve(P["interim_dir"]) / "val.txt"), 1500, cfg["seed"]), vset)
         scores = {}
-        for a in (0.0, 0.1, 0.2, 0.3, 0.5):
+        for a in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
             sg = Suggester(eng.lm, ng, a)
             scores[a] = sum(t in [w for w, _ in sg.suggest(c, "", 3)] for c, t in ex) / len(ex)
         alpha = max(scores, key=scores.get)

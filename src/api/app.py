@@ -18,7 +18,7 @@ STATE: dict = {"engine": None, "error": None}
 
 def load_engine() -> None:
     try:
-        STATE["engine"] = Engine.load(with_ngram=False)
+        STATE["engine"] = Engine.load(with_ngram=True)  # N-gram blend used only if artifacts/models/ngram.pkl exists
         STATE["error"] = None
     except MissingArtifactError as e:
         STATE["engine"], STATE["error"] = None, str(e)

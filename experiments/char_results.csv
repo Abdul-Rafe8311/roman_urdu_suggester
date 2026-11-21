@@ -1,0 +1,12 @@
+model,task,metric,value,subset,notes
+char_scorer_vs_edit,candidate_ranking,oov_typos,6036,synthetic_val,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,candidate_recall,1.0,synthetic_val,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,edit_top1,0.7704,synthetic_val,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,char_top1,0.866,synthetic_val,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,char_freq_top1,0.8915,synthetic_val,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,oov_typos,6049,synthetic_test,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,candidate_recall,1.0,synthetic_test,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,edit_top1,0.7608,synthetic_test,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,char_top1,0.8654,synthetic_test,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer_vs_edit,candidate_ranking,char_freq_top1,0.8934,synthetic_test,OOV typos only; freq weight 0.4 (val-tuned)
+char_scorer,performance,model_size_mb,1.13,,fp32 checkpoint
