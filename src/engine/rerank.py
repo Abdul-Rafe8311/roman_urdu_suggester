@@ -3,6 +3,8 @@
 Candidate 0 is always the original (identity) form, so "keep" competes with every correction on equal terms:
     score_i = w_char * char_i + w_freq * logfreq_i + w_ctx * ctx_i + style_bonus * [i is the user's preferred form]
               + w_ins * [noisy is a subsequence of candidate i, i.e. explained by dropped letters only]
+              + w_fw * [candidate i is a frequent 2-letter function word and the noisy word has <= 3 letters]
+              + w_asp * [candidate i is the noisy word with a dropped aspirate h restored, gar -> ghar]
     posterior = softmax(score)
 A correction is made only when the best non-identity candidate has the top score AND its posterior >= threshold.
 """
@@ -29,6 +31,14 @@ class Weights:
     #                            of (same letters + 1-2 inserted) is >= abbrev_ratio times more frequent (krna -> karna)
     pair_margin: float = 0.0   # >0: a configured context pair (nai -> nahi) is rewritten when the LM log-prob margin
     #                            log p(target | prev) - log p(word | prev) is >= pair_margin (0 = rule off)
+    # v4 (defaults reproduce v3 behaviour):
+    fw: float = 0.0            # bonus for frequent 2-letter function words (ki, ka, ne, ko) as candidates of words of
+    #                            <= 3 letters (kix -> ki, ku -> ko); the LM context term then decides which one
+    asp: float = 0.0           # bonus for restoring a dropped aspirate h after b/c/d/g/j/k/p/t (gar -> ghar)
+    tau_abbrev: float = 0.0    # confidence needed to change a rare in-vocabulary word that is a truncation of a much
+    #                            more frequent word (abbrev ratio >= abbrev_ratio, baa -> baad); 0 = use tau_known
+    abbrev_margin: float = 0.0 # tau_abbrev applies only if the LM prefers the correction over the typed word by at
+    #                            least this many nats given the previous words (ke baa -> baad; not boht -> bohat)
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)
@@ -47,6 +57,8 @@ class Features:
     ctx: np.ndarray
     preferred: np.ndarray = field(default=None)  # 1.0 where the candidate is the user's preferred spelling
     ins: np.ndarray = field(default=None)        # 1.0 where noisy is a strict subsequence of the candidate
+    fw: np.ndarray = field(default=None)         # 1.0 where the candidate is a frequent 2-letter function word
+    asp: np.ndarray = field(default=None)        # 1.0 where the candidate restores a dropped aspirate h
 
 
 def is_subsequence(a: str, b: str) -> bool:
@@ -58,6 +70,10 @@ def posterior(f: Features, w: Weights, use_ctx: bool = True, use_style: bool = T
     s = w.char * f.char + w.freq * f.freq
     if w.ins and f.ins is not None:
         s = s + w.ins * f.ins
+    if w.fw and f.fw is not None:
+        s = s + w.fw * f.fw
+    if w.asp and f.asp is not None:
+        s = s + w.asp * f.asp
     if use_ctx:
         s = s + w.ctx * f.ctx
     if use_style and f.preferred is not None:
@@ -67,18 +83,25 @@ def posterior(f: Features, w: Weights, use_ctx: bool = True, use_style: bool = T
     return p / p.sum()
 
 
-def threshold(w: Weights, known: bool, short: bool = False) -> float:
-    return w.tau_short if short else (w.tau_known if known else w.tau_unknown)
+def threshold(w: Weights, known: bool, short: bool = False, abbrev: bool = False) -> float:
+    if short:
+        return w.tau_short
+    if known:
+        return w.tau_abbrev if (abbrev and w.tau_abbrev > 0) else w.tau_known
+    return w.tau_unknown
 
 
 def choose(f: Features, w: Weights, known: bool, use_ctx: bool = True, use_style: bool = True,
-           tau: float | None = None, short: bool = False) -> tuple[str, float]:
+           tau: float | None = None, short: bool = False, abbrev: bool = False) -> tuple[str, float]:
     """Return (output word, confidence). Output is the original unless a correction clears the threshold."""
     if len(f.candidates) < 2:
         return f.candidates[0], 1.0
     p = posterior(f, w, use_ctx, use_style)
     best = 1 + int(np.argmax(p[1:]))
-    thr = tau if tau is not None else threshold(w, known, short)
+    thr = tau if tau is not None else threshold(w, known, short, abbrev)
+    if tau is None and abbrev and known and not short and w.tau_abbrev > 0 and \
+            (not use_ctx or f.ctx[best] - f.ctx[0] < w.abbrev_margin):
+        thr = w.tau_known   # truncation threshold needs context support
     if p[best] >= thr and p[best] > p[0]:
         return f.candidates[best], float(p[best])
     return f.candidates[0], float(p[0])

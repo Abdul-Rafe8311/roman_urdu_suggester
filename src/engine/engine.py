@@ -9,8 +9,10 @@ Decision flow for each word (first match wins):
   4. in-vocabulary and count >= rare_count                   -> keep, unless it is an abbreviation of a much more
      frequent word (same letters plus 1-2 inserted, >= abbrev_ratio times as frequent, e.g. krna -> karna)
   5. otherwise generate edit-distance candidates (distance 1 for 2-letter words) and rerank (char scorer + frequency
-     + LM context + style + dropped-letters bonus); change the word only if the best candidate's posterior clears the
-     validation-tuned threshold (separate thresholds for unknown, rare/abbreviated in-vocabulary, and 2-letter words).
+     + LM context + style + dropped-letters bonus + function-word bonus for words of <= 3 letters (kix -> ki) +
+     aspirate-h bonus (gar -> ghar)); change the word only if the best candidate's posterior clears the
+     validation-tuned threshold (separate thresholds for unknown, rare in-vocabulary, truncated in-vocabulary
+     (baa -> baad) and 2-letter words).
   6. unknown words only, after step 5 (loanword.py):
      a. long vowel: a frequent vocab word that is the word with one vowel lengthened wins (bazar -> bazaar, not nazar)
      b. loanword: an English word with the same consonant skeleton within 2 normalised edits (skul -> school) replaces
@@ -41,6 +43,13 @@ from src.seed import get_device, load_config, resolve
 from src.utils.text import Vocab
 
 MAX_CANDS = 15
+ASPIRATED = set("bcdgjkpt")   # consonants Roman Urdu writes with a following h (bh, ch, dh, gh, jh, kh, ph, th)
+
+
+def restores_aspirate(word: str, cand: str) -> bool:
+    """True if `cand` is `word` with one 'h' inserted right after an aspirable consonant (gar -> ghar)."""
+    return len(cand) == len(word) + 1 and any(
+        cand[i] == "h" and cand[i - 1] in ASPIRATED and cand[:i] + cand[i + 1:] == word for i in range(1, len(cand)))
 
 
 @dataclass
@@ -70,7 +79,8 @@ class Engine:
                  trusted_variants: dict[str, str], all_variants: dict[str, str], weights: Weights,
                  ngram=None, ngram_alpha: float = 0.0, max_ed: int = 2, min_len: int = 3, unk_ctx_logp: float = -14.0,
                  flags: Flags | None = None, context_pairs: dict[str, str] | None = None,
-                 english_known: set[str] | None = None, long_vowel_min_len: int = 5):
+                 english_known: set[str] | None = None, long_vowel_min_len: int = 5,
+                 function_word_min_count: int = 100000):
         """`english_known`: large English lexicon guarding the loanword rule; without it the rule is off."""
         self.vocab, self.lm, self.scorer = vocab, lm, scorer
         self.loanwords = Loanwords(english, english_known) if english_known else None
@@ -85,6 +95,7 @@ class Engine:
         self.flags = flags or Flags()
         self.suggester = Suggester(lm, ngram, ngram_alpha, all_variants)
         self.abbrev = self._abbreviation_ratios()
+        self.function_words = {w for w, n in self.freq.items() if len(w) == 2 and n >= function_word_min_count}
 
     def _abbreviation_ratios(self) -> dict[str, float]:
         """word -> max freq(longer)/freq(word) over vocab words that contain `word` as a subsequence with 1-2 extra
@@ -137,7 +148,8 @@ class Engine:
         return cls(rows, vocab, lm, scorer, english, trusted, allv, weights, ng, alpha,
                    cfg["engine"]["max_edit_distance"], flags=flags,
                    context_pairs=cfg["engine"].get("context_pairs"), english_known=english_known,
-                   long_vowel_min_len=cfg["engine"].get("long_vowel_min_len", 5))
+                   long_vowel_min_len=cfg["engine"].get("long_vowel_min_len", 5),
+                   function_word_min_count=cfg["engine"].get("function_word_min_count", 100000))
 
     # ------------------------------------------------------------------ features
     def features(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Features:
@@ -157,7 +169,10 @@ class Engine:
         pref = None
         if style is not None and self.flags.use_style:
             pref = np.array([1.0 if style.is_preferred(c) else 0.0 for c in cands])
-        return Features(cands, char, freq, ctx, pref, ins)
+        fw_ok = len(word) <= 3 and word not in self.codemix.english   # never pull English words (top, bed) to ki/ke
+        fw = np.array([0.0] + [1.0 if fw_ok and c in self.function_words else 0.0 for c in cands[1:]])
+        asp = np.array([0.0] + [1.0 if restores_aspirate(word, c) else 0.0 for c in cands[1:]])
+        return Features(cands, char, freq, ctx, pref, ins, fw, asp)
 
     # ------------------------------------------------------------------ decisions
     def is_short(self, word: str) -> bool:
@@ -168,7 +183,17 @@ class Engine:
         w = w or self.w
         if word not in self.freq or self.freq[word] < w.rare_count:
             return False
-        return not (w.abbrev_ratio > 0 and self.abbrev.get(word, 0.0) >= w.abbrev_ratio)
+        return not self.is_abbrev(word, w)
+
+    def is_abbrev(self, word: str, w: Weights | None = None) -> bool:
+        """In-vocabulary word that is a truncation of a word >= abbrev_ratio times more frequent (krna, baa)."""
+        w = w or self.w
+        return w.abbrev_ratio > 0 and self.abbrev.get(word, 0.0) >= w.abbrev_ratio
+
+    def truncated(self, word: str, w: Weights | None = None) -> bool:
+        """Rare in-vocabulary word eligible for the truncation threshold tau_abbrev (baa -> baad); English words
+        (hot, add) keep the ordinary rare-word threshold."""
+        return word in self.freq and self.is_abbrev(word, w) and word not in self.codemix.english
 
     def needs_candidates(self, word: str, prev: list[str] | None = None) -> tuple[bool, str]:
         """Steps 1-4 of the decision flow. Returns (consider_correcting, reason_if_kept)."""
@@ -201,7 +226,7 @@ class Engine:
         known = word in self.freq
         f = self.features(word, prev, style)
         out, conf = rerank.choose(f, self.w, known, self.flags.use_context, self.flags.use_style,
-                                  short=self.is_short(word))
+                                  short=self.is_short(word), abbrev=self.truncated(word))
         if not known:
             rule = self.unknown_word_rule(word, out)
             if rule is not None:

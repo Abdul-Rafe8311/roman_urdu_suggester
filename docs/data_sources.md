@@ -33,6 +33,12 @@ ghr	ghar	mein	whatsapp chat (consented)	annotator_1
   that would measure synthetic, not real, behaviour. Target >= 300 rows.
 - `python scripts/evaluate.py` evaluates it automatically and reports `real_*` metrics.
 
+## Generated typo set (evaluation only)
+`data/gold/roman_urdu_new.csv` and `data/gold/roman_urdu_sentence_pairs_all.csv` are generated `wrong,correct` sentence
+pairs. `python scripts/eval_generated.py` aligns them word by word, writes deduplicated rows to
+`data/gold/generated_typos.tsv` (`source` = `generated set`) and reports accuracy by typo type plus the top failures.
+These rows are **not** real typos: they are kept apart from `real_typos.tsv` and must never be used for training.
+
 ## Variant review (human input required)
 Open `data/vocab/variants_review.tsv` (sorted by priority; top-3000-word pairs first). Fill the `decision(approve/reject)` column.
 Approve only pairs that are the *same word* spelled differently (`acha`/`achha`); reject grammatical forms and different words

@@ -46,7 +46,7 @@ def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True) -> list[tuple[s
         if f is None or eng.frequent_kept(noisy, w) or (short and w.tau_short > 1):
             out.append((noisy, clean, noisy))
             continue
-        pred, _ = rerank.choose(f, w, noisy in eng.freq, use_ctx, False, short=short)
+        pred, _ = rerank.choose(f, w, noisy in eng.freq, use_ctx, False, short=short, abbrev=eng.truncated(noisy, w))
         out.append((noisy, clean, pred))
     return out
 

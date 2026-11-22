@@ -146,6 +146,37 @@ def make_pairs(sentences: Iterable[str], n_pairs: int, vocab: set[str], probs: d
     return rows
 
 
+SHORT_ERROR_TYPES = ("insert", "keyboard", "swap", "phonetic", "double")
+
+
+def make_short_pairs(sentences: Iterable[str], targets: set[str], n_pairs: int, seed: int,
+                     context_len: int = 4) -> list[tuple]:
+    """(noisy, clean, error_type, prev_words) typo rows for 2-letter function words (ki -> kix, ko -> ku).
+
+    `corrupt_word` skips words under 3 letters, so the main typo sets contain no such rows; this builds them from the
+    given split's sentences (evaluation and tuning only). Deletions are excluded (they leave one letter, which the
+    engine never corrects). Rows whose noisy form is itself a target word are dropped (real-word confusions).
+    """
+    rng = random.Random(seed)
+    sents = list(sentences)
+    rng.shuffle(sents)
+    rows: list[tuple] = []
+    for s in sents:
+        w = s.split()
+        idx = [i for i, x in enumerate(w) if x in targets]
+        if not idx:
+            continue
+        i = rng.choice(idx)
+        t = rng.choice(SHORT_ERROR_TYPES)
+        noisy = _FUNCS[t](w[i], rng)
+        if noisy == w[i] or noisy in targets or len(noisy) < 2:
+            continue
+        rows.append((noisy, w[i], t, " ".join(w[max(0, i - context_len):i])))
+        if len(rows) >= n_pairs:
+            break
+    return rows
+
+
 SEED_VARIANTS = [("kia", "kya"), ("kiya", "kya"), ("hy", "hai"), ("nai", "nahi"), ("nahin", "nahi"),
                  ("rahay", "rahe"), ("jisay", "jise"), ("mujay", "mujhe"), ("acha", "achha"), ("bohat", "bahut")]
 

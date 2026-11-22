@@ -5,7 +5,7 @@ import math
 import random
 from pathlib import Path
 
-from src.data.typos import corrupt_word
+from src.data.typos import corrupt_word, make_short_pairs
 from src.engine.engine import Engine
 from src.eval import metrics as M
 from src.eval import run_eval as R
@@ -22,9 +22,19 @@ def load_eval_data(cfg: dict) -> dict:
         "english_heldout": R.read_lines(vdir / "english_heldout.txt"),
         "english_common": R.read_lines(vdir / "english_common.txt"),
         "sentences": M.sample(R.read_lines(interim / "test.txt"), E["test_sentences"], cfg["seed"]),
+        "test_all": R.read_lines(interim / "test.txt"),
         "sentences_low": M.sample(R.read_lines(interim / "test_lowoverlap.txt"), E["test_sentences"], cfg["seed"]),
     }
     return d
+
+
+SHORT_TEST_ROWS = 2000
+
+
+def short_rows(eng: Engine, sentences: list[str], seed: int) -> list[tuple[str, str, str, str]]:
+    """2-letter function-word typos (kix -> ki) built from test sentences; typo_test.tsv has none (see typos.py).
+    The seed differs from the validation set's (tune_engine.py uses cfg seed on val.txt)."""
+    return make_short_pairs(sentences, eng.function_words, SHORT_TEST_ROWS, seed + 1)
 
 
 def contexts(sentences: list[str], n: int, seed: int) -> list[list[str]]:
@@ -67,6 +77,10 @@ def eval_engine(eng: Engine, d: dict, cfg: dict, quick: bool = False) -> dict[st
     rw_min = cfg["eval"].get("real_word_min_count", 1000)
     res = R.eval_correction(pred, typo, d["variant"], real_word=lambda w: eng.freq.get(w, 0) >= rw_min)
     res.update(R.by_error_type(pred, typo))
+    if not quick and d.get("test_all"):
+        short = short_rows(eng, d["test_all"], seed)
+        res["short_word_accuracy"] = sum(pred(n, p.split()) == c for n, c, _, p in short) / max(1, len(short))
+        res["short_word_n"] = len(short)
     ctxs = contexts(d["sentences"], len(d["english_heldout"]), seed)
     held = d["english_heldout"]
     res["english_keep_rate"] = M.keep_rate(held, [pred(w, ctxs[i % len(ctxs)]) for i, w in enumerate(held)])

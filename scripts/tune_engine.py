@@ -18,12 +18,16 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.data.typos import make_short_pairs  # noqa: E402
 from src.engine.tune import build_cache, evaluate, predict_cached  # noqa: E402
 from src.engine.engine import Engine, Flags  # noqa: E402
 from src.engine.rerank import Weights  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
 from src.eval import run_eval as R  # noqa: E402
 from src.seed import load_config, resolve, set_seed  # noqa: E402
+
+SHORT_ROWS = 2000   # 2-letter function-word typos added to validation for stage 4
+FCR_TOLERANCE = 0.001   # stage 4 may add at most ~3 false corrections per 3,300 kept validation words
 
 
 def main() -> None:
@@ -77,7 +81,43 @@ def main() -> None:
               f"rule_false_corrections={rule_fc}", flush=True)
         if rule_fc == 0 and m["false_correction_rate"] <= 0.8 * target and m["accuracy"] > best_acc:
             best, best_acc, best_m = w, m["accuracy"], m
-    print("best", best, {k: round(v, 4) for k, v in best_m.items()}, flush=True)
+    print("stage 3 best", best, {k: round(v, 4) for k, v in best_m.items()}, flush=True)
+
+    # Stage 4 (v4): short function-word typos (kix -> ki, ku -> ko), dropped aspirate h (gar -> ghar) and truncated
+    # rare words (baa -> baad, only with LM context support), then re-check the unknown/short thresholds.
+    # typo_val.tsv has no 2-letter typos (corrupt_word skips them), so 2-letter function-word typos built from the
+    # validation sentences are added for this stage. Stricter constraint: the validation false-correction rate may
+    # rise at most FCR_TOLERANCE above stage 3's (and never above 0.8 * target); the off values reproduce stage 3.
+    short_val = make_short_pairs(R.read_lines(resolve(P["interim_dir"]) / "val.txt"), eng.function_words,
+                                 SHORT_ROWS, cfg["seed"])
+    cache4 = cache + build_cache(eng, [(n, c, p) for n, c, _, p in short_val])
+    n_main = len(cache)
+    fcr_cap = min(0.8 * target, best_m["false_correction_rate"] + FCR_TOLERANCE)
+    stage3 = best
+    best_m = evaluate(eng, cache4, stage3)
+    best_acc = best_m["accuracy"]
+    print(f"stage 4 start: {len(short_val)} short-word val typos added; acc={best_acc:.4f}", flush=True)
+    for fw, asp, ta, am in itertools.product((0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0), (0.0, 2.0, 4.0),
+                                             (0.0, 0.5, 0.7, 0.8, 0.9, 0.95, 0.99), (0.0, 4.0, 6.0, 8.0, 10.0, 12.0)):
+        if ta == 0.0 and am > 0:
+            continue
+        w = Weights.from_dict({**stage3.to_dict(), "fw": fw, "asp": asp, "tau_abbrev": ta, "abbrev_margin": am})
+        m = evaluate(eng, cache4, w)
+        if m["false_correction_rate"] <= fcr_cap and m["accuracy"] > best_acc:
+            best, best_acc, best_m = w, m["accuracy"], m
+    stage4 = best
+    for tu, ts in itertools.product((0.5, 0.6, 0.7, 0.8, 0.9), (0.5, 0.6, 0.7, 0.8, 0.9, 1.01)):
+        w = Weights.from_dict({**stage4.to_dict(), "tau_unknown": tu, "tau_short": ts})
+        m = evaluate(eng, cache4, w)
+        if m["false_correction_rate"] <= fcr_cap and m["accuracy"] > best_acc:
+            best, best_acc, best_m = w, m["accuracy"], m
+    main_m = evaluate(eng, cache4[:n_main], best)
+    short_m = evaluate(eng, cache4[n_main:], best)
+    short_0 = evaluate(eng, cache4[n_main:], stage3)
+    print(f"stage 4 best (fcr cap {fcr_cap:.4f})", best, {k: round(v, 4) for k, v in best_m.items()}, flush=True)
+    print(f"  main val: acc={main_m['accuracy']:.4f} fcr={main_m['false_correction_rate']:.4f}; short-word val: "
+          f"acc {short_0['accuracy']:.4f} -> {short_m['accuracy']:.4f}", flush=True)
+    best_m = main_m   # keep val_metrics and the threshold curve on the main validation rows, as before
 
     # threshold-vs-accuracy trade-off curve for unknown-word threshold at the chosen weights
     curve = []
