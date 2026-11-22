@@ -180,3 +180,32 @@ def test_correction_metrics_split_real_word_typos():
     assert (m["accuracy_realword"], m["n_realword_typos"]) == (0.0, 1)
     assert (m["accuracy_nonword"], m["n_nonword_typos"]) == (1.0, 2)
     assert "accuracy_nonword" not in M.correction_metrics(rows)
+
+
+def test_loanword_skeleton_and_normalisation():
+    from src.engine.loanword import Loanwords, normalise, skeleton
+    for typed, eng in [("skul", "school"), ("stesan", "station"), ("labrary", "library"), ("resturent", "restaurant")]:
+        assert skeleton(typed) == skeleton(eng)
+    assert normalise("school") == "skul"
+    lw = Loanwords({"school", "station", "library", "restaurant", "patient"}, {"patent", "school"})
+    assert lw.target("skul") == ("school", 0) and lw.target("resturent")[0] == "restaurant"
+    assert lw.target("patent") is None          # a real English word is never rewritten into another one
+    assert lw.target("ghar") is None
+
+
+def test_unknown_word_rules_in_engine(tiny_vocab):
+    from tests.conftest import VOCAB_ROWS, StubLM, StubScorer
+    from src.engine.engine import Engine
+    rows = VOCAB_ROWS + [("bazaar", 3000), ("nazar", 90000), ("school", 3000), ("soul", 30)]   # soul rare (< rare_count), as in the real vocab
+    from src.utils.text import Vocab
+    v = Vocab([w for w, _ in rows], [n for _, n in rows])
+    w = Weights(char=1.0, freq=0.2, ctx=0.5, style=1.0, tau_unknown=0.6, tau_known=0.97, rare_count=50)
+    eng = Engine(rows, v, StubLM(v), StubScorer(), {"school", "station"}, {}, {}, w, english_known={"school", "soul"})
+    d = eng.decide("bazar", [])
+    assert (d.output, d.reason) == ("bazaar", "long_vowel")          # not the 1-edit, 30x more frequent 'nazar'
+    assert eng.decide("skul", []).output == "school"                  # overrides a rare, farther choice (soul)
+    eng.freq["soul"] = 800                                             # ... but never a frequent one
+    assert eng.decide("skul", []).output == "soul"
+    assert eng.decide("stesan", []).output == "station"                # not in vocab: reachable only via the rule
+    eng.flags = Flags(use_loanwords=False, use_long_vowels=False)
+    assert eng.decide("stesan", []).output != "station" and eng.decide("bazar", []).reason != "long_vowel"

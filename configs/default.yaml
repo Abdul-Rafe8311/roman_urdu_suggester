@@ -25,6 +25,7 @@ vocab:
   min_count: 3
   max_size: 30000
   english_size: 5000
+  english_known_size: 50000   # loanword-rule guard only (a typed real English word is never rewritten)
   variant:
     max_edit_distance: 2
     min_count_ratio: 0.0
@@ -73,7 +74,7 @@ char_scorer:
   max_train_pairs: 1000000  # v1: 500000; candidate generation dominates build time
   negatives: 6              # v1: 4
   # v2 additions for delete / drop_vowel typos (training data only; val/test typo sets are unchanged):
-  oversample_types: {delete: 1}   # extra copies of these train pairs (fresh negatives per copy)
+  oversample_types: {delete: 2, drop_vowel: 2}   # extra copies of these train pairs (fresh negatives per copy)
   multi_vowel_drop_pairs: 0       # SMS-style 2-vowel drops (bohat -> bht). 60000 was tried: it taught the scorer to prefer
   #                                 2-letter insertions (hard negatives are mostly distance 1) and cut OOV ranking 0.87 -> 0.75
 
@@ -84,6 +85,9 @@ engine:
   target_false_correction_rate: 0.03
   # real-word typo pairs fixed from LM context (margin tuned on validation as weights.pair_margin; see engine.py 3b)
   context_pairs: {nai: nahi, bai: bhai}
+  # unknown-word rules (loanword.py): long-vowel spellings (bazar -> bazaar) for words of at least this length, and
+  # English loanwords (skul -> school), guarded by data/vocab/english_known.txt (rule off if that file is missing)
+  long_vowel_min_len: 5   # 3-4 letter words (mer, gar, non) were mostly mis-fired on validation
 
 eval:
   test_sentences: 5000

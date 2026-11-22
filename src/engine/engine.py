@@ -11,6 +11,10 @@ Decision flow for each word (first match wins):
   5. otherwise generate edit-distance candidates (distance 1 for 2-letter words) and rerank (char scorer + frequency
      + LM context + style + dropped-letters bonus); change the word only if the best candidate's posterior clears the
      validation-tuned threshold (separate thresholds for unknown, rare/abbreviated in-vocabulary, and 2-letter words).
+  6. unknown words only, after step 5 (loanword.py):
+     a. long vowel: a frequent vocab word that is the word with one vowel lengthened wins (bazar -> bazaar, not nazar)
+     b. loanword: an English word with the same consonant skeleton within 2 normalised edits (skul -> school) replaces
+        the step-5 result if step 5 kept the word or chose a rare, farther word; never for real English words
 Unknown words default to keep because the identity candidate competes in the posterior.
 """
 from __future__ import annotations
@@ -26,6 +30,7 @@ import torch
 from src.data.vocab import load_variants, read_vocab
 from src.engine import rerank
 from src.engine.codemix import CodeMix
+from src.engine.loanword import Loanwords, long_vowel
 from src.engine.rerank import Features, Weights
 from src.engine.style import StyleProfile
 from src.engine.suggest import Suggester
@@ -44,6 +49,8 @@ class Flags:
     use_style: bool = True
     use_codemix: bool = True
     use_context: bool = True
+    use_loanwords: bool = True
+    use_long_vowels: bool = True
 
 
 @dataclass
@@ -62,8 +69,12 @@ class Engine:
     def __init__(self, vocab_rows: list[tuple[str, int]], vocab: Vocab, lm: NeuralLM, scorer, english: set[str],
                  trusted_variants: dict[str, str], all_variants: dict[str, str], weights: Weights,
                  ngram=None, ngram_alpha: float = 0.0, max_ed: int = 2, min_len: int = 3, unk_ctx_logp: float = -14.0,
-                 flags: Flags | None = None, context_pairs: dict[str, str] | None = None):
+                 flags: Flags | None = None, context_pairs: dict[str, str] | None = None,
+                 english_known: set[str] | None = None, long_vowel_min_len: int = 5):
+        """`english_known`: large English lexicon guarding the loanword rule; without it the rule is off."""
         self.vocab, self.lm, self.scorer = vocab, lm, scorer
+        self.loanwords = Loanwords(english, english_known) if english_known else None
+        self.long_vowel_min_len = long_vowel_min_len
         self.pairs = {w: t for w, t in (context_pairs or {}).items() if w in vocab.stoi and t in vocab.stoi}
         self.sym = SymSpell(vocab_rows, max_ed)
         self.freq = self.sym.freq
@@ -106,9 +117,10 @@ class Engine:
         dev = torch.device("cpu")
         lm = NeuralLM(lm_path, vocab, dev)
         scorer = load_scorer(sc_path, dev)
-        english = set()
-        if (vdir / "english_common.txt").exists():
-            english = {l.strip() for l in open(vdir / "english_common.txt", encoding="utf-8") if l.strip()}
+        def word_set(name: str) -> set[str]:
+            p = vdir / name
+            return {l.strip() for l in open(p, encoding="utf-8") if l.strip()} if p.exists() else set()
+        english, english_known = word_set("english_common.txt"), word_set("english_known.txt")
         weights = Weights()
         wj = models / "engine_config.json"
         alpha = 0.0
@@ -124,7 +136,8 @@ class Engine:
         allv = load_variants(vdir / "variants.tsv", trusted_only=False)
         return cls(rows, vocab, lm, scorer, english, trusted, allv, weights, ng, alpha,
                    cfg["engine"]["max_edit_distance"], flags=flags,
-                   context_pairs=cfg["engine"].get("context_pairs"))
+                   context_pairs=cfg["engine"].get("context_pairs"), english_known=english_known,
+                   long_vowel_min_len=cfg["engine"].get("long_vowel_min_len", 5))
 
     # ------------------------------------------------------------------ features
     def features(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Features:
@@ -189,7 +202,24 @@ class Engine:
         f = self.features(word, prev, style)
         out, conf = rerank.choose(f, self.w, known, self.flags.use_context, self.flags.use_style,
                                   short=self.is_short(word))
+        if not known:
+            rule = self.unknown_word_rule(word, out)
+            if rule is not None:
+                return rule
         return Decision(word, out, conf, "corrected" if out != word else ("rare_known_kept" if known else "unknown_kept"))
+
+    def unknown_word_rule(self, word: str, base: str) -> Decision | None:
+        """Step 6: long-vowel spelling or English loanword for an unknown word, given the reranker's choice `base`."""
+        if self.flags.use_long_vowels and len(word) >= self.long_vowel_min_len:
+            v = long_vowel(word, self.freq, self.w.rare_count)
+            if v is not None and v != base:
+                return Decision(word, v, 0.9, "long_vowel")
+        if self.flags.use_loanwords and self.loanwords is not None:
+            t = self.loanwords.target(word)
+            if t is not None and t[0] != base and \
+                    self.loanwords.beats(word, t[0], t[1], base, self.freq.get(base, 0), self.w.rare_count):
+                return Decision(word, t[0], 0.9, "loanword")
+        return None
 
     def correct(self, text: str, user_style: dict[str, str] | None = None) -> dict:
         style = StyleProfile(user_style, self.groups) if (user_style is not None and self.flags.use_style) else None

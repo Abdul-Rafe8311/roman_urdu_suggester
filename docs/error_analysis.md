@@ -14,35 +14,35 @@ Category rules (first match wins):
 
 ### 1. Missed or wrong corrections (typo not fixed)
 
-1047 failures analysed.
+1032 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| ambiguous_variant_or_real_word | 400 | 38.2% |
-| context_ambiguity | 371 | 35.4% |
-| code_mixing | 119 | 11.4% |
-| short_word | 111 | 10.6% |
-| rare_vocabulary | 46 | 4.4% |
+| ambiguous_variant_or_real_word | 381 | 36.9% |
+| context_ambiguity | 355 | 34.4% |
+| short_word | 126 | 12.2% |
+| code_mixing | 119 | 11.5% |
+| rare_vocabulary | 51 | 4.9% |
 
 **ambiguous_variant_or_real_word** — examples: `hasil`→`hasil` (intended `haasil`; delete; ctx: government ka maqsad); `abad`→`abad` (intended `baad`; swap; ctx: amreeki qaidi din); `rakha`→`rakha` (intended `raha`; phonetic; ctx: qaidi din baad); `he`→`he` (intended `hue`; drop_vowel; ctx: aap nahi daakhil); `yaa`→`yaa` (intended `yaad`; delete; ctx: bhi kisi ko)
 
-**context_ambiguity** — examples: `saha`→`saha` (intended `safha`; delete; ctx: scan); `kaaml`→`kaam` (intended `kaamil`; delete; ctx: umeed); `wata`→`wata` (intended `aata`; keyboard; ctx: kisi ko yaad); `ana`→`ana` (intended `bana`; delete; ctx: liye); `makgan`→`makan` (intended `makhan`; keyboard; ctx: hum in)
+**context_ambiguity** — examples: `wata`→`wata` (intended `aata`; keyboard; ctx: kisi ko yaad); `ana`→`ana` (intended `bana`; delete; ctx: liye); `makgan`→`makan` (intended `makhan`; keyboard; ctx: hum in); `jann`→`janna` (intended `jang`; keyboard; ctx: saari doulat is); `sakt`→`sakt` (intended `sakta`; drop_vowel; ctx: is ko bana)
+
+**short_word** — examples: `san`→`san` (intended `sab`; keyboard; ctx: umeed kaamil hai); `hn`→`hon` (intended `hun`; delete; ctx: hai sab theek); `tai`→`tai` (intended `hai`; keyboard; ctx: wale link par); `hoom`→`hoon` (intended `hum`; phonetic; ctx: so); `sabb`→`sabb` (intended `sab`; double; ctx: hogaye khushk asshk)
 
 **code_mixing** — examples: `crcket`→`crcket` (intended `cricket`; drop_vowel; ctx: test match aur); `crcket`→`crcket` (intended `cricket`; delete; ctx: avkarh h pakistan); `oting`→`oting` (intended `voting`; delete; ctx: -); `man`→`man` (intended `mean`; drop_vowel; ctx: -); `soon`→`soon` (intended `sun`; phonetic; ctx: par amaada nahi)
 
-**short_word** — examples: `san`→`san` (intended `sab`; keyboard; ctx: umeed kaamil hai); `hn`→`hon` (intended `hun`; delete; ctx: hai sab theek); `tai`→`tai` (intended `hai`; keyboard; ctx: wale link par); `hoom`→`hoon` (intended `hum`; phonetic; ctx: so); `ee`→`ee` (intended `kee`; delete; ctx: khushk asshk sab)
-
-**rare_vocabulary** — examples: `salf`→`sale` (intended `salaf`; delete; ctx: kijiyej); `mashajid`→`masjid` (intended `masajid`; phonetic; ctx: charon azlaa ki); `inon`→`inon` (intended `iinon`; delete; ctx: jin aa); `sadae`→`sadaye` (intended `saade`; swap; ctx: punjabi); `baane`→`banane` (intended `babane`; delete; ctx: izafi rujoo mukarrar)
+**rare_vocabulary** — examples: `mufard`→`mustard` (intended `mufrad`; swap; ctx: -); `mashajid`→`masjid` (intended `masajid`; phonetic; ctx: charon azlaa ki); `inon`→`inon` (intended `iinon`; delete; ctx: jin aa); `sadae`→`sadae` (intended `saade`; swap; ctx: punjabi); `baane`→`banane` (intended `babane`; delete; ctx: izafi rujoo mukarrar)
 
 ### 2. False corrections (already-correct word changed)
 
-12 failures analysed.
+13 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| rare_known_word_changed | 12 | 100.0% |
+| rare_known_word_changed | 13 | 100.0% |
 
-**rare_known_word_changed** — examples: `km`→`kam` (ctx: ko ghutan ko); `elaqa`→`ilaqa` (ctx: aik francesi maqboza); `baghal`→`bangal` (ctx: kushadgi seenah o); `shawaal`→`sawaal` (ctx: -); `aj`→`aaj` (ctx: -); `ha`→`hai` (ctx: jab bhi mein); `an`→`ain` (ctx: -); `sawaal`→`sawal` (ctx: uska matlab ab)
+**rare_known_word_changed** — examples: `km`→`kam` (ctx: ko ghutan ko); `ik`→`aik` (ctx: bhi ko jagah); `baghal`→`bangal` (ctx: kushadgi seenah o); `li`→`ali` (ctx: ab lagan); `hy`→`hay` (ctx: bohat achi nazam); `aj`→`aaj` (ctx: -); `ha`→`hai` (ctx: jab bhi mein); `an`→`ain` (ctx: -)
 
 ### 3. Next-word suggestion misses (top-3)
 
@@ -65,15 +65,15 @@ Category rules (first match wins):
 
 ### 4. Unknown (OOV) tokens from real test sentences that the engine changed
 
-40 failures analysed.
+41 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| oov_word_changed | 40 | 100.0% |
+| oov_word_changed | 41 | 100.0% |
 
-**oov_word_changed** — examples: `jabk`→`jab` (ctx: phela yawa hai); `shrof`→`shore` (ctx: tiger); `shrof`→`shore` (ctx: tiger); `aynjliz`→`ayjnsiz` (ctx: ke liye las); `charkh`→`charh` (ctx: -); `rulaata`→`rulaa` (ctx: ko ko bhi); `jabk`→`jab` (ctx: sun hwa hai); `jabk`→`jab` (ctx: sun hwa ye); `raz`→`raaz` (ctx: bhaieyon say na); `mhish`→`hmish` (ctx: jee jari to); `martinz`→`martin` (ctx: pohnchain aur konchita); `mhish`→`hmish` (ctx: jee jari tu)
+**oov_word_changed** — examples: `jabk`→`jab` (ctx: phela yawa hai); `bhanwray`→`bharay` (ctx: kisi tehni mein); `shrof`→`shro` (ctx: tiger); `shrof`→`shro` (ctx: tiger); `charkh`→`charh` (ctx: -); `jabk`→`jab` (ctx: sun hwa hai); `bahe`→`bache` (ctx: ke oopar se); `jabk`→`jab` (ctx: sun hwa ye); `raz`→`raaz` (ctx: bhaieyon say na); `mhish`→`hmish` (ctx: jee jari to); `bahe`→`bache` (ctx: ke oopar se); `martinz`→`martin` (ctx: pohnchain aur konchita)
 
-Of 76 OOV tokens sampled, 40 were changed. Some OOV tokens in this corpus are genuine misspellings, so this is an upper bound on false corrections of names/slang.
+Of 76 OOV tokens sampled, 41 were changed. Some OOV tokens in this corpus are genuine misspellings, so this is an upper bound on false corrections of names/slang.
 
 ## Notes
 

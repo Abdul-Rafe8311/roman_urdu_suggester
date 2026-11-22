@@ -51,6 +51,7 @@ def main() -> None:
         "no_variant_protection": (Flags(use_variants=False), base_w),
         "no_style_preservation": (Flags(use_style=False), base_w),
         "no_codemix_protection": (Flags(use_codemix=False), base_w),
+        "no_unknown_word_rules": (Flags(use_loanwords=False, use_long_vowels=False), base_w),
         "no_context_lm": (Flags(use_context=False), None),
     }
     rows = []

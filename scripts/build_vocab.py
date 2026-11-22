@@ -53,6 +53,17 @@ def main() -> None:
 
     src = build_english(vc["english_size"], vdir / "english_common.txt")
     print(f"english_common.txt written from {src}")
+    n = build_english_known(vc.get("english_known_size", 50000), vdir / "english_known.txt")
+    print(f"english_known.txt: {n:,} words (loanword-rule guard)")
+
+
+def build_english_known(n: int, out: Path) -> int:
+    """Large English lexicon (wordfreq top n, a-z only). Not a protection list: it only stops the loanword rule from
+    rewriting a real English word into another one (patent -> patient)."""
+    from wordfreq import top_n_list
+    words = [w for w in top_n_list("en", n) if w.isascii() and w.isalpha()]
+    out.write_text("\n".join(words) + "\n", encoding="utf-8")
+    return len(words)
 
 
 if __name__ == "__main__":
