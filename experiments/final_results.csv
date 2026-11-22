@@ -1,12 +1,16 @@
 model,task,metric,value,subset,notes
-full_engine,correction,accuracy,0.7758,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,accuracy,0.777,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,false_correction_rate,0.0162,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,precision,0.9298,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,recall,0.7758,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,precision,0.9293,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,recall,0.777,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,n_typos,16288,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,n_unchanged,3712,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,accuracy_nonword,0.8556,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,accuracy_realword,0.2665,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,n_nonword_typos,14115,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,n_realword_typos,2173,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,variant_false_correction_rate,0.044,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,acc_delete,0.5951,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,acc_delete,0.6007,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,acc_double,0.9393,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,acc_keyboard,0.8261,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,acc_swap,0.8676,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
@@ -34,9 +38,9 @@ full_engine,next_word,prefix3_top3,0.8196,test_lowoverlap,engine suggester (LM +
 full_engine,keystroke_savings,keystrokes_without,14543,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
 full_engine,keystroke_savings,keystrokes_with,9783,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
 full_engine,keystroke_savings,savings_pct,32.7305,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
-full_engine,performance,correct_median_latency_ms,0.9829,cpu,"full sentence, torch fp32 CPU"
-full_engine,performance,correct_p95_latency_ms,4.0336,cpu,
-full_engine,performance,suggest_median_latency_ms,0.4463,cpu,
-full_engine,performance,suggest_p95_latency_ms,0.4676,cpu,
+full_engine,performance,correct_median_latency_ms,0.9945,cpu,"full sentence, torch fp32 CPU"
+full_engine,performance,correct_p95_latency_ms,4.1651,cpu,
+full_engine,performance,suggest_median_latency_ms,0.4584,cpu,
+full_engine,performance,suggest_p95_latency_ms,0.4854,cpu,
 full_engine,performance,model_size_mb,17.936,fp32,lm.pt + char_scorer.pt (vocab files extra)
-full_engine,performance,peak_rss_mb,902.0047,process,macOS ru_maxrss (bytes)/1e6
+full_engine,performance,peak_rss_mb,901.7917,process,macOS ru_maxrss (bytes)/1e6

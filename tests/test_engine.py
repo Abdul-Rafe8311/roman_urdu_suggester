@@ -155,3 +155,28 @@ def test_dropped_letters_feature():
 def test_engine_features_mark_dropped_letter_candidates(engine):
     f = engine.features("ghr", ["mein"])
     assert f.ins[0] == 0.0 and f.ins[f.candidates.index("ghar")] == 1.0
+
+
+def test_context_pair_rule_uses_lm_margin_and_respects_style(engine):
+    engine.pairs = {"ghr": "ghar", "kia": "kya"}
+    assert engine.decide("ghr", ["tum"]).reason != "context_pair"               # rule off by default (pair_margin 0)
+    engine.w.pair_margin = 8.0
+    # stub LM: margin log(3001/5) ~ 6.4, plus log(20) after 'mein'
+    assert engine.pair_margin("ghr", ["tum"]) < 8.0 < engine.pair_margin("ghr", ["mein"])
+    d = engine.decide("ghr", ["mein"])
+    assert (d.output, d.reason) == ("ghar", "context_pair")
+    assert engine.decide("ghr", ["tum"]).reason != "context_pair"
+    st = StyleProfile({"ghar": "ghr"}, {"ghr": "ghar"})
+    assert engine.decide("ghr", ["mein"], st).reason != "context_pair"         # user prefers the typed form
+    engine.w.pair_margin = 0.1
+    assert engine.decide("kia", ["mein"]).output == "kia"                      # approved variants are never rewritten
+
+
+def test_correction_metrics_split_real_word_typos():
+    from src.eval import metrics as M
+    rows = [("ka", "kar", "ka"), ("ghr", "ghar", "ghar"), ("tm", "tum", "tum"), ("hai", "hai", "hai")]
+    m = M.correction_metrics(rows, real_word=lambda w: w in {"ka", "hai"})
+    assert m["accuracy"] == 2 / 3
+    assert (m["accuracy_realword"], m["n_realword_typos"]) == (0.0, 1)
+    assert (m["accuracy_nonword"], m["n_nonword_typos"]) == (1.0, 2)
+    assert "accuracy_nonword" not in M.correction_metrics(rows)

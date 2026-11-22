@@ -27,6 +27,8 @@ class Weights:
     tau_short: float = 1.01    # confidence needed to change a 2-letter word (>1 = never; v1 behaviour)
     abbrev_ratio: float = 0.0  # >0: a frequent word is still a correction target when a word it is an abbreviation
     #                            of (same letters + 1-2 inserted) is >= abbrev_ratio times more frequent (krna -> karna)
+    pair_margin: float = 0.0   # >0: a configured context pair (nai -> nahi) is rewritten when the LM log-prob margin
+    #                            log p(target | prev) - log p(word | prev) is >= pair_margin (0 = rule off)
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)

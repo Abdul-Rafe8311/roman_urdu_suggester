@@ -12,34 +12,44 @@ MIN_ABBREV_RATIO = 5.0
 
 
 def build_cache(eng: Engine, rows: list[tuple[str, str, str]]):
-    """rows: (noisy, clean, prev_words). Returns per-row (noisy, clean, features|None).
+    """rows: (noisy, clean, prev_words). Returns per-row (noisy, clean, features|None, pair_margin|None).
 
     Features are computed for every word the engine could consider under some grid setting (incl. 2-letter words
-    and abbreviation-rule words); `evaluate` applies the gating of the Weights being scored.
+    and abbreviation-rule words); `evaluate` applies the gating of the Weights being scored. pair_margin is the LM
+    margin for configured context pairs (engine step 3b), None for other words.
     """
     loose = Weights(rare_count=MAX_RARE_COUNT, abbrev_ratio=MIN_ABBREV_RATIO)
     cache = []
     for noisy, clean, prev in rows:
         if len(noisy) < 2 or not noisy.isalpha():
-            cache.append((noisy, clean, None))
+            cache.append((noisy, clean, None, None))
             continue
         if eng.codemix.is_english(noisy, prev.split()[-1] if prev.split() else None):
-            cache.append((noisy, clean, None))
+            cache.append((noisy, clean, None, None))
             continue
+        pm = eng.pair_margin(noisy, prev.split())
         if eng.frequent_kept(noisy, loose):   # kept under every grid setting
-            cache.append((noisy, clean, None))
+            cache.append((noisy, clean, None, pm))
             continue
-        cache.append((noisy, clean, eng.features(noisy, prev.split())))
+        cache.append((noisy, clean, eng.features(noisy, prev.split()), pm))
     return cache
 
 
-def evaluate(eng: Engine, cache, w: Weights, use_ctx=True) -> dict:
+def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True) -> list[tuple[str, str, str]]:
+    """(noisy, clean, predicted) for each cached row under Weights `w`."""
     out = []
-    for noisy, clean, f in cache:
+    for noisy, clean, f, pm in cache:
+        if use_ctx and pm is not None and w.pair_margin > 0 and pm >= w.pair_margin:
+            out.append((noisy, clean, eng.pairs[noisy]))
+            continue
         short = eng.is_short(noisy)
         if f is None or eng.frequent_kept(noisy, w) or (short and w.tau_short > 1):
             out.append((noisy, clean, noisy))
             continue
         pred, _ = rerank.choose(f, w, noisy in eng.freq, use_ctx, False, short=short)
         out.append((noisy, clean, pred))
-    return M.correction_metrics(out)
+    return out
+
+
+def evaluate(eng: Engine, cache, w: Weights, use_ctx=True) -> dict:
+    return M.correction_metrics(predict_cached(eng, cache, w, use_ctx))

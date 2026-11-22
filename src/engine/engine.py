@@ -4,7 +4,9 @@ Decision flow for each word (first match wins):
   1. empty / non-alphabetic / 1 letter, or shorter than `min_len` while short-word correction is off -> keep
   2. common English word or English-looking pattern          -> keep            (use_codemix)
   3. approved (reviewed=1) spelling variant                  -> keep            (use_variants)
-  4. in-vocabulary and count >= rare_count                    -> keep, unless it is an abbreviation of a much more
+  3b. configured context pair (engine.context_pairs, e.g. nai -> nahi, bai -> bhai): rewrite to the target when the
+     LM prefers it by >= pair_margin nats given the previous words, unless the user's style prefers the typed form
+  4. in-vocabulary and count >= rare_count                   -> keep, unless it is an abbreviation of a much more
      frequent word (same letters plus 1-2 inserted, >= abbrev_ratio times as frequent, e.g. krna -> karna)
   5. otherwise generate edit-distance candidates (distance 1 for 2-letter words) and rerank (char scorer + frequency
      + LM context + style + dropped-letters bonus); change the word only if the best candidate's posterior clears the
@@ -60,8 +62,9 @@ class Engine:
     def __init__(self, vocab_rows: list[tuple[str, int]], vocab: Vocab, lm: NeuralLM, scorer, english: set[str],
                  trusted_variants: dict[str, str], all_variants: dict[str, str], weights: Weights,
                  ngram=None, ngram_alpha: float = 0.0, max_ed: int = 2, min_len: int = 3, unk_ctx_logp: float = -14.0,
-                 flags: Flags | None = None):
+                 flags: Flags | None = None, context_pairs: dict[str, str] | None = None):
         self.vocab, self.lm, self.scorer = vocab, lm, scorer
+        self.pairs = {w: t for w, t in (context_pairs or {}).items() if w in vocab.stoi and t in vocab.stoi}
         self.sym = SymSpell(vocab_rows, max_ed)
         self.freq = self.sym.freq
         self.total = float(sum(n for _, n in vocab_rows))
@@ -120,7 +123,8 @@ class Engine:
         trusted = load_variants(vdir / "variants.tsv", trusted_only=True)
         allv = load_variants(vdir / "variants.tsv", trusted_only=False)
         return cls(rows, vocab, lm, scorer, english, trusted, allv, weights, ng, alpha,
-                   cfg["engine"]["max_edit_distance"], flags=flags)
+                   cfg["engine"]["max_edit_distance"], flags=flags,
+                   context_pairs=cfg["engine"].get("context_pairs"))
 
     # ------------------------------------------------------------------ features
     def features(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Features:
@@ -165,8 +169,20 @@ class Engine:
             return False, "known"
         return True, ""
 
+    def pair_margin(self, word: str, prev: list[str]) -> float | None:
+        """LM log-prob margin of the configured context-pair target over `word`, or None if `word` is not a pair."""
+        if word not in self.pairs or not self.flags.use_context:
+            return None
+        lp = self.lm.log_probs(prev)
+        return float(lp[self.vocab.stoi[self.pairs[word]]] - lp[self.vocab.stoi[word]])
+
     def decide(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Decision:
         go, why = self.needs_candidates(word, prev)
+        if (go or why == "known") and self.w.pair_margin > 0 and word in self.pairs \
+                and not (style is not None and self.flags.use_style and style.is_preferred(word)):
+            m = self.pair_margin(word, prev)
+            if m is not None and m >= self.w.pair_margin:
+                return Decision(word, self.pairs[word], 1 / (1 + math.exp(-m)), "context_pair")
         if not go:
             return Decision(word, word, 1.0, why)
         known = word in self.freq

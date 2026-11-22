@@ -63,7 +63,9 @@ def eval_engine(eng: Engine, d: dict, cfg: dict, quick: bool = False) -> dict[st
     seed = cfg["seed"]
     typo = d["typo"][: 4000] if quick else d["typo"]
     pred = lambda w, prev: eng.correct_word(w, prev)  # noqa: E731
-    res = R.eval_correction(pred, typo, d["variant"])
+    # fixed cutoff (not the tuned rare_count) so the split does not move when the engine is re-tuned
+    rw_min = cfg["eval"].get("real_word_min_count", 1000)
+    res = R.eval_correction(pred, typo, d["variant"], real_word=lambda w: eng.freq.get(w, 0) >= rw_min)
     res.update(R.by_error_type(pred, typo))
     ctxs = contexts(d["sentences"], len(d["english_heldout"]), seed)
     held = d["english_heldout"]

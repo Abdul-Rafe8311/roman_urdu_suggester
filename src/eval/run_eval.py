@@ -64,10 +64,11 @@ def read_variant_rows(path: Path) -> list[tuple[str, str, str]]:
                 for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)]
 
 
-def eval_correction(correct: Callable, rows, variant_rows=None, english: list[str] | None = None) -> dict[str, float]:
+def eval_correction(correct: Callable, rows, variant_rows=None, english: list[str] | None = None,
+                    real_word: Callable[[str], bool] | None = None) -> dict[str, float]:
     preds = [correct(n, p.split()) for n, _, _, p in rows]
-    res = M.correction_metrics([(n, c, p) for (n, c, _, _), p in zip(rows, preds)])
-    # accuracy split by whether the typo produced another valid vocabulary word
+    # accuracy split by whether the typo produced another valid vocabulary word (when real_word is given)
+    res = M.correction_metrics([(n, c, p) for (n, c, _, _), p in zip(rows, preds)], real_word)
     if variant_rows:
         vp = [correct(w, p.split()) for w, _, p in variant_rows]
         res["variant_false_correction_rate"] = 1 - M.keep_rate([w for w, _, _ in variant_rows], vp)

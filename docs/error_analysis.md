@@ -14,14 +14,14 @@ Category rules (first match wins):
 
 ### 1. Missed or wrong corrections (typo not fixed)
 
-1053 failures analysed.
+1047 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| ambiguous_variant_or_real_word | 403 | 38.3% |
-| context_ambiguity | 374 | 35.5% |
-| code_mixing | 119 | 11.3% |
-| short_word | 111 | 10.5% |
+| ambiguous_variant_or_real_word | 400 | 38.2% |
+| context_ambiguity | 371 | 35.4% |
+| code_mixing | 119 | 11.4% |
+| short_word | 111 | 10.6% |
 | rare_vocabulary | 46 | 4.4% |
 
 **ambiguous_variant_or_real_word** — examples: `hasil`→`hasil` (intended `haasil`; delete; ctx: government ka maqsad); `abad`→`abad` (intended `baad`; swap; ctx: amreeki qaidi din); `rakha`→`rakha` (intended `raha`; phonetic; ctx: qaidi din baad); `he`→`he` (intended `hue`; drop_vowel; ctx: aap nahi daakhil); `yaa`→`yaa` (intended `yaad`; delete; ctx: bhi kisi ko)

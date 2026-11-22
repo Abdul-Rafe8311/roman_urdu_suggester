@@ -82,9 +82,12 @@ engine:
   confidence_threshold: 0.5   # overwritten by validation tuning
   weights: {char: 1.0, freq: 0.3, ctx: 0.5}
   target_false_correction_rate: 0.03
+  # real-word typo pairs fixed from LM context (margin tuned on validation as weights.pair_margin; see engine.py 3b)
+  context_pairs: {nai: nahi, bai: bhai}
 
 eval:
   test_sentences: 5000
   typo_rows: 20000
+  real_word_min_count: 1000   # a typo whose noisy form has this train count or more is a "real-word" typo (reported separately)
   prefix_lengths: [1, 2, 3]
   top_k: [1, 3, 5]

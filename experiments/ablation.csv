@@ -1,6 +1,6 @@
 variant,accuracy,false_correction_rate,precision,variant_false_correction_rate,english_keep_rate,oov_change_rate,style_accuracy,tau_unknown,tau_known
-full,0.7758,0.0162,0.9298,0.044,0.811,0.5263,0.698,0.5,0.99
-no_variant_protection,0.7758,0.0162,0.9298,0.044,0.811,0.5263,0.698,0.5,0.99
-no_style_preservation,0.7758,0.0162,0.9298,0.044,0.811,0.5263,0.654,0.5,0.99
-no_codemix_protection,0.7868,0.0172,0.9296,0.047,0.702,0.5263,0.714,0.5,0.99
+full,0.777,0.0162,0.9293,0.044,0.811,0.5263,0.698,0.5,0.99
+no_variant_protection,0.777,0.0162,0.9293,0.044,0.811,0.5263,0.698,0.5,0.99
+no_style_preservation,0.777,0.0162,0.9293,0.044,0.811,0.5263,0.654,0.5,0.99
+no_codemix_protection,0.7881,0.0172,0.9291,0.047,0.702,0.5263,0.714,0.5,0.99
 no_context_lm,0.7342,0.0148,0.9175,0.043,0.785,0.6579,0.666,0.5,0.97

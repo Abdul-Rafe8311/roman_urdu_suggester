@@ -21,26 +21,36 @@ def perplexity(logprobs: Iterable[float]) -> float:
     return math.exp(-sum(lp) / max(1, len(lp)))
 
 
-def correction_metrics(rows: Sequence[tuple[str, str, str]]) -> dict[str, float]:
+def correction_metrics(rows: Sequence[tuple[str, str, str]],
+                       real_word: Callable[[str], bool] | None = None) -> dict[str, float]:
     """rows: (noisy, clean, predicted).
 
     - accuracy: share of true typos (noisy != clean) whose prediction equals clean
     - false_correction_rate: share of already-correct words (noisy == clean) that were changed
     - precision: of all changes made, share that produced the clean word
     - recall: same as accuracy (typos fixed / typos present)
+
+    With `real_word` (noisy -> bool), typos are also split into real-word typos (the typo is itself a frequent valid
+    word, e.g. bhai -> bai, kar -> ka) and non-word typos, reported as accuracy_realword / accuracy_nonword.
     """
     typos = [(n, c, p) for n, c, p in rows if n != c]
     ok = [(n, c, p) for n, c, p in rows if n == c]
     fixed = sum(p == c for _, c, p in typos)
     changed = [(n, c, p) for n, c, p in rows if p != n]
     right_changes = sum(p == c for _, c, p in changed)
-    return {
+    res = {
         "accuracy": fixed / max(1, len(typos)),
         "false_correction_rate": sum(p != n for n, _, p in ok) / max(1, len(ok)),
         "precision": right_changes / max(1, len(changed)),
         "recall": fixed / max(1, len(typos)),
         "n_typos": len(typos), "n_unchanged": len(ok),
     }
+    if real_word is not None:
+        rw = [p == c for n, c, p in typos if real_word(n)]
+        nw = [p == c for n, c, p in typos if not real_word(n)]
+        res.update({"accuracy_nonword": sum(nw) / max(1, len(nw)), "accuracy_realword": sum(rw) / max(1, len(rw)),
+                    "n_nonword_typos": len(nw), "n_realword_typos": len(rw)})
+    return res
 
 
 def keep_rate(words: Sequence[str], preds: Sequence[str]) -> float:

@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.engine.tune import build_cache, evaluate  # noqa: E402
+from src.engine.tune import build_cache, evaluate, predict_cached  # noqa: E402
 from src.engine.engine import Engine, Flags  # noqa: E402
 from src.engine.rerank import Weights  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
@@ -61,6 +61,21 @@ def main() -> None:
                                "tau_unknown": tu, "tau_known": tk})
         m = evaluate(eng, cache, w)
         if m["false_correction_rate"] <= 0.8 * target and m["accuracy"] > best_acc:
+            best, best_acc, best_m = w, m["accuracy"], m
+    print("stage 2 best", best, {k: round(v, 4) for k, v in best_m.items()}, flush=True)
+
+    # Stage 3 (v3): LM-margin rule for configured real-word pairs (engine.context_pairs, e.g. nai -> nahi). These
+    # words are also valid spellings, and the pair rows are too few to move the global FCR, so a margin is accepted
+    # only if the rule itself changes none of the validation words that must be kept (unchanged + variant rows).
+    stage2 = best
+    for pm in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0, 8.0):
+        w = Weights.from_dict({**stage2.to_dict(), "pair_margin": pm})
+        preds = predict_cached(eng, cache, w)
+        rule_fc = sum(n == c and p != n for (n, c, _, mg), (_, _, p) in zip(cache, preds) if mg is not None)
+        m = M.correction_metrics(preds)
+        print(f"  pair_margin={pm}: acc={m['accuracy']:.4f} fcr={m['false_correction_rate']:.4f} "
+              f"rule_false_corrections={rule_fc}", flush=True)
+        if rule_fc == 0 and m["false_correction_rate"] <= 0.8 * target and m["accuracy"] > best_acc:
             best, best_acc, best_m = w, m["accuracy"], m
     print("best", best, {k: round(v, 4) for k, v in best_m.items()}, flush=True)
 
