@@ -154,7 +154,8 @@ class Engine:
     # ------------------------------------------------------------------ features
     def features(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Features:
         ed = 1 if len(word) < self.min_len else self.sym.max_ed   # distance 2 from a 2-letter word is almost anything
-        cands = [word] + [c for c, _, _ in self.sym.candidates(word, ed)[:MAX_CANDS]]
+        top = self.sym.candidates(word, ed)[:MAX_CANDS]
+        cands, dists = [word] + [c for c, _, _ in top], [d for _, d, _ in top]
         char = self.scorer.score(word, cands).numpy().astype(np.float64)
         ins = np.array([0.0] + [1.0 if len(c) > len(word) and rerank.is_subsequence(word, c) else 0.0
                                 for c in cands[1:]])
@@ -172,7 +173,16 @@ class Engine:
         fw_ok = len(word) <= 3 and word not in self.codemix.english   # never pull English words (top, bed) to ki/ke
         fw = np.array([0.0] + [1.0 if fw_ok and c in self.function_words else 0.0 for c in cands[1:]])
         asp = np.array([0.0] + [1.0 if restores_aspirate(word, c) else 0.0 for c in cands[1:]])
-        return Features(cands, char, freq, ctx, pref, ins, fw, asp)
+        return Features(cands, char, freq, ctx, pref, ins, fw, asp, self.extra_features(word, cands, dists))
+
+    def extra_features(self, word: str, cands: list[str], dists: list[int]) -> np.ndarray:
+        """v5 columns in rerank.EXTRA order; row 0 (identity) carries only the identity biases."""
+        x = np.zeros((len(cands), len(rerank.EXTRA)))
+        for i, (c, d) in enumerate(zip(cands[1:], dists), start=1):
+            x[i, 0], x[i, 1], x[i, 2] = d == 1, d == 2, len(c) - len(word)
+        known = word in self.freq
+        x[0, 3], x[0, 4], x[0, 5] = known, not known, self.is_short(word)
+        return x
 
     # ------------------------------------------------------------------ decisions
     def is_short(self, word: str) -> bool:

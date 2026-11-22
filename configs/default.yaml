@@ -83,6 +83,7 @@ engine:
   confidence_threshold: 0.5   # overwritten by validation tuning
   weights: {char: 1.0, freq: 0.3, ctx: 0.5}
   target_false_correction_rate: 0.03
+  none_fcr_limit: 0.02        # max FCR on unchanged words (test metric); tuning keeps validation <= 0.8 * this
   # real-word typo pairs fixed from LM context (margin tuned on validation as weights.pair_margin; see engine.py 3b)
   context_pairs: {nai: nahi, bai: bhai}
   # unknown-word rules (loanword.py): long-vowel spellings (bazar -> bazaar) for words of at least this length, and

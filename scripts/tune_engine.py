@@ -19,6 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.data.typos import make_short_pairs  # noqa: E402
+from src.engine.learn import fit as learn_fit  # noqa: E402
 from src.engine.tune import build_cache, evaluate, predict_cached  # noqa: E402
 from src.engine.engine import Engine, Flags  # noqa: E402
 from src.engine.rerank import Weights  # noqa: E402
@@ -27,6 +28,8 @@ from src.eval import run_eval as R  # noqa: E402
 from src.seed import load_config, resolve, set_seed  # noqa: E402
 
 SHORT_ROWS = 2000   # 2-letter function-word typos added to validation for stage 4
+LEARN_ROWS = 40000   # training-split typo rows used to fit the v5 reranker weights
+LEARN_L2 = 1e-4
 FCR_TOLERANCE = 0.001   # stage 4 may add at most ~3 false corrections per 3,300 kept validation words
 
 
@@ -118,6 +121,59 @@ def main() -> None:
     print(f"  main val: acc={main_m['accuracy']:.4f} fcr={main_m['false_correction_rate']:.4f}; short-word val: "
           f"acc {short_0['accuracy']:.4f} -> {short_m['accuracy']:.4f}", flush=True)
     best_m = main_m   # keep val_metrics and the threshold curve on the main validation rows, as before
+
+    # Stage 5 (v5): reranker feature weights fitted on TRAINING-split typo pairs (src/engine/learn.py), then the
+    # thresholds and rule options re-tuned on validation. Objective: main validation accuracy. Constraints: the
+    # stage-4 FCR cap on unchanged + variant rows, the unchanged-row FCR (what the test FCR measures) <= 0.8 * the
+    # configured limit, and short-word validation accuracy at most 1 point below stage 4. Kept only if it beats stage 4.
+    none_cap = 0.8 * cfg["engine"].get("none_fcr_limit", 0.02)
+    is_none = [k < len(typo) and n == c for k, (n, c, _, _) in enumerate(cache)]
+
+    def score(w):
+        pm = predict_cached(eng, cache4, w)
+        main, short = pm[:n_main], pm[n_main:]
+        m = M.correction_metrics(main)
+        nn = [p for p, keep in zip(main, is_none) if keep]
+        none_fcr = sum(p != n for n, _, p in nn) / max(1, len(nn))
+        s_acc = sum(p == c for _, c, p in short) / max(1, len(short))
+        return m, none_fcr, s_acc
+
+    m4, none4, short4 = score(stage4 := best)
+    print(f"stage 5 start: stage-4 main acc={m4['accuracy']:.4f} none_fcr={none4:.4f} short acc={short4:.4f}",
+          flush=True)
+    t5 = time.time()
+    train_rows = [(n, c, p) for n, c, _, p in R.read_typo_rows(proc / "typo_train.tsv")[:LEARN_ROWS]]
+    tcache = build_cache(eng, train_rows)
+    learned = learn_fit([(c, f) for _, c, f, _ in tcache], l2=LEARN_L2)
+    print(f"  fitted reranker on {len(train_rows)} training rows in {time.time() - t5:.0f}s:", learned, flush=True)
+
+    def ok(r):
+        m, nf, sa = r
+        return m["false_correction_rate"] <= fcr_cap and nf <= none_cap and sa >= short4 - 0.01
+
+    best5, r5 = None, None
+    for tu, tk, ts, rc in itertools.product((0.2, 0.3, 0.4, 0.5, 0.6, 0.7), (0.8, 0.9, 0.95, 0.99, 0.999),
+                                            (0.3, 0.5, 0.7, 0.9), (200, 1000)):
+        w = Weights.from_dict({**stage4.to_dict(), **learned, "tau_unknown": tu, "tau_known": tk, "tau_short": ts,
+                               "rare_count": rc})
+        r = score(w)
+        if ok(r) and (r5 is None or r[0]["accuracy"] > r5[0]["accuracy"]):
+            best5, r5 = w, r
+    if best5 is not None:
+        base5 = best5
+        for fw, ta, am, tr, rm in itertools.product((0.0, 2.0, 4.0, 6.0), (0.0, 0.5, 0.8), (6.0, 8.0, 10.0),
+                                                    (0.0, 0.5, 0.8), (4.0, 6.0, 8.0)):
+            w = Weights.from_dict({**base5.to_dict(), "fw": fw, "tau_abbrev": ta, "abbrev_margin": am,
+                                   "tau_rare_ctx": tr, "rare_margin": rm})
+            r = score(w)
+            if ok(r) and r[0]["accuracy"] > r5[0]["accuracy"]:
+                best5, r5 = w, r
+    if best5 is not None and r5[0]["accuracy"] > m4["accuracy"]:
+        best, best_m = best5, r5[0]
+        print(f"stage 5 best: main acc={r5[0]['accuracy']:.4f} fcr={r5[0]['false_correction_rate']:.4f} "
+              f"none_fcr={r5[1]:.4f} short acc={r5[2]:.4f}", best, flush=True)
+    else:
+        print("stage 5: no configuration beat stage 4 under the constraints; keeping stage 4", flush=True)
 
     # threshold-vs-accuracy trade-off curve for unknown-word threshold at the chosen weights
     curve = []

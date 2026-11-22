@@ -50,3 +50,20 @@ def test_fw_bonus_off_by_default():
                  None, np.zeros(3), np.array([0.0, 0.0, 1.0]), np.zeros(3))
     assert choose(f, Weights(ctx=1.0, tau_unknown=0.5), known=False)[0] == "kis"
     assert choose(f, Weights(ctx=1.0, tau_unknown=0.5, fw=4.0), known=False)[0] == "ki"
+
+
+def test_learn_fit_prefers_feature_that_marks_the_clean_word():
+    from src.engine.learn import LEARNED, fit
+    from src.engine.rerank import EXTRA
+    rng = np.random.default_rng(0)
+    rows = []
+    for _ in range(200):
+        k = 4
+        ed = np.zeros((k, len(EXTRA)))
+        j = int(rng.integers(1, k))
+        ed[j, EXTRA.index("ed1")] = 1.0          # the clean word is always the edit-distance-1 candidate
+        f = Features([f"w{i}" for i in range(k)], rng.normal(size=k), np.zeros(k), np.zeros(k), None,
+                     np.zeros(k), np.zeros(k), np.zeros(k), ed)
+        rows.append((f"w{j}", f))
+    w = fit(rows, l2=1e-3)
+    assert set(w) == set(LEARNED) and w["ed1"] > 1.0

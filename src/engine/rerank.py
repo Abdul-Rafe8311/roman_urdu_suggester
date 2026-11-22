@@ -5,7 +5,10 @@ Candidate 0 is always the original (identity) form, so "keep" competes with ever
               + w_ins * [noisy is a subsequence of candidate i, i.e. explained by dropped letters only]
               + w_fw * [candidate i is a frequent 2-letter function word and the noisy word has <= 3 letters]
               + w_asp * [candidate i is the noisy word with a dropped aspirate h restored, gar -> ghar]
+              + sum_k w_k * extra_ik   (v5, EXTRA: edit distance 1/2, length difference, identity biases)
     posterior = softmax(score)
+The v5 weights (and char/freq/ctx/ins/asp) can be fitted on training-split typo pairs (src/engine/learn.py);
+thresholds stay validation-tuned.
 A correction is made only when the best non-identity candidate has the top score AND its posterior >= threshold.
 """
 from __future__ import annotations
@@ -39,6 +42,15 @@ class Weights:
     #                            more frequent word (abbrev ratio >= abbrev_ratio, baa -> baad); 0 = use tau_known
     abbrev_margin: float = 0.0 # tau_abbrev applies only if the LM prefers the correction over the typed word by at
     #                            least this many nats given the previous words (ke baa -> baad; not boht -> bohat)
+    tau_rare_ctx: float = 0.0  # v5: confidence needed to change any rare in-vocabulary word when the LM prefers the
+    rare_margin: float = 0.0   #     correction by >= rare_margin nats (tara -> tarha, pela -> pehla); 0 = off
+    # v5 learned features (see EXTRA); 0 reproduces v4
+    ed1: float = 0.0           # candidate at edit distance 1
+    ed2: float = 0.0           # candidate at edit distance 2
+    lendiff: float = 0.0       # len(candidate) - len(noisy)
+    id_known: float = 0.0      # bias for keeping an in-vocabulary word (identity row)
+    id_unknown: float = 0.0    # bias for keeping an out-of-vocabulary word (identity row)
+    id_short: float = 0.0      # extra bias for keeping a 2-letter word (identity row)
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)
@@ -46,6 +58,9 @@ class Weights:
     @classmethod
     def from_dict(cls, d: dict) -> "Weights":
         return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+
+
+EXTRA = ("ed1", "ed2", "lendiff", "id_known", "id_unknown", "id_short")   # columns of Features.extra
 
 
 @dataclass
@@ -59,6 +74,7 @@ class Features:
     ins: np.ndarray = field(default=None)        # 1.0 where noisy is a strict subsequence of the candidate
     fw: np.ndarray = field(default=None)         # 1.0 where the candidate is a frequent 2-letter function word
     asp: np.ndarray = field(default=None)        # 1.0 where the candidate restores a dropped aspirate h
+    extra: np.ndarray = field(default=None)      # (n_candidates, len(EXTRA)) v5 features
 
 
 def is_subsequence(a: str, b: str) -> bool:
@@ -74,6 +90,10 @@ def posterior(f: Features, w: Weights, use_ctx: bool = True, use_style: bool = T
         s = s + w.fw * f.fw
     if w.asp and f.asp is not None:
         s = s + w.asp * f.asp
+    if f.extra is not None:
+        v = np.array([getattr(w, k) for k in EXTRA])
+        if v.any():
+            s = s + f.extra @ v
     if use_ctx:
         s = s + w.ctx * f.ctx
     if use_style and f.preferred is not None:
@@ -102,6 +122,9 @@ def choose(f: Features, w: Weights, known: bool, use_ctx: bool = True, use_style
     if tau is None and abbrev and known and not short and w.tau_abbrev > 0 and \
             (not use_ctx or f.ctx[best] - f.ctx[0] < w.abbrev_margin):
         thr = w.tau_known   # truncation threshold needs context support
+    if tau is None and known and not short and w.tau_rare_ctx > 0 and use_ctx and \
+            f.ctx[best] - f.ctx[0] >= w.rare_margin:
+        thr = min(thr, w.tau_rare_ctx)   # rare word, but the context clearly prefers the correction
     if p[best] >= thr and p[best] > p[0]:
         return f.candidates[best], float(p[best])
     return f.candidates[0], float(p[0])
