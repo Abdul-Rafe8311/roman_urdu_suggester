@@ -34,9 +34,9 @@ full_engine,next_word,prefix3_top3,0.8196,test_lowoverlap,engine suggester (LM +
 full_engine,keystroke_savings,keystrokes_without,14543,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
 full_engine,keystroke_savings,keystrokes_with,9783,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
 full_engine,keystroke_savings,savings_pct,32.7305,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
-full_engine,performance,correct_median_latency_ms,0.8399,cpu,"full sentence, torch fp32 CPU"
-full_engine,performance,correct_p95_latency_ms,4.2307,cpu,
-full_engine,performance,suggest_median_latency_ms,0.4653,cpu,
-full_engine,performance,suggest_p95_latency_ms,0.5286,cpu,
+full_engine,performance,correct_median_latency_ms,0.8069,cpu,"full sentence, torch fp32 CPU"
+full_engine,performance,correct_p95_latency_ms,3.8085,cpu,
+full_engine,performance,suggest_median_latency_ms,0.4585,cpu,
+full_engine,performance,suggest_p95_latency_ms,0.4969,cpu,
 full_engine,performance,model_size_mb,17.936,fp32,lm.pt + char_scorer.pt (vocab files extra)
-full_engine,performance,peak_rss_mb,901.5624,process,macOS ru_maxrss (bytes)/1e6
+full_engine,performance,peak_rss_mb,901.6771,process,macOS ru_maxrss (bytes)/1e6

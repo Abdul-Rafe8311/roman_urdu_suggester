@@ -20,6 +20,6 @@ gru_lm,next_word,prefix1_top3,0.5387,val,41018 examples; softmax over full vocab
 gru_lm,next_word,prefix2_top3,0.653,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
 gru_lm,next_word,prefix3_top3,0.8233,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
 gru_lm,next_word,perplexity,279.4103,val,41018 examples; softmax over full vocab (normalised); same examples as ngram
-gru_lm,performance,median_latency_ms,0.536,,
-gru_lm,performance,p95_latency_ms,0.634,,
+gru_lm,performance,median_latency_ms,0.332,,
+gru_lm,performance,p95_latency_ms,0.39,,
 gru_lm,performance,model_size_mb,16.8,,fp32 checkpoint
