@@ -1,13 +1,14 @@
 """The correction engine: decision flow over vocabulary, variants, English protection, candidates, and context.
 
 Decision flow for each word (first match wins):
-  1. empty / non-alphabetic / shorter than `min_len`        -> keep
+  1. empty / non-alphabetic / 1 letter, or shorter than `min_len` while short-word correction is off -> keep
   2. common English word or English-looking pattern          -> keep            (use_codemix)
   3. approved (reviewed=1) spelling variant                  -> keep            (use_variants)
-  4. in-vocabulary and count >= rare_count                    -> keep
-  5. otherwise generate edit-distance candidates and rerank (char scorer + frequency + LM context + style);
-     change the word only if the best candidate's posterior clears the validation-tuned threshold
-     (stricter threshold for rare in-vocabulary words than for unknown words).
+  4. in-vocabulary and count >= rare_count                    -> keep, unless it is an abbreviation of a much more
+     frequent word (same letters plus 1-2 inserted, >= abbrev_ratio times as frequent, e.g. krna -> karna)
+  5. otherwise generate edit-distance candidates (distance 1 for 2-letter words) and rerank (char scorer + frequency
+     + LM context + style + dropped-letters bonus); change the word only if the best candidate's posterior clears the
+     validation-tuned threshold (separate thresholds for unknown, rare/abbreviated in-vocabulary, and 2-letter words).
 Unknown words default to keep because the identity candidate competes in the posterior.
 """
 from __future__ import annotations
@@ -69,6 +70,22 @@ class Engine:
         self.w, self.min_len, self.unk_ctx = weights, min_len, unk_ctx_logp
         self.flags = flags or Flags()
         self.suggester = Suggester(lm, ngram, ngram_alpha, all_variants)
+        self.abbrev = self._abbreviation_ratios()
+
+    def _abbreviation_ratios(self) -> dict[str, float]:
+        """word -> max freq(longer)/freq(word) over vocab words that contain `word` as a subsequence with 1-2 extra
+        letters. The SymSpell deletion index already maps each word to every vocab word it is a deletion of."""
+        out = {}
+        for w, n in self.freq.items():
+            c = self.top_expansion(w)
+            if c is not None and self.freq[c] > n:
+                out[w] = self.freq[c] / n
+        return out
+
+    def top_expansion(self, word: str) -> str | None:
+        """Most frequent vocab word that is `word` plus 1-2 inserted letters (bht -> bohat), or None."""
+        return max((c for c in self.sym.index.get(word, ()) if len(c) > len(word)), key=self.freq.__getitem__,
+                   default=None)
 
     # ------------------------------------------------------------------ loading
     @classmethod
@@ -107,8 +124,11 @@ class Engine:
 
     # ------------------------------------------------------------------ features
     def features(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Features:
-        cands = [word] + [c for c, _, _ in self.sym.candidates(word, self.sym.max_ed)[:MAX_CANDS]]
+        ed = 1 if len(word) < self.min_len else self.sym.max_ed   # distance 2 from a 2-letter word is almost anything
+        cands = [word] + [c for c, _, _ in self.sym.candidates(word, ed)[:MAX_CANDS]]
         char = self.scorer.score(word, cands).numpy().astype(np.float64)
+        ins = np.array([0.0] + [1.0 if len(c) > len(word) and rerank.is_subsequence(word, c) else 0.0
+                                for c in cands[1:]])
         floor = math.log(0.5 / self.total)
         freq = np.array([math.log(self.freq[c] / self.total) if c in self.freq else floor for c in cands])
         ctx = np.zeros(len(cands))
@@ -120,18 +140,28 @@ class Engine:
         pref = None
         if style is not None and self.flags.use_style:
             pref = np.array([1.0 if style.is_preferred(c) else 0.0 for c in cands])
-        return Features(cands, char, freq, ctx, pref)
+        return Features(cands, char, freq, ctx, pref, ins)
 
     # ------------------------------------------------------------------ decisions
+    def is_short(self, word: str) -> bool:
+        return len(word) < self.min_len
+
+    def frequent_kept(self, word: str, w: Weights | None = None) -> bool:
+        """Step 4: frequent in-vocabulary word that is not an abbreviation of a much more frequent word."""
+        w = w or self.w
+        if word not in self.freq or self.freq[word] < w.rare_count:
+            return False
+        return not (w.abbrev_ratio > 0 and self.abbrev.get(word, 0.0) >= w.abbrev_ratio)
+
     def needs_candidates(self, word: str, prev: list[str] | None = None) -> tuple[bool, str]:
         """Steps 1-4 of the decision flow. Returns (consider_correcting, reason_if_kept)."""
-        if len(word) < self.min_len or not word.isalpha():
+        if len(word) < 2 or not word.isalpha() or (self.is_short(word) and self.w.tau_short > 1):
             return False, "short_or_nonalpha"
         if self.flags.use_codemix and self.codemix.is_english(word, prev[-1] if prev else None):
             return False, "english"
         if self.flags.use_variants and word in self.trusted:
             return False, "approved_variant"
-        if word in self.freq and self.freq[word] >= self.w.rare_count:
+        if self.frequent_kept(word):
             return False, "known"
         return True, ""
 
@@ -141,7 +171,8 @@ class Engine:
             return Decision(word, word, 1.0, why)
         known = word in self.freq
         f = self.features(word, prev, style)
-        out, conf = rerank.choose(f, self.w, known, self.flags.use_context, self.flags.use_style)
+        out, conf = rerank.choose(f, self.w, known, self.flags.use_context, self.flags.use_style,
+                                  short=self.is_short(word))
         return Decision(word, out, conf, "corrected" if out != word else ("rare_known_kept" if known else "unknown_kept"))
 
     def correct(self, text: str, user_style: dict[str, str] | None = None) -> dict:

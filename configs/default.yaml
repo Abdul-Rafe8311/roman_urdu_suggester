@@ -69,9 +69,13 @@ char_scorer:
   hidden_dim: 128
   lr: 0.001
   batch_size: 256
-  epochs: 3
-  max_train_pairs: 500000   # of the 1M generated pairs; candidate generation dominates build time
-  negatives: 4
+  epochs: 4                 # v1: 3 (val loss was still falling)
+  max_train_pairs: 1000000  # v1: 500000; candidate generation dominates build time
+  negatives: 6              # v1: 4
+  # v2 additions for delete / drop_vowel typos (training data only; val/test typo sets are unchanged):
+  oversample_types: {delete: 1}   # extra copies of these train pairs (fresh negatives per copy)
+  multi_vowel_drop_pairs: 0       # SMS-style 2-vowel drops (bohat -> bht). 60000 was tried: it taught the scorer to prefer
+  #                                 2-letter insertions (hard negatives are mostly distance 1) and cut OOV ranking 0.87 -> 0.75
 
 engine:
   max_edit_distance: 2

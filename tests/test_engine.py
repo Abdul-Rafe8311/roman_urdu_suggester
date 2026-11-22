@@ -124,3 +124,34 @@ def test_empty_and_odd_input(engine):
     assert engine.correct("")["corrected"] == ""
     assert engine.correct("   ")["changes"] == []
     assert engine.correct("123 !! ok")["corrected"] == "123 !! ok"
+
+
+def test_two_letter_words_only_considered_when_enabled(engine):
+    assert engine.decide("hn", ["mein"]).reason == "short_or_nonalpha"          # v1 default: tau_short > 1
+    engine.w.tau_short = 0.5
+    assert engine.needs_candidates("hn", ["mein"])[0]
+    assert all(len(c) <= 3 for c in engine.features("hn", ["mein"]).candidates)  # edit distance 1 only
+    assert engine.decide("ho", ["mein"]).reason == "known"                       # frequent 2-letter words stay
+
+
+def test_abbreviation_rule_reopens_frequent_abbreviations(engine):
+    assert engine.abbrev["ghr"] == 3000 / 4                                      # ghr is 'ghar' minus one letter
+    engine.w.rare_count = 3                                                      # make 'ghr' count as frequent
+    assert engine.decide("ghr", ["mein"]).reason == "known"
+    engine.w.abbrev_ratio = 100.0
+    assert engine.needs_candidates("ghr", ["mein"])[0]
+    engine.w.abbrev_ratio = 1000.0                                               # ratio 750 is below the bar
+    assert not engine.needs_candidates("ghr", ["mein"])[0]
+
+
+def test_dropped_letters_feature():
+    assert rerank.is_subsequence("krna", "karna") and not rerank.is_subsequence("karna", "krna")
+    f = Features(["krna", "karna", "kirana"], np.zeros(3), np.zeros(3), np.zeros(3), ins=np.array([0.0, 1.0, 1.0]))
+    assert np.allclose(rerank.posterior(f, Weights(ins=0.0)), 1 / 3)
+    p = rerank.posterior(f, Weights(ins=1.0))
+    assert p[1] > p[0] and np.isclose(p[1], p[2])
+
+
+def test_engine_features_mark_dropped_letter_candidates(engine):
+    f = engine.features("ghr", ["mein"])
+    assert f.ins[0] == 0.0 and f.ins[f.candidates.index("ghar")] == 1.0

@@ -2,6 +2,7 @@
 
 Candidate 0 is always the original (identity) form, so "keep" competes with every correction on equal terms:
     score_i = w_char * char_i + w_freq * logfreq_i + w_ctx * ctx_i + style_bonus * [i is the user's preferred form]
+              + w_ins * [noisy is a subsequence of candidate i, i.e. explained by dropped letters only]
     posterior = softmax(score)
 A correction is made only when the best non-identity candidate has the top score AND its posterior >= threshold.
 """
@@ -20,7 +21,12 @@ class Weights:
     style: float = 1.0
     tau_unknown: float = 0.8   # confidence needed to change an out-of-vocabulary word
     tau_known: float = 0.97    # confidence needed to change a rare in-vocabulary word
-    rare_count: int = 50       # in-vocab words at or above this count are never touched
+    rare_count: int = 50       # in-vocab words at or above this count are never touched (unless abbreviation rule)
+    # v2 (defaults reproduce v1 behaviour):
+    ins: float = 0.0           # bonus for candidates that explain the noisy word by dropped letters only (delete typos)
+    tau_short: float = 1.01    # confidence needed to change a 2-letter word (>1 = never; v1 behaviour)
+    abbrev_ratio: float = 0.0  # >0: a frequent word is still a correction target when a word it is an abbreviation
+    #                            of (same letters + 1-2 inserted) is >= abbrev_ratio times more frequent (krna -> karna)
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)
@@ -38,10 +44,18 @@ class Features:
     freq: np.ndarray
     ctx: np.ndarray
     preferred: np.ndarray = field(default=None)  # 1.0 where the candidate is the user's preferred spelling
+    ins: np.ndarray = field(default=None)        # 1.0 where noisy is a strict subsequence of the candidate
+
+
+def is_subsequence(a: str, b: str) -> bool:
+    it = iter(b)
+    return all(ch in it for ch in a)
 
 
 def posterior(f: Features, w: Weights, use_ctx: bool = True, use_style: bool = True) -> np.ndarray:
     s = w.char * f.char + w.freq * f.freq
+    if w.ins and f.ins is not None:
+        s = s + w.ins * f.ins
     if use_ctx:
         s = s + w.ctx * f.ctx
     if use_style and f.preferred is not None:
@@ -51,14 +65,18 @@ def posterior(f: Features, w: Weights, use_ctx: bool = True, use_style: bool = T
     return p / p.sum()
 
 
+def threshold(w: Weights, known: bool, short: bool = False) -> float:
+    return w.tau_short if short else (w.tau_known if known else w.tau_unknown)
+
+
 def choose(f: Features, w: Weights, known: bool, use_ctx: bool = True, use_style: bool = True,
-           tau: float | None = None) -> tuple[str, float]:
+           tau: float | None = None, short: bool = False) -> tuple[str, float]:
     """Return (output word, confidence). Output is the original unless a correction clears the threshold."""
     if len(f.candidates) < 2:
         return f.candidates[0], 1.0
     p = posterior(f, w, use_ctx, use_style)
     best = 1 + int(np.argmax(p[1:]))
-    thr = tau if tau is not None else (w.tau_known if known else w.tau_unknown)
+    thr = tau if tau is not None else threshold(w, known, short)
     if p[best] >= thr and p[best] > p[0]:
         return f.candidates[best], float(p[best])
     return f.candidates[0], float(p[0])

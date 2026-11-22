@@ -50,6 +50,18 @@ def main() -> None:
             best, best_acc, best_m = w, m["accuracy"], m
     if best is None:
         raise SystemExit("no configuration met the false-correction constraint; inspect the grid")
+    print("stage 1 best", best, {k: round(v, 4) for k, v in best_m.items()}, flush=True)
+
+    # Stage 2 (v2): delete/drop_vowel options -- dropped-letters bonus, 2-letter words, abbreviation rule -- jointly
+    # with the thresholds, keeping stage-1 feature weights and rare_count. The off values reproduce stage 1.
+    grid2 = list(itertools.product((0.0, 0.5, 1.0, 2.0), (1.01, 0.5, 0.7, 0.9, 0.97), (0.0, 5.0, 10.0, 20.0, 50.0),
+                                   (0.5, 0.7, 0.8, 0.9, 0.95, 0.99), (0.9, 0.97, 0.99, 0.999)))
+    for wi, ts, ar, tu, tk in grid2:
+        w = Weights.from_dict({**best.to_dict(), "ins": wi, "tau_short": ts, "abbrev_ratio": ar,
+                               "tau_unknown": tu, "tau_known": tk})
+        m = evaluate(eng, cache, w)
+        if m["false_correction_rate"] <= 0.8 * target and m["accuracy"] > best_acc:
+            best, best_acc, best_m = w, m["accuracy"], m
     print("best", best, {k: round(v, 4) for k, v in best_m.items()}, flush=True)
 
     # threshold-vs-accuracy trade-off curve for unknown-word threshold at the chosen weights

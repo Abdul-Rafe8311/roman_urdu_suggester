@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import torch  # noqa: E402
 
+from src.data.typos import drop_vowels  # noqa: E402
 from src.data.vocab import read_vocab  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
 from src.eval import run_eval as R  # noqa: E402
@@ -64,7 +65,10 @@ def main() -> None:
     if not args.eval_only:
         t0 = time.time()
         import pickle
-        cache = resolve(P["interim_dir"]) / f"char_examples_{c['max_train_pairs']}.pkl"
+        over, n_multi = c.get("oversample_types", {}) or {}, c.get("multi_vowel_drop_pairs", 0)
+        tag = f"{c['max_train_pairs']}_n{c['negatives']}" + "".join(f"_{t}{k}" for t, k in sorted(over.items())) + \
+            (f"_mvd{n_multi}" if n_multi else "")
+        cache = resolve(P["interim_dir"]) / f"char_examples_{tag}.pkl"
         if cache.exists() and not args.fresh_data:
             ex, vex = pickle.load(open(cache, "rb"))
             print(f"loaded cached listwise examples from {cache}", flush=True)
@@ -72,7 +76,23 @@ def main() -> None:
             tr = R.read_typo_rows(proc / "typo_train.tsv")[: c["max_train_pairs"]]
             va = R.read_typo_rows(proc / "typo_val.tsv")[:20000]
             rows_v = read_vocab(vdir / "vocab.tsv")
-            ex = build_training_set_parallel([(n, cl) for n, cl, _, _ in tr], rows_v, 2, c["negatives"], cfg["seed"])
+            pairs = [(n, cl) for n, cl, _, _ in tr]
+            for t, k in over.items():   # extra copies of hard error types (negatives are re-sampled per copy)
+                pairs += [(n, cl) for n, cl, et, _ in tr if et == t] * int(k)
+            if n_multi:                 # SMS-style 2-vowel drops of train clean words (train split only)
+                import random
+                rng = random.Random(cfg["seed"] + 7)
+                cleans = [cl for _, cl, et, _ in tr if et != "none" and len(cl) >= 4]
+                extra = []
+                while len(extra) < n_multi and cleans:
+                    w = rng.choice(cleans)
+                    nz = drop_vowels(w, rng, 2)
+                    if nz != w:
+                        extra.append((nz, w))
+                pairs += extra
+            print(f"{len(pairs):,} training pairs ({len(tr):,} base + oversampled {over} + {n_multi:,} multi-vowel-drop)",
+                  flush=True)
+            ex = build_training_set_parallel(pairs, rows_v, 2, c["negatives"], cfg["seed"])
             print(f"built {len(ex):,} train examples in {time.time() - t0:.0f}s", flush=True)
             vex = build_training_set_parallel([(n, cl) for n, cl, _, _ in va], rows_v, 2, c["negatives"], cfg["seed"] + 1,
                                               chunk=2500)
