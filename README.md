@@ -85,6 +85,8 @@ python scripts/make_slides.py      # docs/results_for_slides.md
 ```bash
 uvicorn src.api.app:app --port 8000
 curl -s localhost:8000/suggest -H 'content-type: application/json' -d '{"context":"mein kal","prefix":"aa","top_k":3}'
+# or send the raw typed text: a trailing space means "suggest the next word", otherwise the last word is the prefix
+curl -s localhost:8000/suggest -H 'content-type: application/json' -d '{"text":"main gh","top_k":3,"user_style":{}}'
 curl -s localhost:8000/correct -H 'content-type: application/json' -d '{"text":"mein ghr ja raha hon","user_style":{}}'
 curl -s localhost:8000/health
 ```

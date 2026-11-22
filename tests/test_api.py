@@ -47,3 +47,23 @@ def test_missing_artifacts_handled_gracefully():
         assert c.get("/health").json()["ready"] is False
         assert c.post("/correct", json={"text": "hi"}).status_code == 503
         assert c.post("/suggest", json={"context": "hi"}).status_code == 503
+
+
+def test_suggest_accepts_raw_text(client):
+    # trailing space: the last word is finished, so suggest the next word from the whole text
+    r = client.post("/suggest", json={"text": "mein kal ", "user_style": {}})
+    assert r.status_code == 200 and r.json()["suggestions"]
+    same = client.post("/suggest", json={"context": "mein kal", "prefix": "", "user_style": {}})
+    assert r.json() == same.json()
+    # no trailing space: the last word is a prefix being typed
+    r = client.post("/suggest", json={"text": "mein kal aa", "top_k": 2, "user_style": {}})
+    s = r.json()["suggestions"]
+    assert r.status_code == 200 and s and all(x["word"].startswith("aa") for x in s)
+    assert r.json() == client.post("/suggest", json={"context": "mein kal", "prefix": "aa", "top_k": 2}).json()
+
+
+def test_suggest_rejects_unknown_or_conflicting_fields(client):
+    # previously an unknown field was dropped silently and the endpoint answered {"suggestions": []}
+    assert client.post("/suggest", json={"txt": "mein kal "}).status_code == 422
+    assert client.post("/suggest", json={"text": "mein ", "context": "mein"}).status_code == 422
+    assert client.post("/suggest", json={"text": ""}).json() == {"suggestions": []}

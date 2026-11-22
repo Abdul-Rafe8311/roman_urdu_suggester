@@ -9,7 +9,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.engine.engine import Engine, MissingArtifactError
 
@@ -34,10 +34,34 @@ app = FastAPI(title="Roman Urdu Typing Assistant (Phase 1)", lifespan=lifespan)
 
 
 class SuggestRequest(BaseModel):
+    """Either `context` (finished words) + `prefix` (the partly typed word), or `text`: the raw typed text, split on
+    its last word -- "main ghar " (trailing space) = context "main ghar", no prefix; "main gh" = context "main",
+    prefix "gh". Unknown fields are rejected (422) instead of being silently ignored."""
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [
+        {"text": "main gh", "top_k": 3, "user_style": {}},
+        {"context": "main ghar", "prefix": "", "top_k": 3, "user_style": {}},
+    ]})
+
     context: str = Field("", max_length=2000)
     prefix: str = Field("", max_length=50)
+    text: str | None = Field(None, max_length=2050)
     top_k: int = Field(3, ge=1, le=20)
     user_style: dict[str, str] | None = None
+
+    @model_validator(mode="after")
+    def split_text(self) -> "SuggestRequest":
+        if self.text is None:
+            return self
+        if self.context or self.prefix:
+            raise ValueError("send either `text` or `context`/`prefix`, not both")
+        if not self.text or self.text[-1].isspace():
+            self.context, self.prefix = self.text.strip(), ""
+        else:
+            head, _, last = self.text.rpartition(" ")
+            if len(last) > 50:
+                raise ValueError("the last (partly typed) word of `text` is longer than 50 characters")
+            self.context, self.prefix = head.strip(), last
+        return self
 
 
 class Suggestion(BaseModel):
