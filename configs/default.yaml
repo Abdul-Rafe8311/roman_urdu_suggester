@@ -59,10 +59,13 @@ lm:
   dropout: 0.3
   context_len: 4
   lr: 0.002
-  batch_size: 512      # run 1 used 128 / 2M windows / 3 epochs (see experiments/lm_results_run1_2M.csv)
-  epochs: 6
-  patience: 2
-  max_train_samples: 8000000
+  batch_size: 512      # run 1: 128 / 2M windows / 3 epochs (experiments/lm_results_run1_2M.csv)
+  #                      run 2: 8M windows / 6 epochs, val loss still falling (experiments/lm_results_run2_8M.csv)
+  epochs: 20           # safety cap; training normally ends by early stopping
+  patience: 2          # stop after this many epochs without a val-loss gain > min_delta
+  min_delta: 0.002
+  lr_decay: 0.5        # halve the learning rate after each epoch without a gain
+  max_train_samples: 0 # 0 = every window of the training split (~50M words)
   val_samples: 50000
 
 char_scorer:

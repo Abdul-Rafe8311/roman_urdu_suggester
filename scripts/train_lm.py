@@ -39,9 +39,18 @@ def main() -> None:
     state = {"train_seconds": 0.0, "best": float("nan")}
     if not args.eval_only:
         tr = R.read_lines(interim / "train.txt")
-        # window builder shuffles and stops early, so only a manageable random pool is needed
-        pool = M.sample(tr, min(len(tr), cfg["lm"]["max_train_samples"] // 4), cfg["seed"])
+        cap = cfg["lm"]["max_train_samples"]
+        # window builder shuffles and stops at `cap` windows; 0 = every sentence of the training split
+        pool = tr if cap <= 0 else M.sample(tr, min(len(tr), cap // 4), cfg["seed"])
+        del tr
         state = train_lm(cfg, vocab, pool, R.read_lines(interim / "val.txt"), ck, device, resume=not args.fresh)
+        curve = resolve(P["experiments_dir"]) / "lm_training_curve.csv"
+        with open(curve, "w", encoding="utf-8") as f:
+            f.write("epoch,train_loss,val_loss,val_ppl,lr,seconds\n")
+            for h in state["history"]:
+                f.write(f"{h['epoch']},{h['train_loss']:.4f},{h['val_loss']:.4f},{math.exp(h['val_loss']):.1f},"
+                        f"{h.get('lr', '')},{h.get('seconds', '')}\n")
+        print("wrote", curve)
         import shutil
         resolve(P["models_dir"]).mkdir(parents=True, exist_ok=True)
         shutil.copy(ck / "lm_best.pt", resolve(P["models_dir"]) / "lm.pt")

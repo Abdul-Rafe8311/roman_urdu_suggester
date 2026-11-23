@@ -40,7 +40,10 @@ python scripts/train_lm.py           # GRU LM; rerun the same command to resume;
 python scripts/train_char.py         # char scorer; same resume behaviour
 ```
 Checkpoints: `artifacts/checkpoints/{lm,char}_{last,best}.pt`; deployable copies in `artifacts/models/`. Training logs go to stdout;
-the scripts are long-running — start them with `nohup ... > logs/x.log &`. Limited machine? lower `lm.max_train_samples`,
+the scripts are long-running — start them with `nohup python3 -u ... > logs/x.log &`. The LM uses the whole training split by
+default (~50M windows, ~1 h/epoch on Apple-silicon MPS, ~1 GB of device memory, early stopping on validation loss); to compare two
+LM checkpoints on identical test examples run `scripts/compare_lm.py --before A.pt --after B.pt`. Limited machine? set `lm.max_train_samples`
+(e.g. 8000000),
 `char_scorer.max_train_pairs`, `epochs` in the config.
 
 ## 7. Train / tune the final correction engine

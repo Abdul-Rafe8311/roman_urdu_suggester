@@ -39,24 +39,34 @@ def make_windows(sentences: list[str], vocab: Vocab, ctx_len: int, max_samples: 
     """Sliding windows (context padded on the left with BOS) predicting each next word.
 
     Training windows keep UNK targets out (the model never needs to predict <unk>); the same rule is used for evaluation.
+    Sentences are shuffled and windows are taken in that order until `max_samples` (0 = no limit, the whole corpus).
+    Vectorised and int32 so the full ~50M-window training split fits in memory (~1 GB).
     """
     rng = random.Random(seed)
     sents = list(sentences)
     rng.shuffle(sents)
-    X, Y = [], []
-    n = 0
-    for s in sents:
-        ids = [BOS] + vocab.encode(s.split())
-        for i in range(1, len(ids)):
-            if skip_oov_targets and ids[i] == UNK:
-                continue
-            ctx = ids[max(0, i - ctx_len):i]
-            X.append([BOS] * (ctx_len - len(ctx)) + ctx if len(ctx) < ctx_len else ctx)
-            Y.append(ids[i])
-            n += 1
-        if n >= max_samples:
+    limit = max_samples if max_samples > 0 else None
+    stoi, chunks, n = vocab.stoi, [], 0
+    for s in sents:  # flat stream: BOS w1 w2 ... BOS w1 ...
+        ids = [BOS] + [stoi.get(w, UNK) for w in s.split()]
+        chunks.append(ids)
+        n += sum(1 for i in ids[1:] if i != UNK) if skip_oov_targets else len(ids) - 1
+        if limit is not None and n >= limit:
             break
-    return np.array(X[:max_samples], dtype=np.int64), np.array(Y[:max_samples], dtype=np.int64)
+    lens = np.fromiter((len(c) for c in chunks), dtype=np.int64, count=len(chunks))
+    flat = np.fromiter((i for c in chunks for i in c), dtype=np.int32, count=int(lens.sum()))
+    del chunks
+    starts = np.repeat(np.cumsum(lens) - lens, lens)          # index of each token's sentence-initial BOS
+    pos = np.arange(len(flat), dtype=np.int64)
+    keep = pos != starts                                        # targets are every non-BOS token
+    if skip_oov_targets:
+        keep &= flat != UNK
+    tpos, tstart = pos[keep], starts[keep]
+    if limit is not None:
+        tpos, tstart = tpos[:limit], tstart[:limit]
+    offs = tpos[:, None] - np.arange(ctx_len, 0, -1)[None, :]  # the ctx_len positions before each target
+    X = flat[np.maximum(offs, tstart[:, None])]                 # left of the sentence start -> its BOS (padding)
+    return X.astype(np.int32), flat[tpos].astype(np.int32)
 
 
 def _eval_loss(model, X, Y, device, bs=1024) -> float:
@@ -64,8 +74,8 @@ def _eval_loss(model, X, Y, device, bs=1024) -> float:
     tot, n = 0.0, 0
     with torch.no_grad():
         for i in range(0, len(X), bs):
-            x = torch.from_numpy(X[i:i + bs]).to(device)
-            y = torch.from_numpy(Y[i:i + bs]).to(device)
+            x = torch.from_numpy(X[i:i + bs]).long().to(device)
+            y = torch.from_numpy(Y[i:i + bs]).long().to(device)
             logits = model(x)
             logits[:, :3] = -1e9
             tot += F.cross_entropy(logits, y, reduction="sum").item()
@@ -75,53 +85,75 @@ def _eval_loss(model, X, Y, device, bs=1024) -> float:
 
 def train_lm(cfg: dict, vocab: Vocab, train_sents: list[str], val_sents: list[str], ckpt_dir: Path, device,
              resume: bool = True, log=print) -> dict:
-    """Train with Adam and early stopping on validation loss. Checkpoints every epoch; `resume` continues from last.pt."""
+    """Train with Adam until validation loss stops improving.
+
+    After every epoch: save lm_best.pt if val loss improved by more than `min_delta`; otherwise halve the learning rate
+    (`lr_decay`). Stop after `patience` consecutive epochs without improvement, or at `epochs` (a safety cap).
+    Checkpoints every epoch; `resume` continues from lm_last.pt.
+    """
     c = cfg["lm"]
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     X, Y = make_windows(train_sents, vocab, c["context_len"], c["max_train_samples"], cfg["seed"])
     Xv, Yv = make_windows(val_sents, vocab, c["context_len"], c["val_samples"], cfg["seed"] + 1)
     log(f"LM windows: train={len(X):,} val={len(Xv):,}")
+    # whole training set lives on the device (int32, ~1 GB at 50M windows): avoids a host->device copy per batch
+    Xd, Yd = torch.from_numpy(X).to(device), torch.from_numpy(Y).to(device)
+    n_train = len(X)
+    del X, Y
     model = GRULM(len(vocab), c["emb_dim"], c["hidden_dim"], c["layers"], c["dropout"]).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=c["lr"])
-    state = {"epoch": 0, "best": float("inf"), "bad": 0, "history": []}
+    state = {"epoch": 0, "best": float("inf"), "bad": 0, "history": [], "lr": c["lr"]}
     last = ckpt_dir / "lm_last.pt"
     if resume and last.exists():
         ck = torch.load(last, map_location=device, weights_only=False)
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         state = ck["state"]
-        log(f"resumed from epoch {state['epoch']} (best val loss {state['best']:.4f})")
-    bs = c["batch_size"]
+        state.setdefault("lr", opt.param_groups[0]["lr"])
+        log(f"resumed from epoch {state['epoch']} (best val loss {state['best']:.4f}, lr {state['lr']:g})")
+    for g in opt.param_groups:
+        g["lr"] = state["lr"]
+    bs, decay, min_delta = c["batch_size"], c.get("lr_decay", 0.5), c.get("min_delta", 0.002)
     t0 = time.time()
     for epoch in range(state["epoch"], c["epochs"]):
         model.train()
-        perm = np.random.RandomState(cfg["seed"] + epoch).permutation(len(X))
-        run, steps = 0.0, 0
-        for i in range(0, len(perm), bs):
+        perm = torch.from_numpy(np.random.RandomState(cfg["seed"] + epoch).permutation(n_train)).to(device)
+        run = torch.zeros((), device=device)
+        steps = 0
+        for i in range(0, n_train, bs):
             idx = perm[i:i + bs]
-            x = torch.from_numpy(X[idx]).to(device)
-            y = torch.from_numpy(Y[idx]).to(device)
+            x, y = Xd[idx].long(), Yd[idx].long()
             loss = F.cross_entropy(model(x), y)
             opt.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
-            run += loss.item()
+            run += loss.detach()
             steps += 1
-            if steps % 2000 == 0:
-                log(f"  epoch {epoch + 1} step {steps} train loss {run / steps:.4f} ({time.time() - t0:.0f}s)")
+            if steps % 10000 == 0:
+                log(f"  epoch {epoch + 1} step {steps}/{-(-n_train // bs)} train loss {run.item() / steps:.4f} "
+                    f"({time.time() - t0:.0f}s)")
+        tl = run.item() / steps
         vl = _eval_loss(model, Xv, Yv, device)
         state["epoch"] = epoch + 1
-        state["history"].append({"epoch": epoch + 1, "train_loss": run / steps, "val_loss": vl})
-        log(f"epoch {epoch + 1}: train {run / steps:.4f} val {vl:.4f} val_ppl {np.exp(vl):.1f}")
-        if vl < state["best"]:
+        state["history"].append({"epoch": epoch + 1, "train_loss": tl, "val_loss": vl, "lr": state["lr"],
+                                 "seconds": round(time.time() - t0)})
+        log(f"epoch {epoch + 1}: train {tl:.4f} val {vl:.4f} val_ppl {np.exp(vl):.1f} lr {state['lr']:g}")
+        if vl < state["best"] - min_delta:
             state["best"], state["bad"] = vl, 0
             torch.save({"model": model.state_dict(), "cfg": c, "vocab_size": len(vocab)}, ckpt_dir / "lm_best.pt")
         else:
+            if vl < state["best"]:  # tiny gain: keep the better weights but count it as a plateau epoch
+                state["best"] = vl
+                torch.save({"model": model.state_dict(), "cfg": c, "vocab_size": len(vocab)}, ckpt_dir / "lm_best.pt")
             state["bad"] += 1
+            state["lr"] *= decay
+            for g in opt.param_groups:
+                g["lr"] = state["lr"]
+            log(f"  no improvement > {min_delta}: lr -> {state['lr']:g} ({state['bad']}/{c['patience']})")
         torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "state": state}, last)
         if state["bad"] >= c["patience"]:
-            log("early stopping")
+            log("early stopping: validation loss stopped improving")
             break
     state["train_seconds"] = time.time() - t0
     return state

@@ -1,54 +1,54 @@
 model,task,metric,value,subset,notes
-full_engine,correction,accuracy,0.8121,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,false_correction_rate,0.0164,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,precision,0.9205,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,recall,0.8121,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,accuracy,0.8154,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,false_correction_rate,0.0172,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,precision,0.9224,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,recall,0.8154,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,n_typos,16288,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,n_unchanged,3712,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,accuracy_nonword,0.8881,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,accuracy_realword,0.3185,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,accuracy_nonword,0.8914,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,accuracy_realword,0.3221,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,n_nonword_typos,14115,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,n_realword_typos,2173,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,variant_false_correction_rate,0.03,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,acc_delete,0.6621,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,variant_false_correction_rate,0.032,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,acc_delete,0.6715,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,acc_double,0.9385,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,acc_keyboard,0.8664,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,acc_swap,0.8984,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,acc_drop_vowel,0.7672,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,acc_insert,0.93,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,acc_phonetic,0.7825,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,short_word_accuracy,0.5185,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,acc_keyboard,0.8687,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,acc_swap,0.8988,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,acc_drop_vowel,0.7684,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,acc_insert,0.9287,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,acc_phonetic,0.7886,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,short_word_accuracy,0.528,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,short_word_n,2000,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,english_keep_rate,0.8003,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,english_common_keep_rate,0.968,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,oov_change_rate,0.5921,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,english_keep_rate,0.809,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,english_common_keep_rate,0.964,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
+full_engine,correction,oov_change_rate,0.5526,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,style_accuracy,0.756,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
 full_engine,correction,style_n,500,synthetic_test,typo_test.tsv first 20000 rows; variants/English/OOV/style sets
-full_engine,correction,real_accuracy,0.5185,real,data/gold/real_typos.tsv
+full_engine,correction,real_accuracy,0.5,real,data/gold/real_typos.tsv
 full_engine,correction,real_false_correction_rate,0.0,real,data/gold/real_typos.tsv
-full_engine,correction,real_precision,0.5714,real,data/gold/real_typos.tsv
-full_engine,correction,real_recall,0.5185,real,data/gold/real_typos.tsv
+full_engine,correction,real_precision,0.587,real,data/gold/real_typos.tsv
+full_engine,correction,real_recall,0.5,real,data/gold/real_typos.tsv
 full_engine,correction,real_n_typos,54,real,data/gold/real_typos.tsv
 full_engine,correction,real_n_unchanged,0,real,data/gold/real_typos.tsv
 full_engine,correction,real_n,54,real,data/gold/real_typos.tsv
-full_engine,next_word,top1,0.1826,test,engine suggester (LM + n-gram blend)
-full_engine,next_word,top3,0.3015,test,engine suggester (LM + n-gram blend)
-full_engine,next_word,top5,0.3659,test,engine suggester (LM + n-gram blend)
-full_engine,next_word,prefix1_top3,0.5906,test,engine suggester (LM + n-gram blend)
-full_engine,next_word,prefix2_top3,0.6972,test,engine suggester (LM + n-gram blend)
-full_engine,next_word,prefix3_top3,0.8441,test,engine suggester (LM + n-gram blend)
-full_engine,next_word,top1,0.1467,test_lowoverlap,engine suggester (LM + n-gram blend)
-full_engine,next_word,top3,0.2589,test_lowoverlap,engine suggester (LM + n-gram blend)
-full_engine,next_word,top5,0.3252,test_lowoverlap,engine suggester (LM + n-gram blend)
-full_engine,next_word,prefix1_top3,0.55,test_lowoverlap,engine suggester (LM + n-gram blend)
-full_engine,next_word,prefix2_top3,0.6597,test_lowoverlap,engine suggester (LM + n-gram blend)
-full_engine,next_word,prefix3_top3,0.8196,test_lowoverlap,engine suggester (LM + n-gram blend)
+full_engine,next_word,top1,0.1861,test,engine suggester (LM + n-gram blend)
+full_engine,next_word,top3,0.306,test,engine suggester (LM + n-gram blend)
+full_engine,next_word,top5,0.3709,test,engine suggester (LM + n-gram blend)
+full_engine,next_word,prefix1_top3,0.598,test,engine suggester (LM + n-gram blend)
+full_engine,next_word,prefix2_top3,0.7047,test,engine suggester (LM + n-gram blend)
+full_engine,next_word,prefix3_top3,0.8503,test,engine suggester (LM + n-gram blend)
+full_engine,next_word,top1,0.1503,test_lowoverlap,engine suggester (LM + n-gram blend)
+full_engine,next_word,top3,0.2634,test_lowoverlap,engine suggester (LM + n-gram blend)
+full_engine,next_word,top5,0.3288,test_lowoverlap,engine suggester (LM + n-gram blend)
+full_engine,next_word,prefix1_top3,0.5577,test_lowoverlap,engine suggester (LM + n-gram blend)
+full_engine,next_word,prefix2_top3,0.67,test_lowoverlap,engine suggester (LM + n-gram blend)
+full_engine,next_word,prefix3_top3,0.8275,test_lowoverlap,engine suggester (LM + n-gram blend)
 full_engine,keystroke_savings,keystrokes_without,14543,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
-full_engine,keystroke_savings,keystrokes_with,9783,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
-full_engine,keystroke_savings,savings_pct,32.7305,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
-full_engine,performance,correct_median_latency_ms,1.1672,cpu,"full sentence, torch fp32 CPU"
-full_engine,performance,correct_p95_latency_ms,4.5854,cpu,
-full_engine,performance,suggest_median_latency_ms,0.4585,cpu,
-full_engine,performance,suggest_p95_latency_ms,0.4835,cpu,
+full_engine,keystroke_savings,keystrokes_with,9726,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
+full_engine,keystroke_savings,savings_pct,33.1225,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
+full_engine,performance,correct_median_latency_ms,1.1338,cpu,"full sentence, torch fp32 CPU"
+full_engine,performance,correct_p95_latency_ms,4.6935,cpu,
+full_engine,performance,suggest_median_latency_ms,0.5319,cpu,
+full_engine,performance,suggest_p95_latency_ms,0.5488,cpu,
 full_engine,performance,model_size_mb,17.936,fp32,lm.pt + char_scorer.pt (vocab files extra)
-full_engine,performance,peak_rss_mb,905.4454,process,macOS ru_maxrss (bytes)/1e6
+full_engine,performance,peak_rss_mb,908.7058,process,macOS ru_maxrss (bytes)/1e6
