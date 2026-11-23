@@ -89,6 +89,7 @@ engine:
   none_fcr_limit: 0.02        # max FCR on unchanged words (test metric); tuning keeps validation <= 0.8 * this
   english_keep_min: 0.82      # stage 6: held-out English words kept; validation must reach this + a margin
   oov_change_max: 0.54        # stage 6: unknown (OOV) tokens changed; validation must stay below this - a margin
+  short_word_min: 0.52        # stage 6: 2-letter function-word typo accuracy; validation must reach this + a margin
   # real-word typo pairs fixed from LM context (margin tuned on validation as weights.pair_margin; see engine.py 3b)
   context_pairs: {nai: nahi, bai: bhai}
   # unknown-word rules (loanword.py): long-vowel spellings (bazar -> bazaar) for words of at least this length, and

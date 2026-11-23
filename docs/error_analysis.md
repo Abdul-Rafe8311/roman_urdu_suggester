@@ -14,23 +14,23 @@ Category rules (first match wins):
 
 ### 1. Missed or wrong corrections (typo not fixed)
 
-859 failures analysed.
+901 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| ambiguous_variant_or_real_word | 350 | 40.7% |
-| context_ambiguity | 253 | 29.5% |
-| code_mixing | 119 | 13.9% |
-| short_word | 100 | 11.6% |
-| rare_vocabulary | 37 | 4.3% |
+| ambiguous_variant_or_real_word | 365 | 40.5% |
+| context_ambiguity | 264 | 29.3% |
+| code_mixing | 119 | 13.2% |
+| short_word | 116 | 12.9% |
+| rare_vocabulary | 37 | 4.1% |
 
-**ambiguous_variant_or_real_word** — examples: `hasil`→`hasil` (intended `haasil`; delete; ctx: government ka maqsad); `abad`→`abad` (intended `baad`; swap; ctx: amreeki qaidi din); `rakha`→`rakha` (intended `raha`; phonetic; ctx: qaidi din baad); `he`→`he` (intended `hue`; drop_vowel; ctx: aap nahi daakhil); `aor`→`aor` (intended `aour`; drop_vowel; ctx: sab kaisay hain)
+**ambiguous_variant_or_real_word** — examples: `hasil`→`hasil` (intended `haasil`; delete; ctx: government ka maqsad); `abad`→`abad` (intended `baad`; swap; ctx: amreeki qaidi din); `rakha`→`rakha` (intended `raha`; phonetic; ctx: qaidi din baad); `he`→`he` (intended `hue`; drop_vowel; ctx: aap nahi daakhil); `yaa`→`yaa` (intended `yaad`; delete; ctx: bhi kisi ko)
 
 **context_ambiguity** — examples: `wata`→`wata` (intended `aata`; keyboard; ctx: kisi ko yaad); `ana`→`anay` (intended `bana`; delete; ctx: liye); `makgan`→`makan` (intended `makhan`; keyboard; ctx: hum in); `baana`→`baana` (intended `bana`; phonetic; ctx: mein is ko); `hot`→`hot` (intended `hoti`; drop_vowel; ctx: daakhil)
 
 **code_mixing** — examples: `crcket`→`crcket` (intended `cricket`; drop_vowel; ctx: test match aur); `crcket`→`crcket` (intended `cricket`; delete; ctx: avkarh h pakistan); `oting`→`oting` (intended `voting`; delete; ctx: -); `man`→`man` (intended `mean`; drop_vowel; ctx: -); `soon`→`soon` (intended `sun`; phonetic; ctx: par amaada nahi)
 
-**short_word** — examples: `hn`→`hon` (intended `hun`; delete; ctx: hai sab theek); `hoom`→`dhoom` (intended `hum`; phonetic; ctx: so); `sabb`→`sabb` (intended `sab`; double; ctx: hogaye khushk asshk); `gqa`→`ga` (intended `gaa`; keyboard; ctx: machar admion le); `ar`→`aur` (intended `kar`; delete; ctx: din ki chhutti)
+**short_word** — examples: `hn`→`hon` (intended `hun`; delete; ctx: hai sab theek); `hoom`→`dhoom` (intended `hum`; phonetic; ctx: so); `sabb`→`sabb` (intended `sab`; double; ctx: hogaye khushk asshk); `gia`→`ga` (intended `gai`; swap; ctx: ko baha le); `gqa`→`ga` (intended `gaa`; keyboard; ctx: machar admion le)
 
 **rare_vocabulary** — examples: `sadae`→`sadar` (intended `saade`; swap; ctx: punjabi); `baane`→`banane` (intended `babane`; delete; ctx: izafi rujoo mukarrar); `aaaad`→`azaad` (intended `aazad`; keyboard; ctx: jisay aap ne); `hat`→`hat` (intended `haat`; phonetic; ctx: hain jin ke); `nibhaa`→`nibhaya` (intended `nibhana`; delete; ctx: dekho peet)
 
@@ -42,7 +42,7 @@ Category rules (first match wins):
 |---|---|---|
 | rare_known_word_changed | 17 | 100.0% |
 
-**rare_known_word_changed** — examples: `km`→`kam` (ctx: ko ghutan ko); `akhir`→`aakhir` (ctx: ya dil ho); `ik`→`aik` (ctx: bhi ko jagah); `li`→`ali` (ctx: ab lagan); `ba`→`ban` (ctx: bohat khoob); `hy`→`hey` (ctx: bohat achi nazam); `aj`→`aaj` (ctx: -); `wo`→`woh` (ctx: nazar ajata hai)
+**rare_known_word_changed** — examples: `km`→`kam` (ctx: ko ghutan ko); `akhir`→`aakhir` (ctx: ya dil ho); `ua`→`ka` (ctx: is se hathi); `ik`→`aik` (ctx: bhi ko jagah); `ba`→`ab` (ctx: bohat khoob); `aj`→`aaj` (ctx: -); `wo`→`woh` (ctx: nazar ajata hai); `ha`→`hai` (ctx: jab bhi mein)
 
 ### 3. Next-word suggestion misses (top-3)
 

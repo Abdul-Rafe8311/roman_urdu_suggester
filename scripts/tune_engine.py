@@ -34,6 +34,7 @@ LEARN_L2 = 1e-4
 FCR_TOLERANCE = 0.001   # stage 4 may add at most ~3 false corrections per 3,300 kept validation words
 ENGLISH_MARGIN = 0.015  # stage 6 safety margins over the configured English-keep / unknown-word-change limits; the
 OOV_MARGIN = 0.04       # unknown-word sets are small (~100 validation, ~76 test tokens: 1 test token = 1.3 points)
+SHORT_MARGIN = 0.02     # stage 6 margin over the configured short-word accuracy floor (2,000 val / 2,000 test rows)
 
 
 def english_val_words(vdir: Path, n: int = 3000) -> list[str]:
@@ -192,11 +193,14 @@ def main() -> None:
     # wordfreq-ranked words right after the held-out test list (disjoint from english_common and english_heldout);
     # unknown words are out-of-vocabulary tokens of val.txt with their previous words. Every row here is predicted as
     # Engine.decide does, including the unknown-word rules. Objective: main validation accuracy. Constraints: English
-    # keep >= english_keep_min + ENGLISH_MARGIN, unknown-word change <= oov_change_max - OOV_MARGIN, main FCR (rules on)
-    # not above stage 5's, unchanged-row FCR <= none_cap, short-word accuracy at most 1 point below stage 4.
+    # keep >= english_keep_min + ENGLISH_MARGIN, unknown-word change <= oov_change_max - OOV_MARGIN, short-word accuracy
+    # >= short_word_min + SHORT_MARGIN (and at most 1 point below stage 4), main FCR (rules on) and unchanged-row FCR
+    # not above stage 5's (the unchanged-row FCR also <= none_cap; it ran ~0.6 points higher on test than validation).
+    # The function-word bonus fw is the short-word lever; id_known offsets the false corrections it adds.
     E = cfg["engine"]
     eng_min = E.get("english_keep_min", 0.82) + ENGLISH_MARGIN
     oov_max = E.get("oov_change_max", 0.54) - OOV_MARGIN
+    short_min = max(E.get("short_word_min", 0.0) + SHORT_MARGIN, short4 - 0.01)
     val_lines = R.read_lines(resolve(P["interim_dir"]) / "val.txt")
     ev = english_val_words(resolve(P["vocab_dir"]))
     ctxs = F.contexts(M.sample(val_lines, cfg["eval"]["test_sentences"], cfg["seed"]), len(ev), cfg["seed"])
@@ -216,22 +220,24 @@ def main() -> None:
 
     r5 = score6(best)
     print(f"stage 6 start ({len(ev)} English, {len(oov_cache)} unknown-word val rows; need English keep >= {eng_min:.3f},"
-          f" unknown change <= {oov_max:.3f}):", {k: round(v, 4) for k, v in r5.items()}, flush=True)
+          f" unknown change <= {oov_max:.3f}, short-word accuracy >= {short_min:.3f}):", {k: round(v, 4) for k, v in r5.items()}, flush=True)
 
     def ok6(r):
-        return (r["english_keep_rate"] >= eng_min and r["oov_change_rate"] <= oov_max and r["none_fcr"] <= none_cap
-                and r["false_correction_rate"] <= r5["false_correction_rate"] and r["short_accuracy"] >= short4 - 0.01)
+        return (r["english_keep_rate"] >= eng_min and r["oov_change_rate"] <= oov_max and r["short_accuracy"] >= short_min
+                and r["none_fcr"] <= min(none_cap, r5["none_fcr"])
+                and r["false_correction_rate"] <= r5["false_correction_rate"])
 
     best6, r6 = (best, r5) if ok6(r5) else (None, None)
-    for tu, idu, tk, idk in itertools.product((best.tau_unknown, 0.3, 0.4, 0.5, 0.6, 0.7),
-                                              (best.id_unknown, -3.0, -2.5, -2.0, -1.5, -1.0, -0.5),
-                                              (best.tau_known, 0.95, 0.99), (best.id_known, 4.0, 5.0)):
-        w = Weights.from_dict({**best.to_dict(), "tau_unknown": tu, "id_unknown": idu, "tau_known": tk, "id_known": idk})
+    for fw, ts, idk, tk, tu, idu in itertools.product((best.fw, 3.0, 3.5, 4.0, 4.5, 5.0), (best.tau_short, 0.4),
+                                                      (best.id_known, 3.5, 3.7, 4.0), (best.tau_known, 0.95),
+                                                      (best.tau_unknown, 0.3, 0.5), (best.id_unknown, -2.5, -2.0, -1.5)):
+        w = Weights.from_dict({**best.to_dict(), "fw": fw, "tau_short": ts, "id_known": idk, "tau_known": tk,
+                               "tau_unknown": tu, "id_unknown": idu})
         r = score6(w)
         if ok6(r) and (r6 is None or r["accuracy"] > r6["accuracy"]):
             best6, r6 = w, r
     if best6 is None:
-        raise SystemExit("stage 6: no configuration met the English / unknown-word constraints; widen the grid")
+        raise SystemExit("stage 6: no configuration met the English / unknown-word / short-word constraints; widen the grid")
     best = best6
     best_m = evaluate(eng, cache, best)
     print("stage 6 best", best, {k: round(v, 4) for k, v in r6.items()}, flush=True)
@@ -268,7 +274,8 @@ def main() -> None:
     out = {"weights": best.to_dict(), "ngram_alpha": alpha, "tuned_on": "validation",
            "val_metrics": {k: round(v, 4) for k, v in best_m.items()}, "fcr_constraint": 0.8 * target,
            "val_stage6": {k: round(v, 4) for k, v in r6.items()},
-           "english_keep_constraint": round(eng_min, 4), "oov_change_constraint": round(oov_max, 4)}
+           "english_keep_constraint": round(eng_min, 4), "oov_change_constraint": round(oov_max, 4),
+           "short_word_constraint": round(short_min, 4)}
     (resolve(P["models_dir"]) / "engine_config.json").write_text(json.dumps(out, indent=2))
     M.log_experiment(resolve(P["experiments_dir"]) / "log.csv", f"engine-tune-{time.strftime('%Y%m%d-%H%M')}", "engine",
                      best.to_dict(), cfg["data"]["dataset_version"], best_m, time.time() - t0, "validation-only tuning")
