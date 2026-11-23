@@ -243,16 +243,17 @@ class Engine:
                 return rule
         return Decision(word, out, conf, "corrected" if out != word else ("rare_known_kept" if known else "unknown_kept"))
 
-    def unknown_word_rule(self, word: str, base: str) -> Decision | None:
+    def unknown_word_rule(self, word: str, base: str, w: Weights | None = None) -> Decision | None:
         """Step 6: long-vowel spelling or English loanword for an unknown word, given the reranker's choice `base`."""
+        w = w or self.w
         if self.flags.use_long_vowels and len(word) >= self.long_vowel_min_len:
-            v = long_vowel(word, self.freq, self.w.rare_count)
+            v = long_vowel(word, self.freq, w.rare_count)
             if v is not None and v != base:
                 return Decision(word, v, 0.9, "long_vowel")
         if self.flags.use_loanwords and self.loanwords is not None:
             t = self.loanwords.target(word)
             if t is not None and t[0] != base and \
-                    self.loanwords.beats(word, t[0], t[1], base, self.freq.get(base, 0), self.w.rare_count):
+                    self.loanwords.beats(word, t[0], t[1], base, self.freq.get(base, 0), w.rare_count):
                 return Decision(word, t[0], 0.9, "loanword")
         return None
 

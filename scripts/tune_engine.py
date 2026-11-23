@@ -24,6 +24,7 @@ from src.engine.tune import build_cache, evaluate, predict_cached  # noqa: E402
 from src.engine.engine import Engine, Flags  # noqa: E402
 from src.engine.rerank import Weights  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
+from src.eval import final_eval as F  # noqa: E402
 from src.eval import run_eval as R  # noqa: E402
 from src.seed import load_config, resolve, set_seed  # noqa: E402
 
@@ -31,6 +32,18 @@ SHORT_ROWS = 2000   # 2-letter function-word typos added to validation for stage
 LEARN_ROWS = 40000   # training-split typo rows used to fit the v5 reranker weights
 LEARN_L2 = 1e-4
 FCR_TOLERANCE = 0.001   # stage 4 may add at most ~3 false corrections per 3,300 kept validation words
+ENGLISH_MARGIN = 0.015  # stage 6 safety margins over the configured English-keep / unknown-word-change limits; the
+OOV_MARGIN = 0.04       # unknown-word sets are small (~100 validation, ~76 test tokens: 1 test token = 1.3 points)
+
+
+def english_val_words(vdir: Path, n: int = 3000) -> list[str]:
+    """Validation English words: the next n wordfreq-ranked words (english_known.txt order) after the last held-out
+    test word, excluding the protection list (english_common.txt) and the held-out list."""
+    known = R.read_lines(vdir / "english_known.txt")
+    common, held = set(R.read_lines(vdir / "english_common.txt")), R.read_lines(vdir / "english_heldout.txt")
+    start = known.index(held[-1]) + 1
+    hs = set(held)
+    return [w for w in known[start:] if w not in common and w not in hs and len(w) >= 3 and w.isalpha()][:n]
 
 
 def main() -> None:
@@ -175,6 +188,54 @@ def main() -> None:
     else:
         print("stage 5: no configuration beat stage 4 under the constraints; keeping stage 4", flush=True)
 
+    # Stage 6 (v6): English and unknown-word rows join the validation constraints. Validation English words are the
+    # wordfreq-ranked words right after the held-out test list (disjoint from english_common and english_heldout);
+    # unknown words are out-of-vocabulary tokens of val.txt with their previous words. Every row here is predicted as
+    # Engine.decide does, including the unknown-word rules. Objective: main validation accuracy. Constraints: English
+    # keep >= english_keep_min + ENGLISH_MARGIN, unknown-word change <= oov_change_max - OOV_MARGIN, main FCR (rules on)
+    # not above stage 5's, unchanged-row FCR <= none_cap, short-word accuracy at most 1 point below stage 4.
+    E = cfg["engine"]
+    eng_min = E.get("english_keep_min", 0.82) + ENGLISH_MARGIN
+    oov_max = E.get("oov_change_max", 0.54) - OOV_MARGIN
+    val_lines = R.read_lines(resolve(P["interim_dir"]) / "val.txt")
+    ev = english_val_words(resolve(P["vocab_dir"]))
+    ctxs = F.contexts(M.sample(val_lines, cfg["eval"]["test_sentences"], cfg["seed"]), len(ev), cfg["seed"])
+    eng_cache = build_cache(eng, [(x, x, " ".join(ctxs[i % len(ctxs)])) for i, x in enumerate(ev)])
+    oov_cache = build_cache(eng, [(x, x, " ".join(p)) for x, p in
+                                  F.oov_tokens(val_lines, set(eng.vocab.itos[3:]), 1500, cfg["seed"])])
+
+    def score6(w):
+        pm = predict_cached(eng, cache4, w, rules=True)
+        main, short = pm[:n_main], pm[n_main:]
+        m = M.correction_metrics(main)
+        nn = [p for p, keep in zip(main, is_none) if keep]
+        keep = lambda c: sum(p == n for n, _, p in predict_cached(eng, c, w, rules=True)) / max(1, len(c))  # noqa
+        return {**m, "none_fcr": sum(p != n for n, _, p in nn) / max(1, len(nn)),
+                "short_accuracy": sum(p == c for _, c, p in short) / max(1, len(short)),
+                "english_keep_rate": keep(eng_cache), "oov_change_rate": 1 - keep(oov_cache)}
+
+    r5 = score6(best)
+    print(f"stage 6 start ({len(ev)} English, {len(oov_cache)} unknown-word val rows; need English keep >= {eng_min:.3f},"
+          f" unknown change <= {oov_max:.3f}):", {k: round(v, 4) for k, v in r5.items()}, flush=True)
+
+    def ok6(r):
+        return (r["english_keep_rate"] >= eng_min and r["oov_change_rate"] <= oov_max and r["none_fcr"] <= none_cap
+                and r["false_correction_rate"] <= r5["false_correction_rate"] and r["short_accuracy"] >= short4 - 0.01)
+
+    best6, r6 = (best, r5) if ok6(r5) else (None, None)
+    for tu, idu, tk, idk in itertools.product((best.tau_unknown, 0.3, 0.4, 0.5, 0.6, 0.7),
+                                              (best.id_unknown, -3.0, -2.5, -2.0, -1.5, -1.0, -0.5),
+                                              (best.tau_known, 0.95, 0.99), (best.id_known, 4.0, 5.0)):
+        w = Weights.from_dict({**best.to_dict(), "tau_unknown": tu, "id_unknown": idu, "tau_known": tk, "id_known": idk})
+        r = score6(w)
+        if ok6(r) and (r6 is None or r["accuracy"] > r6["accuracy"]):
+            best6, r6 = w, r
+    if best6 is None:
+        raise SystemExit("stage 6: no configuration met the English / unknown-word constraints; widen the grid")
+    best = best6
+    best_m = evaluate(eng, cache, best)
+    print("stage 6 best", best, {k: round(v, 4) for k, v in r6.items()}, flush=True)
+
     # threshold-vs-accuracy trade-off curve for unknown-word threshold at the chosen weights
     curve = []
     for tu in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.98, 0.99, 0.999):
@@ -205,7 +266,9 @@ def main() -> None:
         print("skipping blend tuning:", e)
 
     out = {"weights": best.to_dict(), "ngram_alpha": alpha, "tuned_on": "validation",
-           "val_metrics": {k: round(v, 4) for k, v in best_m.items()}, "fcr_constraint": 0.8 * target}
+           "val_metrics": {k: round(v, 4) for k, v in best_m.items()}, "fcr_constraint": 0.8 * target,
+           "val_stage6": {k: round(v, 4) for k, v in r6.items()},
+           "english_keep_constraint": round(eng_min, 4), "oov_change_constraint": round(oov_max, 4)}
     (resolve(P["models_dir"]) / "engine_config.json").write_text(json.dumps(out, indent=2))
     M.log_experiment(resolve(P["experiments_dir"]) / "log.csv", f"engine-tune-{time.strftime('%Y%m%d-%H%M')}", "engine",
                      best.to_dict(), cfg["data"]["dataset_version"], best_m, time.time() - t0, "validation-only tuning")

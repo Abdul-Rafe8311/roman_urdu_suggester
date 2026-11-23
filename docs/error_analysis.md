@@ -14,23 +14,23 @@ Category rules (first match wins):
 
 ### 1. Missed or wrong corrections (typo not fixed)
 
-872 failures analysed.
+859 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| ambiguous_variant_or_real_word | 373 | 42.8% |
-| context_ambiguity | 238 | 27.3% |
-| code_mixing | 119 | 13.6% |
-| short_word | 105 | 12.0% |
-| rare_vocabulary | 37 | 4.2% |
+| ambiguous_variant_or_real_word | 350 | 40.7% |
+| context_ambiguity | 253 | 29.5% |
+| code_mixing | 119 | 13.9% |
+| short_word | 100 | 11.6% |
+| rare_vocabulary | 37 | 4.3% |
 
-**ambiguous_variant_or_real_word** — examples: `hasil`→`hasil` (intended `haasil`; delete; ctx: government ka maqsad); `abad`→`abad` (intended `baad`; swap; ctx: amreeki qaidi din); `rakha`→`rakha` (intended `raha`; phonetic; ctx: qaidi din baad); `he`→`he` (intended `hue`; drop_vowel; ctx: aap nahi daakhil); `yaa`→`yaa` (intended `yaad`; delete; ctx: bhi kisi ko)
+**ambiguous_variant_or_real_word** — examples: `hasil`→`hasil` (intended `haasil`; delete; ctx: government ka maqsad); `abad`→`abad` (intended `baad`; swap; ctx: amreeki qaidi din); `rakha`→`rakha` (intended `raha`; phonetic; ctx: qaidi din baad); `he`→`he` (intended `hue`; drop_vowel; ctx: aap nahi daakhil); `aor`→`aor` (intended `aour`; drop_vowel; ctx: sab kaisay hain)
 
-**context_ambiguity** — examples: `wata`→`wata` (intended `aata`; keyboard; ctx: kisi ko yaad); `ana`→`anay` (intended `bana`; delete; ctx: liye); `makgan`→`makan` (intended `makhan`; keyboard; ctx: hum in); `baana`→`baana` (intended `bana`; phonetic; ctx: mein is ko); `hot`→`hota` (intended `hoti`; drop_vowel; ctx: daakhil)
+**context_ambiguity** — examples: `wata`→`wata` (intended `aata`; keyboard; ctx: kisi ko yaad); `ana`→`anay` (intended `bana`; delete; ctx: liye); `makgan`→`makan` (intended `makhan`; keyboard; ctx: hum in); `baana`→`baana` (intended `bana`; phonetic; ctx: mein is ko); `hot`→`hot` (intended `hoti`; drop_vowel; ctx: daakhil)
 
 **code_mixing** — examples: `crcket`→`crcket` (intended `cricket`; drop_vowel; ctx: test match aur); `crcket`→`crcket` (intended `cricket`; delete; ctx: avkarh h pakistan); `oting`→`oting` (intended `voting`; delete; ctx: -); `man`→`man` (intended `mean`; drop_vowel; ctx: -); `soon`→`soon` (intended `sun`; phonetic; ctx: par amaada nahi)
 
-**short_word** — examples: `hn`→`hon` (intended `hun`; delete; ctx: hai sab theek); `hoom`→`dhoom` (intended `hum`; phonetic; ctx: so); `sabb`→`sabb` (intended `sab`; double; ctx: hogaye khushk asshk); `gia`→`ga` (intended `gai`; swap; ctx: ko baha le); `gqa`→`ga` (intended `gaa`; keyboard; ctx: machar admion le)
+**short_word** — examples: `hn`→`hon` (intended `hun`; delete; ctx: hai sab theek); `hoom`→`dhoom` (intended `hum`; phonetic; ctx: so); `sabb`→`sabb` (intended `sab`; double; ctx: hogaye khushk asshk); `gqa`→`ga` (intended `gaa`; keyboard; ctx: machar admion le); `ar`→`aur` (intended `kar`; delete; ctx: din ki chhutti)
 
 **rare_vocabulary** — examples: `sadae`→`sadar` (intended `saade`; swap; ctx: punjabi); `baane`→`banane` (intended `babane`; delete; ctx: izafi rujoo mukarrar); `aaaad`→`azaad` (intended `aazad`; keyboard; ctx: jisay aap ne); `hat`→`hat` (intended `haat`; phonetic; ctx: hain jin ke); `nibhaa`→`nibhaya` (intended `nibhana`; delete; ctx: dekho peet)
 
@@ -42,38 +42,38 @@ Category rules (first match wins):
 |---|---|---|
 | rare_known_word_changed | 17 | 100.0% |
 
-**rare_known_word_changed** — examples: `mankon`→`manon` (ctx: baaz); `km`→`kam` (ctx: ko ghutan ko); `ik`→`aik` (ctx: bhi ko jagah); `barhna`→`barha` (ctx: janib le kar); `li`→`ali` (ctx: ab lagan); `hy`→`hey` (ctx: bohat achi nazam); `aj`→`aaj` (ctx: -); `ha`→`hai` (ctx: jab bhi mein)
+**rare_known_word_changed** — examples: `km`→`kam` (ctx: ko ghutan ko); `akhir`→`aakhir` (ctx: ya dil ho); `ik`→`aik` (ctx: bhi ko jagah); `li`→`ali` (ctx: ab lagan); `ba`→`ban` (ctx: bohat khoob); `hy`→`hey` (ctx: bohat achi nazam); `aj`→`aaj` (ctx: -); `wo`→`woh` (ctx: nazar ajata hai)
 
 ### 3. Next-word suggestion misses (top-3)
 
-2789 failures analysed.
+2776 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| context_ambiguity | 1476 | 52.9% |
-| short_word | 1001 | 35.9% |
-| context_ambiguity (very short context) | 192 | 6.9% |
-| rare_vocabulary | 120 | 4.3% |
+| context_ambiguity | 1471 | 53.0% |
+| short_word | 990 | 35.7% |
+| context_ambiguity (very short context) | 194 | 7.0% |
+| rare_vocabulary | 121 | 4.4% |
 
-**context_ambiguity** — examples: ctx `magar mein` → expected `khush`, got ['ne', 'to', 'is']; ctx `magar mein khush hon` → expected `yahi`, got ['ke', 'ge', 'aur']; ctx `mein khush hon yahi` → expected `jurm`, got ['to', 'haal', 'khaami']; ctx `khush hon yahi jurm` → expected `baar`, got ['hai', 'baarha', 'mein']; ctx `imam ahmad raza briloy` → expected `rehma`, got ['ki', 'ke', 'ka']
+**context_ambiguity** — examples: ctx `magar mein` → expected `khush`, got ['ne', 'to', 'bhi']; ctx `magar mein khush hon` → expected `yahi`, got ['ke', 'aur', 'ge']; ctx `mein khush hon yahi` → expected `jurm`, got ['to', 'haal', 'khaami']; ctx `khush hon yahi jurm` → expected `baar`, got ['hai', 'baarha', 'mein']; ctx `allah aleh ke mkhtotat` → expected `mulahiza`, got ['mein', 'ke', 'ki']
 
-**short_word** — examples: ctx `hon yahi jurm baar` → expected `ha`, got ['baar', 'phir', 'mein']; ctx `yahi jurm baar ha` → expected `kr`, got ['madaar', 'ke', 'elaan']; ctx `briloy rehma allah aleh` → expected `ke`, got ['wasallam', 'wa', 'salam']; ctx `aleh ke mkhtotat mulahiza` → expected `hon`, got ['farmaen', 'ho', 'karen']; ctx `adateen badal` → expected `den`, got ['kar', 'gayi', 'diya']
+**short_word** — examples: ctx `hon yahi jurm baar` → expected `ha`, got ['baar', 'phir', 'mein']; ctx `yahi jurm baar ha` → expected `kr`, got ['ke', 'madaar', 'elaan']; ctx `briloy rehma allah aleh` → expected `ke`, got ['wasallam', 'wa', 'salam']; ctx `aleh ke mkhtotat mulahiza` → expected `hon`, got ['farmaen', 'ho', 'mulahiza']; ctx `adateen badal` → expected `den`, got ['kar', 'gayi', 'gaye']
 
-**context_ambiguity (very short context)** — examples: ctx `imam` → expected `ahmad`, got ['hussain', 'ahmed', 'bukhari']; ctx `adateen` → expected `badal`, got ['soch', 'kahan', 'bhi']; ctx `badal` → expected `jatay`, got ['ke', 'rahi', 'kar']; ctx `laakh` → expected `dainay`, got ['ki', 'se', 'hazaar']; ctx `hazaron` → expected `tarah`, got ['saal', 'khuwaishe', 'baras']
+**context_ambiguity (very short context)** — examples: ctx `imam` → expected `ahmad`, got ['hussain', 'ahmed', 'bukhari']; ctx `adateen` → expected `badal`, got ['soch', 'kahan', 'bhi']; ctx `badal` → expected `jatay`, got ['ke', 'rahi', 'kar']; ctx `laakh` → expected `dainay`, got ['se', 'ki', 'rupay']; ctx `hazaron` → expected `tarah`, got ['saal', 'khuwaishe', 'baras']
 
-**rare_vocabulary** — examples: ctx `rehma allah aleh ke` → expected `mkhtotat`, got ['daraaz', 'ke', 'is']; ctx `mamu ki bari kitaab` → expected `ladli`, got ['honay', 'hai', 'mein']; ctx `tarah ke dilkash haseen` → expected `haley`, got ['haal', 'hain', 'hai']; ctx `logon ke aik lajawab` → expected `souf`, got ['ghazal', 'tehreer', 'ladi']; ctx `tig` → expected `omerta`, got ['urdu', 'ki', 'ahmed']
+**rare_vocabulary** — examples: ctx `rehma allah aleh ke` → expected `mkhtotat`, got ['daraaz', 'ke', 'sath']; ctx `mamu ki bari kitaab` → expected `ladli`, got ['honay', 'hai', 'mein']; ctx `tarah ke dilkash haseen` → expected `haley`, got ['haal', 'hain', 'hai']; ctx `logon ke aik lajawab` → expected `souf`, got ['ghazal', 'tehreer', 'ladi']; ctx `tig` → expected `omerta`, got ['urdu', 'ki', 'pakistan']
 
 ### 4. Unknown (OOV) tokens from real test sentences that the engine changed
 
-42 failures analysed.
+38 failures analysed.
 
 | category | count | share |
 |---|---|---|
-| oov_word_changed | 42 | 100.0% |
+| oov_word_changed | 38 | 100.0% |
 
-**oov_word_changed** — examples: `jabk`→`jab` (ctx: phela yawa hai); `bhanwray`→`bharay` (ctx: kisi tehni mein); `shrof`→`shro` (ctx: tiger); `shrof`→`shro` (ctx: tiger); `milanat`→`milana` (ctx: urdu nasr ke); `charkh`→`charh` (ctx: -); `jabk`→`jab` (ctx: sun hwa hai); `bahe`→`bache` (ctx: ke oopar se); `jabk`→`jab` (ctx: sun hwa ye); `raz`→`raza` (ctx: bhaieyon say na); `mhish`→`hmish` (ctx: jee jari to); `bahe`→`bache` (ctx: ke oopar se)
+**oov_word_changed** — examples: `jabk`→`jab` (ctx: phela yawa hai); `shrof`→`shro` (ctx: tiger); `shrof`→`shro` (ctx: tiger); `charkh`→`charh` (ctx: -); `jabk`→`jab` (ctx: sun hwa hai); `bahe`→`bache` (ctx: ke oopar se); `jabk`→`jab` (ctx: sun hwa ye); `raz`→`raza` (ctx: bhaieyon say na); `mhish`→`hmish` (ctx: jee jari to); `bahe`→`bache` (ctx: ke oopar se); `martinz`→`martin` (ctx: pohnchain aur konchita); `mhish`→`hmish` (ctx: jee jari tu)
 
-Of 76 OOV tokens sampled, 42 were changed. Some OOV tokens in this corpus are genuine misspellings, so this is an upper bound on false corrections of names/slang.
+Of 76 OOV tokens sampled, 38 were changed. Some OOV tokens in this corpus are genuine misspellings, so this is an upper bound on false corrections of names/slang.
 
 ## Notes
 

@@ -35,8 +35,9 @@ def build_cache(eng: Engine, rows: list[tuple[str, str, str]]):
     return cache
 
 
-def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True) -> list[tuple[str, str, str]]:
-    """(noisy, clean, predicted) for each cached row under Weights `w`."""
+def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True, rules=False) -> list[tuple[str, str, str]]:
+    """(noisy, clean, predicted) for each cached row under Weights `w`. `rules`: also apply the unknown-word rules
+    (long vowel, loanword; engine step 6), as Engine.decide does."""
     out = []
     for noisy, clean, f, pm in cache:
         if use_ctx and pm is not None and w.pair_margin > 0 and pm >= w.pair_margin:
@@ -46,7 +47,11 @@ def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True) -> list[tuple[s
         if f is None or eng.frequent_kept(noisy, w) or (short and w.tau_short > 1):
             out.append((noisy, clean, noisy))
             continue
-        pred, _ = rerank.choose(f, w, noisy in eng.freq, use_ctx, False, short=short, abbrev=eng.truncated(noisy, w))
+        known = noisy in eng.freq
+        pred, _ = rerank.choose(f, w, known, use_ctx, False, short=short, abbrev=eng.truncated(noisy, w))
+        if rules and not known:
+            d = eng.unknown_word_rule(noisy, pred, w)
+            pred = d.output if d is not None else pred
         out.append((noisy, clean, pred))
     return out
 

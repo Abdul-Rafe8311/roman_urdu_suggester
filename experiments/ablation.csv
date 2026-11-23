@@ -1,7 +1,7 @@
 variant,accuracy,false_correction_rate,precision,variant_false_correction_rate,english_keep_rate,oov_change_rate,style_accuracy,tau_unknown,tau_known
-full,0.8154,0.0172,0.9224,0.032,0.809,0.5526,0.756,0.2,0.9
-no_variant_protection,0.8154,0.0172,0.9224,0.032,0.809,0.5526,0.756,0.2,0.9
-no_style_preservation,0.8154,0.0172,0.9224,0.032,0.809,0.5526,0.712,0.2,0.9
-no_codemix_protection,0.8281,0.018,0.9221,0.035,0.713,0.5526,0.778,0.2,0.9
-no_unknown_word_rules,0.8154,0.0172,0.9224,0.032,0.809,0.5526,0.758,0.2,0.9
-no_context_lm,0.7382,0.0145,0.9082,0.029,0.757,0.6316,0.688,0.5,0.9
+full,0.8173,0.0178,0.9261,0.03,0.8317,0.5,0.756,0.2,0.9
+no_variant_protection,0.8173,0.0178,0.9261,0.03,0.8317,0.5,0.756,0.2,0.9
+no_style_preservation,0.8173,0.0178,0.9261,0.03,0.8317,0.5,0.708,0.2,0.9
+no_codemix_protection,0.8294,0.0189,0.9258,0.033,0.7473,0.5,0.774,0.2,0.9
+no_unknown_word_rules,0.8172,0.0178,0.926,0.03,0.8317,0.5,0.758,0.2,0.9
+no_context_lm,0.7256,0.0162,0.9096,0.012,0.767,0.5921,0.668,0.5,0.97
