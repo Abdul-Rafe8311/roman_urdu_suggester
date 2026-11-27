@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roman Urdu Typing Assistant — Demo</title>
+<style>
+  :root { --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --accent: #0969da; --mark: #fff1a8; --bg: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e6edf3; --muted: #8d96a0; --line: #30363d; --accent: #4493f8; --mark: #5a4a00; --bg: #0d1117; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 640px; margin: 48px auto; padding: 0 20px; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 24px; color: var(--muted); font-size: .9rem; }
+  label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase;
+          letter-spacing: .04em; margin: 20px 0 6px; }
+  textarea { width: 100%; min-height: 96px; padding: 12px; font: inherit; color: inherit; background: transparent;
+             border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  #corrected { min-height: 3em; padding: 12px; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; }
+  #corrected .empty { color: var(--muted); }
+  mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+  #suggestions { display: flex; gap: 8px; flex-wrap: wrap; min-height: 38px; }
+  #suggestions button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+                        background: transparent; color: inherit; cursor: pointer; }
+  #suggestions button:hover, #suggestions button:focus-visible { border-color: var(--accent); color: var(--accent); }
+  #status { margin-top: 20px; font-size: .85rem; color: #cf222e; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Roman Urdu Typing Assistant</h1>
+  <p class="sub">Type Roman Urdu. Corrected words are highlighted; click a suggestion to add it.</p>
+
+  <label for="input">Your text</label>
+  <textarea id="input" placeholder="mein ghr ja raha hon" maxlength="2000" autofocus spellcheck="false"></textarea>
+
+  <label>Corrected</label>
+  <div id="corrected" aria-live="polite"><span class="empty">—</span></div>
+
+  <label>Next word</label>
+  <div id="suggestions"></div>
+
+  <div id="status" role="status"></div>
+</main>
+<script>
+const input = document.getElementById("input");
+const correctedEl = document.getElementById("corrected");
+const suggestionsEl = document.getElementById("suggestions");
+const statusEl = document.getElementById("status");
+let timer = null, seq = 0;
+
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail ? (typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail)) : r.statusText);
+  return j;
+}
+
+function renderCorrected(original, corrected) {
+  correctedEl.replaceChildren();
+  if (!corrected.trim()) { correctedEl.innerHTML = '<span class="empty">—</span>'; return; }
+  const before = original.split(/\s+/).filter(Boolean), after = corrected.split(" ");
+  after.forEach((w, i) => {
+    if (i) correctedEl.append(" ");
+    if (before[i] !== undefined && before[i] !== w) {
+      const m = document.createElement("mark");
+      m.textContent = w;
+      m.title = "was: " + before[i];
+      correctedEl.append(m);
+    } else correctedEl.append(w);
+  });
+}
+
+function renderSuggestions(list) {
+  suggestionsEl.replaceChildren(...list.map(({ word }) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = word;
+    b.addEventListener("click", () => addWord(word));
+    return b;
+  }));
+}
+
+function addWord(word) {
+  const t = input.value;
+  // a partly typed last word (no trailing space) is replaced; otherwise the word is appended
+  const base = t === "" || /\s$/.test(t) ? t : t.replace(/\S+$/, "");
+  input.value = base + word + " ";
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  update();
+}
+
+async function update() {
+  const text = input.value, mine = ++seq;
+  try {
+    const [c, s] = await Promise.all([
+      post("/correct", { text, user_style: {} }),
+      post("/suggest", { text, top_k: 3, user_style: {} }),
+    ]);
+    if (mine !== seq) return;  // a newer request superseded this one
+    statusEl.textContent = "";
+    renderCorrected(c.original, c.corrected);
+    renderSuggestions(s.suggestions);
+  } catch (e) {
+    if (mine === seq) statusEl.textContent = "Error: " + e.message;
+  }
+}
+
+input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 150); });
+update();
+</script>
+</body>
+</html>

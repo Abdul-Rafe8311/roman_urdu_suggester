@@ -67,3 +67,9 @@ def test_suggest_rejects_unknown_or_conflicting_fields(client):
     assert client.post("/suggest", json={"txt": "mein kal "}).status_code == 422
     assert client.post("/suggest", json={"text": "mein ", "context": "mein"}).status_code == 422
     assert client.post("/suggest", json={"text": ""}).json() == {"suggestions": []}
+
+
+def test_demo_page_served(client):
+    r = client.get("/demo")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert "/correct" in r.text and "/suggest" in r.text and "<textarea" in r.text

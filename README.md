@@ -5,7 +5,7 @@ Next-word suggestions, prefix completion and **conservative** spelling correctio
 English words in code-mixed text, unknown words/names, and genuine typos, and prefers leaving a word alone
 over making a wrong correction.
 
-**Phase 1 scope**: models, engine, evaluation, ONNX export, and a local HTTP API. No Android keyboard, web app or UI (Phase 2).
+**Phase 1 scope**: models, engine, evaluation, ONNX export, and a local HTTP API with a minimal browser demo page. No Android keyboard or full web app (Phase 2).
 
 ## Features
 - N-gram and edit-distance **baselines** (trained and evaluated first).
@@ -35,7 +35,7 @@ src/data/                inspect, split, vocab (+variant map), typos
 src/models/              ngram, edit_corrector, lm, char_scorer
 src/engine/              engine, suggest, rerank, style, codemix, tune
 src/eval/                metrics, run_eval, final_eval, ablation, error_analysis
-src/api/app.py           FastAPI app
+src/api/app.py           FastAPI app (+ demo.html served at /demo)
 scripts/                 prepare_data, build_vocab, generate_typos, train_*, evaluate, export, benchmark, make_slides, apply_review
 data/ artifacts/ experiments/ docs/ tests/ logs/
 ```
@@ -91,6 +91,12 @@ curl -s localhost:8000/correct -H 'content-type: application/json' -d '{"text":"
 curl -s localhost:8000/health
 ```
 Artifacts are loaded at startup from `artifacts/models/`; if missing, endpoints return 503 with an explanation.
+
+### Demo page
+With the server running, open <http://localhost:8000/demo>: type Roman Urdu in the box and the page shows the
+corrected text with changed words highlighted (hover one to see the original), plus 3 next-word suggestions as
+buttons — clicking one completes the word you're typing, or adds the next word. It is a single static page
+(`src/api/demo.html`) that calls `/correct` and `/suggest`; no build step.
 
 ## Tests
 ```bash

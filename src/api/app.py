@@ -1,4 +1,4 @@
-"""Local FastAPI integration boundary: POST /suggest and POST /correct.
+"""Local FastAPI integration boundary: POST /suggest and POST /correct, plus a small browser demo at GET /demo.
 
 Artifacts are loaded once at startup (never trained here). If artifacts are missing the app still starts and the
 endpoints answer 503 with a clear message; /health reports the state.
@@ -7,13 +7,16 @@ Run:  uvicorn src.api.app:app --port 8000
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.engine.engine import Engine, MissingArtifactError
 
 STATE: dict = {"engine": None, "error": None}
+DEMO_HTML = Path(__file__).with_name("demo.html")
 
 
 def load_engine() -> None:
@@ -99,6 +102,12 @@ def _engine() -> Engine:
 @app.get("/health")
 def health() -> dict:
     return {"ready": STATE["engine"] is not None, "error": STATE["error"]}
+
+
+@app.get("/demo", response_class=HTMLResponse, include_in_schema=False)
+def demo() -> HTMLResponse:
+    """Single static page that calls /correct and /suggest as you type."""
+    return HTMLResponse(DEMO_HTML.read_text(encoding="utf-8"))
 
 
 @app.post("/suggest", response_model=SuggestResponse)
