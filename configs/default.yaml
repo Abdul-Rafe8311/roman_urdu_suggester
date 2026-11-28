@@ -78,6 +78,10 @@ char_scorer:
   negatives: 6              # v1: 4
   # v2 additions for delete / drop_vowel typos (training data only; val/test typo sets are unchanged):
   oversample_types: {delete: 2, drop_vowel: 2}   # extra copies of these train pairs (fresh negatives per copy)
+  # v3: Claude-written chat typo pairs (bht, krna, k, h, ...; scripts/build_synthetic.py), repeated chat_repeat times
+  chat_pairs: data/synthetic/chat_typos_train.tsv
+  chat_val_pairs: data/synthetic/chat_typos_val.tsv   # validation only
+  chat_repeat: 1
   multi_vowel_drop_pairs: 0       # SMS-style 2-vowel drops (bohat -> bht). 60000 was tried: it taught the scorer to prefer
   #                                 2-letter insertions (hard negatives are mostly distance 1) and cut OOV ranking 0.87 -> 0.75
 
@@ -87,6 +91,8 @@ engine:
   weights: {char: 1.0, freq: 0.3, ctx: 0.5}
   target_false_correction_rate: 0.03
   none_fcr_limit: 0.02        # max FCR on unchanged words (test metric); tuning keeps validation <= 0.8 * this
+  variant_fcr_limit: 0.03     # max FCR on valid-variant words (test metric)
+  variant_fcr_val_max: 0.044  # stage 6 validation cap = the pre-synthetic models' validation variant FCR (no regression)
   english_keep_min: 0.82      # stage 6: held-out English words kept; validation must reach this + a margin
   oov_change_max: 0.54        # stage 6: unknown (OOV) tokens changed; validation must stay below this - a margin
   short_word_min: 0.52        # stage 6: 2-letter function-word typo accuracy; validation must reach this + a margin

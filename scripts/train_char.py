@@ -97,6 +97,14 @@ def main() -> None:
             vex = build_training_set_parallel([(n, cl) for n, cl, _, _ in va], rows_v, 2, c["negatives"], cfg["seed"] + 1,
                                               chunk=2500)
             pickle.dump((ex, vex), open(cache, "wb"))
+        chat, rep = c.get("chat_pairs"), int(c.get("chat_repeat", 0) or 0)
+        if chat and rep > 0:  # Claude-written chat-style typo pairs (data/synthetic, built by scripts/build_synthetic.py)
+            cr = [(n, cl) for n, cl, _, _ in R.read_typo_rows(resolve(chat))]
+            cv = [(n, cl) for n, cl, _, _ in R.read_typo_rows(resolve(c["chat_val_pairs"]))]
+            rows_v = read_vocab(vdir / "vocab.tsv")
+            ex = ex + build_training_set_parallel(cr * rep, rows_v, 2, c["negatives"], cfg["seed"] + 21, chunk=5000)
+            vex = vex + build_training_set_parallel(cv, rows_v, 2, c["negatives"], cfg["seed"] + 22, chunk=1000)
+            print(f"added {len(cr):,} chat pairs x{rep} and {len(cv):,} chat val pairs", flush=True)
         print(f"{len(ex):,} train / {len(vex):,} val listwise examples ready ({time.time() - t0:.0f}s)", flush=True)
         state = train_scorer(cfg, ex, vex, ck, device, resume=not args.fresh, log=lambda s: print(s, flush=True))
         resolve(P["models_dir"]).mkdir(parents=True, exist_ok=True)
@@ -111,8 +119,11 @@ def main() -> None:
         if a > best_a:
             best_w, best_a = w, a
     print("freq weight chosen on val:", best_w, flush=True)
-    for split in ("val", "test"):
-        r = rank_compare(model, sym, R.read_typo_rows(proc / f"typo_{split}.tsv")[:10000], best_w)
+    splits = {"val": proc / "typo_val.tsv", "test": proc / "typo_test.tsv"}
+    if c.get("chat_val_pairs"):
+        splits["chat_val"] = resolve(c["chat_val_pairs"])
+    for split, path in splits.items():
+        r = rank_compare(model, sym, R.read_typo_rows(path)[:10000], best_w)
         print(split, r, flush=True)
         for k, v in r.items():
             rows.append({"model": "char_scorer_vs_edit", "task": "candidate_ranking", "metric": k,

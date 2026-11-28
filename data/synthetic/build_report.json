@@ -1,0 +1,70 @@
+{
+  "raw_lines": 5282,
+  "after_min_words": 5242,
+  "after_dedup": 5174,
+  "heldout_sentences_checked": 44944,
+  "heldout_phrases_checked": 12469,
+  "removed_exact_heldout": 1,
+  "removed_trigram_overlap_ge_0.5": 70,
+  "removed_gold_phrase": 119,
+  "kept": 4984,
+  "removed_examples": {
+    "exact": [
+      "wah kya baat hai"
+    ],
+    "trigram": [
+      "ammi main dost ke ghar ja raha hoon raat tak aa jaunga",
+      "bhai agli party meri taraf se",
+      "haan ye theek hai",
+      "nahi abhi tak nahi",
+      "kisi se nahi",
+      "idea to acha hai",
+      "wah bohat khoob",
+      "pata hi nahi chala",
+      "bas chal rahi hai",
+      "kis baat ke"
+    ],
+    "phrase": [
+      "ammi ne kaha hai kapray dho kar sukha do",
+      "bhai ne naya laptop liya hai sab ko dikhata phir raha hai",
+      "abbu ne kaha hai kal subah jaldi uthna hai",
+      "ammi ne kaha hai sabzi wale se tamatar le lo",
+      "ammi ne kaha hai namaz parh kar so jana",
+      "ammi ne kaha hai ghar ki safai aaj hi karni hai",
+      "ammi ne kaha hai mehman ke saamne tameez se baat karna",
+      "ammi ne kaha hai kal se school ka waqt badal raha hai",
+      "ammi ne kaha hai qurbani ka janwar kal aayega",
+      "ammi ne kaha hai jahez ka saman pura ho gaya"
+    ]
+  },
+  "val_sentences": 249,
+  "val_typo_pairs": 1355,
+  "val_typo_types": {
+    "chat_ending": 14,
+    "delete": 177,
+    "double": 99,
+    "drop_vowel": 212,
+    "drop_vowels": 130,
+    "keyboard": 222,
+    "missing_h": 21,
+    "none": 166,
+    "short_form": 164,
+    "swap": 150
+  },
+  "val_unique_pairs": 958,
+  "train_sentences": 4735,
+  "train_typo_pairs": 26293,
+  "train_typo_types": {
+    "chat_ending": 192,
+    "delete": 3245,
+    "double": 1551,
+    "drop_vowel": 4239,
+    "drop_vowels": 2783,
+    "keyboard": 4629,
+    "missing_h": 452,
+    "none": 3205,
+    "short_form": 3148,
+    "swap": 2849
+  },
+  "train_unique_pairs": 8943
+}

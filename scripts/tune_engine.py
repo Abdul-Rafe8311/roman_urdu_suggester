@@ -48,7 +48,13 @@ def english_val_words(vdir: Path, n: int = 3000) -> list[str]:
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--models-dir", default=None, help="tune the models in this directory (default: paths.models_dir)")
+    args = ap.parse_args()
     cfg = load_config()
+    if args.models_dir:
+        cfg["paths"]["models_dir"] = args.models_dir
     set_seed(cfg["seed"])
     P = cfg["paths"]
     proc = resolve(P["processed_dir"])
@@ -142,6 +148,7 @@ def main() -> None:
     # configured limit, and short-word validation accuracy at most 1 point below stage 4. Kept only if it beats stage 4.
     none_cap = 0.8 * cfg["engine"].get("none_fcr_limit", 0.02)
     is_none = [k < len(typo) and n == c for k, (n, c, _, _) in enumerate(cache)]
+    is_var = [k >= len(typo) for k in range(len(cache))]
 
     def score(w):
         pm = predict_cached(eng, cache4, w)
@@ -201,6 +208,11 @@ def main() -> None:
     eng_min = E.get("english_keep_min", 0.82) + ENGLISH_MARGIN
     oov_max = E.get("oov_change_max", 0.54) - OOV_MARGIN
     short_min = max(E.get("short_word_min", 0.0) + SHORT_MARGIN, short4 - 0.01)
+    # valid-variant rows get their own cap (added after the synthetic-chat retrain, whose engine passed the combined
+    # validation cap but failed the < 0.03 variant target on test: 0.031). variant_val.tsv is harder than variant_test
+    # (the pre-synthetic models: 0.044 val vs 0.026 test), so 0.8 * the test limit is unreachable; the cap is instead
+    # "no worse on validation than the previously deployed models" (engine.variant_fcr_val_max).
+    var_cap = E.get("variant_fcr_val_max", 0.8 * E.get("variant_fcr_limit", 0.03))
     val_lines = R.read_lines(resolve(P["interim_dir"]) / "val.txt")
     ev = english_val_words(resolve(P["vocab_dir"]))
     ctxs = F.contexts(M.sample(val_lines, cfg["eval"]["test_sentences"], cfg["seed"]), len(ev), cfg["seed"])
@@ -213,18 +225,20 @@ def main() -> None:
         main, short = pm[:n_main], pm[n_main:]
         m = M.correction_metrics(main)
         nn = [p for p, keep in zip(main, is_none) if keep]
+        vv = [p for p, keep in zip(main, is_var) if keep]
         keep = lambda c: sum(p == n for n, _, p in predict_cached(eng, c, w, rules=True)) / max(1, len(c))  # noqa
         return {**m, "none_fcr": sum(p != n for n, _, p in nn) / max(1, len(nn)),
+                "variant_fcr": sum(p != n for n, _, p in vv) / max(1, len(vv)),
                 "short_accuracy": sum(p == c for _, c, p in short) / max(1, len(short)),
                 "english_keep_rate": keep(eng_cache), "oov_change_rate": 1 - keep(oov_cache)}
 
     r5 = score6(best)
     print(f"stage 6 start ({len(ev)} English, {len(oov_cache)} unknown-word val rows; need English keep >= {eng_min:.3f},"
-          f" unknown change <= {oov_max:.3f}, short-word accuracy >= {short_min:.3f}):", {k: round(v, 4) for k, v in r5.items()}, flush=True)
+          f" unknown change <= {oov_max:.3f}, short-word accuracy >= {short_min:.3f}, variant FCR <= {var_cap:.4f}):", {k: round(v, 4) for k, v in r5.items()}, flush=True)
 
     def ok6(r):
         return (r["english_keep_rate"] >= eng_min and r["oov_change_rate"] <= oov_max and r["short_accuracy"] >= short_min
-                and r["none_fcr"] <= min(none_cap, r5["none_fcr"])
+                and r["none_fcr"] <= min(none_cap, r5["none_fcr"]) and r["variant_fcr"] <= var_cap
                 and r["false_correction_rate"] <= r5["false_correction_rate"])
 
     best6, r6 = (best, r5) if ok6(r5) else (None, None)

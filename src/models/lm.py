@@ -201,3 +201,85 @@ class NeuralLM:
         else:
             sel = lp.topk(k).indices
         return [(self.vocab.itos[int(i)], float(lp[i].exp())) for i in sel]
+
+
+def finetune_lm(cfg: dict, vocab: Vocab, train_sents: list[str], extra_sents: list[str], extra_repeat: int,
+                val_sents: list[str], extra_val_sents: list[str], init: Path, init_opt: Path | None, out_dir: Path,
+                device, lr: float, epochs: int, evals_per_epoch: int = 4, patience: int = 3, formal_tol: float = 0.002,
+                log=print) -> dict:
+    """Continue training an LM checkpoint on train + `extra_repeat` copies of extra (chat) sentences.
+
+    Validation (never trained on): the original formal validation windows (same sample as train_lm, so the loss is
+    comparable with the starting checkpoint) and the held-out chat sentences. Evaluated `evals_per_epoch` times per
+    epoch; lm_ft_best.pt is the checkpoint with the lowest formal + chat validation loss among those whose formal loss
+    is at most the starting loss + `formal_tol`. Stops after `patience` evaluations without a new best.
+    """
+    c = cfg["lm"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    X, Y = make_windows(list(train_sents) + list(extra_sents) * extra_repeat, vocab, c["context_len"], 0, cfg["seed"] + 100)
+    Xv, Yv = make_windows(val_sents, vocab, c["context_len"], c["val_samples"], cfg["seed"] + 1)
+    Xc, Yc = make_windows(extra_val_sents, vocab, c["context_len"], 0, cfg["seed"] + 2)
+    log(f"fine-tune windows: train={len(X):,} (extra x{extra_repeat}) val={len(Xv):,} chat_val={len(Xc):,}")
+    Xd, Yd = torch.from_numpy(X).to(device), torch.from_numpy(Y).to(device)
+    n_train = len(X)
+    del X, Y
+    ck = torch.load(init, map_location=device, weights_only=False)
+    model = GRULM(ck["vocab_size"], c["emb_dim"], c["hidden_dim"], c["layers"], c["dropout"]).to(device)
+    model.load_state_dict(ck["model"])
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    if init_opt is not None and init_opt.exists():  # Adam moments of the starting run (same weights at its last save)
+        opt.load_state_dict(torch.load(init_opt, map_location=device, weights_only=False)["opt"])
+    for g in opt.param_groups:
+        g["lr"] = lr
+
+    def evaluate() -> tuple[float, float]:
+        return _eval_loss(model, Xv, Yv, device), _eval_loss(model, Xc, Yc, device)
+
+    v0, ch0 = evaluate()
+    log(f"start: val {v0:.4f} chat_val {ch0:.4f}")
+    hist = [{"epoch": 0, "step": 0, "train_loss": float("nan"), "val_loss": v0, "chat_val_loss": ch0}]
+    best = {"score": v0 + ch0, "val_loss": v0, "chat_val_loss": ch0, "epoch": 0, "step": 0}
+    torch.save({"model": model.state_dict(), "cfg": c, "vocab_size": len(vocab)}, out_dir / "lm_ft_best.pt")
+    bs, bad, t0 = c["batch_size"], 0, time.time()
+    steps_per_epoch = -(-n_train // bs)
+    marks = {round(steps_per_epoch * k / evals_per_epoch) for k in range(1, evals_per_epoch + 1)}
+    stop = False
+    for epoch in range(epochs):
+        model.train()
+        perm = torch.from_numpy(np.random.RandomState(cfg["seed"] + 1000 + epoch).permutation(n_train)).to(device)
+        run, n_run = torch.zeros((), device=device), 0
+        for step, i in enumerate(range(0, n_train, bs), start=1):
+            idx = perm[i:i + bs]
+            loss = F.cross_entropy(model(Xd[idx].long()), Yd[idx].long())
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            run += loss.detach()
+            n_run += 1
+            if step % 10000 == 0:
+                log(f"  epoch {epoch + 1} step {step}/{steps_per_epoch} train {run.item() / n_run:.4f} ({time.time() - t0:.0f}s)")
+            if step in marks:
+                vl, cl = evaluate()
+                model.train()
+                tl = run.item() / n_run
+                hist.append({"epoch": epoch + 1, "step": step, "train_loss": tl, "val_loss": vl, "chat_val_loss": cl,
+                             "seconds": round(time.time() - t0)})
+                ok = vl <= v0 + formal_tol and vl + cl < best["score"]
+                log(f"eval epoch {epoch + 1} step {step}: train {tl:.4f} val {vl:.4f} chat_val {cl:.4f}"
+                    + ("  -> new best" if ok else ""))
+                if ok:
+                    best = {"score": vl + cl, "val_loss": vl, "chat_val_loss": cl, "epoch": epoch + 1, "step": step}
+                    torch.save({"model": model.state_dict(), "cfg": c, "vocab_size": len(vocab)}, out_dir / "lm_ft_best.pt")
+                    bad = 0
+                else:
+                    bad += 1
+                torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "hist": hist}, out_dir / "lm_ft_last.pt")
+                if bad >= patience:
+                    log("stopping: no new best validation score")
+                    stop = True
+                    break
+        if stop:
+            break
+    return {"history": hist, "best": best, "start": {"val_loss": v0, "chat_val_loss": ch0},
+            "train_seconds": time.time() - t0}

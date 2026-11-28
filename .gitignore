@@ -3,7 +3,8 @@ training_data/*
 train_set.txt
 validation_set.txt
 test_set.txt
-/data/
+/data/*
+!/data/synthetic/
 artifacts/
 __pycache__/
 *.pyc
