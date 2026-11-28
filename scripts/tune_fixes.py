@@ -104,7 +104,10 @@ def validation_sets(cfg: dict, eng: Engine) -> tuple[dict, int]:
             chat_ctx.setdefault(x, w[max(0, i - 4):i])
     extra_val = heldout_typo_rows(all_extra, trained | gold_words(resolve(P["gold_dir"])), EXTRA_VAL_FRAC, seed,
                                   cfg["typos"]["error_probs"], chat_ctx, ctxs)
-    sets = {"main": typo + var, "short": short, "english": english, "oov": oov, "chat": chat, "extra": extra_val}
+    # the same held-out extra words typed correctly: must be kept (stage 9, tune_valid_forms.py)
+    extra_none = [(c, c, p) for _, c, p in extra_val]
+    sets = {"main": typo + var, "short": short, "english": english, "oov": oov, "chat": chat, "extra": extra_val,
+            "extra_none": extra_none}
     return sets, len(typo)
 
 
@@ -136,7 +139,11 @@ def score(eng: Engine, caches: dict, w: Weights, n_typo: int) -> dict:
     ct = [(n, c, p) for n, c, p in pr["chat"] if n != c]
     cn = [p != n for n, c, p in pr["chat"] if n == c]
     xt = pr["extra"]
+    xn = [p != n for n, _, p in pr.get("extra_none", [])]
     h = lambda rows: sum(handled(eng, n, c, p) for n, c, p in rows)   # noqa: E731
+    # every main / chat / extra row: typos fixed (or handled), correct words and valid variants kept
+    keep_ok = (len(none) - sum(none)) + (len(vv) - sum(vv)) + (len(cn) - sum(cn)) + (len(xn) - sum(xn))
+    n_all = len(mt) + len(ct) + len(xt) + len(none) + len(vv) + len(cn) + len(xn)
     return {"main_accuracy": m["accuracy"], "main_handled": h(mt) / max(1, len(mt)),
             "main_fcr": m["false_correction_rate"],
             "none_fcr": sum(none) / max(1, len(none)), "variant_fcr": sum(vv) / max(1, len(vv)),
@@ -146,6 +153,8 @@ def score(eng: Engine, caches: dict, w: Weights, n_typo: int) -> dict:
             "chat_accuracy": sum(p == c for _, c, p in ct) / max(1, len(ct)), "chat_handled": h(ct) / max(1, len(ct)),
             "chat_fcr": sum(cn) / max(1, len(cn)),
             "extra_accuracy": sum(p == c for _, c, p in xt) / max(1, len(xt)),
+            "extra_fcr": sum(xn) / max(1, len(xn)),
+            "pooled_all": (h(mt) + h(ct) + h(xt) + keep_ok) / max(1, n_all),
             "pooled_handled": (h(mt) + h(ct) + h(xt)) / max(1, len(mt) + len(ct) + len(xt))}
 
 
@@ -174,13 +183,14 @@ def main() -> None:
     models, vdir = resolve(P["models_dir"]), resolve(P["vocab_dir"])
     syn = resolve(P.get("synthetic_dir", "data/synthetic"))
     conf = json.loads((models / "engine_config.json").read_text())
-    # stage-8 knobs (tune_skeleton.py, which runs after this) are switched off here
+    # stage-8 / 9 knobs (tune_skeleton.py, tune_valid_forms.py, which run after this) are switched off here
     base = Weights.from_dict({**conf["weights"], "tau_abbrev_weak": 0.0, "tau_extra": 0.0, "skel": 0.0,
-                              "skel_margin": 0.0})
+                              "skel_margin": 0.0, "distrust_extra_ctx": 0.0})
     eng = Engine.load(cfg)
     eng.w = base
     eng.configure_dictionary({})
     eng.set_short_spellings(0)
+    eng.protected_extra, eng.extra_forms, eng.valid_form_min = set(), False, 0
     t0 = time.time()
 
     sets, n_typo = validation_sets(cfg, eng)
@@ -234,7 +244,7 @@ def main() -> None:
         if p.name != "engine_config.json" and not (out / p.name).exists():
             (out / p.name).symlink_to(p.resolve())
     new = {**conf, "weights": {**conf["weights"], "tau_abbrev_weak": 0.0, "tau_extra": te, "skel": 0.0,
-                               "skel_margin": 0.0}, "max_cands": cands,
+                               "skel_margin": 0.0, "distrust_extra_ctx": 0.0}, "valid_forms": None, "max_cands": cands,
            "dictionary": ({**spec, "ctx": ctx} if spec else None),
            "short_spelling": ({"min_count": minc, "ratio": ratio, "min_len": 3} if minc else None),
            "val_fixes": {k: round(v, 4) for k, v in r.items()},

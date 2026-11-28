@@ -13,6 +13,7 @@ A correction is made only when the best non-identity candidate has the top score
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -53,6 +54,10 @@ class Weights:
     skel: float = 0.0             # bonus for a candidate the typed word is a chat skeleton of (splits_clusters) ...
     skel_margin: float = 0.0      # ... when its LM context score is >= that of its main rival (the best-scoring
     #                               non-skeleton candidate before the bonus) plus skel_margin nats; needs use_ctx
+    # v9 (default reproduces v8)
+    distrust_extra_ctx: float = 0.0  # 1: when the TYPED word is an extra-dictionary word the LM cannot score, its
+    #                                  context margin is an artefact of the fixed extra_ctx, so it never lowers the
+    #                                  threshold (tau_rare_ctx, tau_abbrev); mehnga -> mehngay
     # v5 learned features (see EXTRA); 0 reproduces v4
     ed1: float = 0.0           # candidate at edit distance 1
     ed2: float = 0.0           # candidate at edit distance 2
@@ -117,6 +122,28 @@ def skeleton_support(f: Features, margin: float, score: np.ndarray) -> np.ndarra
     return out
 
 
+_DOUBLE = re.compile(r"(.)\1+")
+_CHAT_END = re.compile(r"(ay|(?<=[^aeiou])y)$")
+_INFLECTION = re.compile(r"(ein|ay|ey|ai|en|on|a|e|i|o)$")
+
+
+def form_key(w: str) -> str:
+    """Spelling key: long vowels ee -> i, oo -> u, doubled letters collapsed, chat ending -y / -ay = -e."""
+    return _CHAT_END.sub("e", _DOUBLE.sub(r"\1", w.replace("ee", "i").replace("oo", "u")))
+
+
+def other_form(word: str, cand: str) -> bool:
+    """True if `cand` is the same word as `word` in another valid form: a spelling variant (aitbar / aitbaar,
+    achha / acha) or another inflection of the same stem (mehnga / mehngay / mehngi, bhej / bheja). Stems must keep
+    >= 3 letters, so short different words (kar / kara is allowed as a pair, bat / bata too) are judged by the caller."""
+    if word == cand:
+        return False
+    if form_key(word) == form_key(cand):
+        return True
+    a, b = _INFLECTION.sub("", word), _INFLECTION.sub("", cand)
+    return len(a) >= 3 and form_key(a) == form_key(b)
+
+
 def splits_clusters(word: str, cand: str) -> bool:
     """True if `cand` is `word` with vowels inserted and every inserted vowel sits between two consonants: the chat
     skeleton spellings krna -> karna, bht -> bohat, agr -> agar. Not vowel lengthening (bat -> baat, pas -> paas) and
@@ -179,12 +206,14 @@ def choose(f: Features, w: Weights, known: bool, use_ctx: bool = True, use_style
     p = posterior(f, w, use_ctx, use_style)
     best = 1 + int(np.argmax(p[1:]))
     thr = tau if tau is not None else threshold(w, known, short, abbrev)
+    # v9: no LM score for the typed word -> its context margin is not evidence
+    ctx_ok = use_ctx and not (w.distrust_extra_ctx > 0 and f.is_extra is not None and f.is_extra[0])
     if tau is None and abbrev and known and not short and w.tau_abbrev > 0 and \
-            (not use_ctx or f.ctx[best] - f.ctx[0] < w.abbrev_margin):
+            (not ctx_ok or f.ctx[best] - f.ctx[0] < w.abbrev_margin):
         # truncation threshold needs context support, except for dropped-vowel chat forms (v7, tau_abbrev_weak)
         weak = w.tau_abbrev_weak > 0 and restores_vowels(f.candidates[0], f.candidates[best])
         thr = w.tau_abbrev_weak if weak else w.tau_known
-    if tau is None and known and not short and w.tau_rare_ctx > 0 and use_ctx and \
+    if tau is None and known and not short and w.tau_rare_ctx > 0 and ctx_ok and \
             f.ctx[best] - f.ctx[0] >= w.rare_margin:
         thr = min(thr, w.tau_rare_ctx)   # rare word, but the context clearly prefers the correction
     if w.tau_extra > 0 and f.is_extra is not None and f.is_extra[best]:

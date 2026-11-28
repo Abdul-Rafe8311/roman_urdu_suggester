@@ -41,8 +41,8 @@ def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True, rules=False) ->
     as configured when this runs) are kept, as Engine.decide does."""
     out = []
     for noisy, clean, f, pm in cache:
-        if noisy in eng.short_spellings:   # chat skeleton spelling: kept, its full spelling is only suggested
-            out.append((noisy, clean, noisy))
+        if noisy in eng.short_spellings or noisy in eng.protected_extra:
+            out.append((noisy, clean, noisy))   # chat skeleton (only suggested) / extra-dictionary word: kept
             continue
         if use_ctx and pm is not None and w.pair_margin > 0 and pm >= w.pair_margin:
             out.append((noisy, clean, eng.pairs[noisy]))
@@ -53,6 +53,8 @@ def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True, rules=False) ->
             continue
         known = noisy in eng.freq
         pred, _ = rerank.choose(f, w, known, use_ctx, False, short=short, abbrev=eng.truncated(noisy, w))
+        if pred != noisy and eng.guards_form(noisy, pred):
+            pred = noisy   # a common word is not changed into another valid form of itself
         if rules and not known:
             d = eng.unknown_word_rule(noisy, pred, w)
             pred = d.output if d is not None else pred

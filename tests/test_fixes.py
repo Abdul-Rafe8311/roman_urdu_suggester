@@ -219,3 +219,33 @@ def test_engine_marks_skeleton_candidates(engine):
     assert f.skel is not None and f.skel[0] == 0.0
     assert all(f.skel[i] == (1.0 if rerank.splits_clusters("ghr", c) else 0.0) for i, c in enumerate(f.candidates) if i)
     assert f.skel[f.candidates.index("ghar")] == 1.0
+
+
+# ---------------------------------------------------------------- 5. correct words are not changed into another form
+def test_other_form():
+    assert rerank.other_form("mehnga", "mehngay") and rerank.other_form("mehnga", "mehngi")
+    assert rerank.other_form("aitbar", "aitbaar") and rerank.other_form("bhej", "bheja")
+    assert not rerank.other_form("ghr", "ghar") and not rerank.other_form("amad", "ahmad")
+    assert not rerank.other_form("mehnga", "mehnga")
+
+
+def test_valid_form_guards(engine):
+    engine.configure_dictionary({"gharon": 50})
+    engine.protected_extra = {"gharon"}
+    assert engine.decide("gharon", ["mein"]).reason == "dictionary_word"     # protected extra word typed exactly
+    engine.protected_extra = set()
+    engine.extra_forms = True
+    assert engine.guards_form("gharon", "ghar")          # extra word -> another form of it: guarded
+    assert not engine.guards_form("gharon", "kar")       # a different word is not guarded
+    engine.extra_forms, engine.valid_form_min = False, 1000
+    assert engine.guards_form("raha", "rahay")           # raha (2000) >= 1000 and rahay is another form
+    assert not engine.guards_form("rahay", "raha")       # rahay (900) is below min_count
+
+
+def test_distrusted_extra_context_does_not_lower_the_threshold():
+    # posterior of mehngay ~0.85: between tau_rare_ctx (0.8) and tau_known (0.9)
+    f = Features(["mehnga", "mehngay"], np.array([0.0, 1.2]), np.zeros(2), np.array([-14.0, -8.9]),
+                 is_extra=np.array([True, False]))
+    w = dict(ctx=0.1, tau_known=0.9, tau_rare_ctx=0.8, rare_margin=4.0)
+    assert rerank.choose(f, Weights(**w), known=True)[0] == "mehngay"             # fake 5-nat margin unlocks 0.8
+    assert rerank.choose(f, Weights(**w, distrust_extra_ctx=1.0), known=True)[0] == "mehnga"

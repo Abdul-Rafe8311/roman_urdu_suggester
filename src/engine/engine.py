@@ -11,7 +11,10 @@ Decision flow for each word (first match wins):
      from inside consonant clusters; engine_config.json "short_spelling") -> keep, and `correct` offers the full
      spelling(s) as suggestions (karna, karta, bohat) instead of changing the word. A rarer skeleton spelling that
      the engine keeps anyway (bht) gets the same suggestion; that never changes a correction.
-  3b. configured context pair (engine.context_pairs, e.g. nai -> nahi, bai -> bhai): rewrite to the target when the
+  3b. protected extra correction-dictionary word typed exactly -> keep (engine_config.json
+     "valid_forms".protect_extra: "chat" = the synthetic-chat words such as mehnga, bhej, achha; "all" = also the
+     English list, whose short words are often hit by typos of other words)
+  3c. configured context pair (engine.context_pairs, e.g. nai -> nahi, bai -> bhai): rewrite to the target when the
      LM prefers it by >= pair_margin nats given the previous words, unless the user's style prefers the typed form
   4. in-vocabulary and count >= rare_count                   -> keep, unless it is an abbreviation of a much more
      frequent word (same letters plus 1-2 inserted, >= abbrev_ratio times as frequent, e.g. krna -> karna)
@@ -20,7 +23,9 @@ Decision flow for each word (first match wins):
      aspirate-h bonus (gar -> ghar) + chat-skeleton bonus when the LM context supports it (bhot -> bohot, not
      bhoot)); change the word only if the best candidate's posterior clears the
      validation-tuned threshold (separate thresholds for unknown, rare in-vocabulary, truncated in-vocabulary
-     (baa -> baad) and 2-letter words). Candidates come from the vocabulary plus, if configured, the extra correction
+     (baa -> baad) and 2-letter words). An extra-dictionary word (valid_forms.extra_forms) and any word seen
+     >= valid_forms.min_count times are never changed into another valid form of themselves (mehnga -> mehngay,
+     aitbar -> aitbaar; rerank.other_form). Candidates come from the vocabulary plus, if configured, the extra correction
      dictionary (English list + synthetic-chat words, dictionary.py), at most `max_cands` of them. Truncations whose
      restored letters are all vowels (krna -> karna, chcha -> chacha) get their own threshold tau_abbrev_weak when
      the LM context does not clearly support the correction.
@@ -116,6 +121,9 @@ class Engine:
         self.short_beta, self.short_mu, self.short_mu2 = 0.0, 100.0, 0.0
         self.short_spellings: dict[str, list[str]] = {}   # krna -> [karna]; set_short_spellings
         self.short_ratio = 0.0                             # > 0: also suggest expansions of kept rarer skeletons
+        self.protected_extra: set[str] = set()             # extra-dictionary words kept when typed exactly
+        self.valid_form_min = 0                            # > 0: never change such a word into another form of it
+        self.extra_forms = False                           # never change an extra word into another form of it
 
     def configure_dictionary(self, extra: dict[str, int] | None = None, extra_ctx: float | None = None,
                              max_cands: int | None = None) -> None:
@@ -198,11 +206,19 @@ class Engine:
                    function_word_min_count=cfg["engine"].get("function_word_min_count", 100000))
         conf = json.loads(wj.read_text()) if wj.exists() else {}
         spec = conf.get("dictionary")
+        from src.engine.dictionary import load_extra_words
         if spec or conf.get("max_cands"):
-            from src.engine.dictionary import load_extra_words
             extra = load_extra_words(spec, vdir, resolve(P.get("synthetic_dir", "data/synthetic")) / "chat_train.txt",
                                      set(vocab.stoi))
             eng.configure_dictionary(extra, (spec or {}).get("ctx"), conf.get("max_cands"))
+        vf = conf.get("valid_forms") or {}
+        eng.valid_form_min = int(vf.get("min_count", 0))
+        eng.extra_forms = bool(vf.get("extra_forms", False))
+        mode = vf.get("protect_extra") or "none"
+        if mode in ("chat", "all") and eng.extra:
+            eng.protected_extra = set(eng.extra) if mode == "all" else eng.extra & set(load_extra_words(
+                {"sources": ["chat"], "min_len": 1}, vdir, resolve(P.get("synthetic_dir", "data/synthetic"))
+                / "chat_train.txt", set(vocab.stoi)))
         ss = conf.get("short_spelling") or {}
         if ss.get("min_count", 0) > 0:
             eng.set_short_spellings(int(ss["min_count"]), float(ss.get("ratio", 20.0)), int(ss.get("min_len", 3)))
@@ -283,6 +299,8 @@ class Engine:
             return False, "approved_variant"
         if word in self.short_spellings:
             return False, "short_spelling"
+        if word in self.protected_extra:
+            return False, "dictionary_word"
         if self.frequent_kept(word):
             return False, "known"
         return True, ""
@@ -307,11 +325,21 @@ class Engine:
         f = self.features(word, prev, style)
         out, conf = rerank.choose(f, self.w, known, self.flags.use_context, self.flags.use_style,
                                   short=self.is_short(word), abbrev=self.truncated(word))
+        if out != word and self.guards_form(word, out):
+            return Decision(word, word, 1.0 - conf, "valid_form_kept")
         if not known:
             rule = self.unknown_word_rule(word, out)
             if rule is not None:
                 return rule
         return Decision(word, out, conf, "corrected" if out != word else ("rare_known_kept" if known else "unknown_kept"))
+
+    def guards_form(self, word: str, out: str) -> bool:
+        """True if `out` is only another valid form of `word` and `word` is an extra-dictionary word (extra_forms)
+        or common enough (>= valid_form_min)."""
+        if out not in self.freq or not rerank.other_form(word, out):
+            return False
+        return (self.extra_forms and word in self.extra) or \
+            (self.valid_form_min > 0 and self.freq.get(word, 0) >= self.valid_form_min)
 
     def unknown_word_rule(self, word: str, base: str, w: Weights | None = None) -> Decision | None:
         """Step 6: long-vowel spelling or English loanword for an unknown word, given the reranker's choice `base`."""
