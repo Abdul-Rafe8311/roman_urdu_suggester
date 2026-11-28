@@ -49,6 +49,10 @@ class Weights:
     #                               abbrev_margin (often there is no context at all); 0 = use tau_known as before
     tau_extra: float = 0.0        # v7: minimum confidence to change a word INTO an extra correction-dictionary word
     #                               (English list / chat words, dictionary.py); 0 = the ordinary thresholds
+    # v8 (defaults reproduce v7): chat skeletons (bhot -> bohot, not bhoot)
+    skel: float = 0.0             # bonus for a candidate the typed word is a chat skeleton of (splits_clusters) ...
+    skel_margin: float = 0.0      # ... when its LM context score is >= that of its main rival (the best-scoring
+    #                               non-skeleton candidate before the bonus) plus skel_margin nats; needs use_ctx
     # v5 learned features (see EXTRA); 0 reproduces v4
     ed1: float = 0.0           # candidate at edit distance 1
     ed2: float = 0.0           # candidate at edit distance 2
@@ -81,6 +85,7 @@ class Features:
     asp: np.ndarray = field(default=None)        # 1.0 where the candidate restores a dropped aspirate h
     extra: np.ndarray = field(default=None)      # (n_candidates, len(EXTRA)) v5 features
     is_extra: np.ndarray = field(default=None)   # True where the candidate comes from the extra dictionary (v7)
+    skel: np.ndarray = field(default=None)       # 1.0 where the noisy word is a chat skeleton of the candidate (v8)
 
 
 def restores_vowels(word: str, cand: str) -> bool:
@@ -97,6 +102,19 @@ def restores_vowels(word: str, cand: str) -> bool:
 
 
 VOWELS = frozenset("aeiou")
+
+
+def skeleton_support(f: Features, margin: float, score: np.ndarray) -> np.ndarray:
+    """1.0 for skeleton candidates whose LM context score beats their main rival by >= margin nats, else 0.0. The
+    rival is the non-skeleton candidate (identity excluded) with the highest `score` before the bonus, i.e. the
+    correction that would otherwise compete with it (bhot: bhoot, not an unrelated short word such as bhi)."""
+    out = np.zeros(len(f.candidates))
+    rivals = [j for j in range(1, len(f.candidates)) if not f.skel[j]]
+    rival_ctx = f.ctx[max(rivals, key=lambda j: score[j])] if rivals else -np.inf
+    for j in range(1, len(f.candidates)):
+        if f.skel[j] and f.ctx[j] - rival_ctx >= margin:
+            out[j] = 1.0
+    return out
 
 
 def splits_clusters(word: str, cand: str) -> bool:
@@ -138,6 +156,8 @@ def posterior(f: Features, w: Weights, use_ctx: bool = True, use_style: bool = T
         s = s + w.ctx * f.ctx
     if use_style and f.preferred is not None:
         s = s + w.style * f.preferred
+    if w.skel and use_ctx and f.skel is not None and f.skel[1:].any():
+        s = s + w.skel * skeleton_support(f, w.skel_margin, s)
     s = s - s.max()
     p = np.exp(s)
     return p / p.sum()

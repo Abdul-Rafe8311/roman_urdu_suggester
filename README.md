@@ -82,6 +82,7 @@ python scripts/train_char.py       # char scorer (resumable)
 python scripts/tune_engine.py      # weights + thresholds on VALIDATION data only
 python scripts/tune_short_forms.py --write  # k = ki/ke/ka readings: next-word counts + weight on validation
 python scripts/tune_fixes.py       # stage 7: extra dictionary + chat skeleton spellings on validation (writes artifacts/models_fixes)
+python scripts/tune_skeleton.py    # stage 8: chat-skeleton bonus (bhot -> bohot) on validation (writes artifacts/models_skel)
 python scripts/evaluate.py         # experiments/final_results.csv
 python -m src.eval.ablation        # experiments/ablation.csv
 python -m src.eval.error_analysis  # docs/error_analysis.md

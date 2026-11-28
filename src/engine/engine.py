@@ -17,7 +17,8 @@ Decision flow for each word (first match wins):
      frequent word (same letters plus 1-2 inserted, >= abbrev_ratio times as frequent, e.g. krna -> karna)
   5. otherwise generate edit-distance candidates (distance 1 for 2-letter words) and rerank (char scorer + frequency
      + LM context + style + dropped-letters bonus + function-word bonus for words of <= 3 letters (kix -> ki) +
-     aspirate-h bonus (gar -> ghar)); change the word only if the best candidate's posterior clears the
+     aspirate-h bonus (gar -> ghar) + chat-skeleton bonus when the LM context supports it (bhot -> bohot, not
+     bhoot)); change the word only if the best candidate's posterior clears the
      validation-tuned threshold (separate thresholds for unknown, rare in-vocabulary, truncated in-vocabulary
      (baa -> baad) and 2-letter words). Candidates come from the vocabulary plus, if configured, the extra correction
      dictionary (English list + synthetic-chat words, dictionary.py), at most `max_cands` of them. Truncations whose
@@ -238,7 +239,9 @@ class Engine:
         fw = np.array([0.0] + [1.0 if fw_ok and c in self.function_words else 0.0 for c in cands[1:]])
         asp = np.array([0.0] + [1.0 if restores_aspirate(word, c) else 0.0 for c in cands[1:]])
         is_extra = np.array([c in self.extra for c in cands]) if self.extra else None
-        return Features(cands, char, freq, ctx, pref, ins, fw, asp, self.extra_features(word, cands, dists), is_extra)
+        skel = np.array([0.0] + [1.0 if rerank.splits_clusters(word, c) else 0.0 for c in cands[1:]])
+        return Features(cands, char, freq, ctx, pref, ins, fw, asp, self.extra_features(word, cands, dists), is_extra,
+                        skel)
 
     def extra_features(self, word: str, cands: list[str], dists: list[int]) -> np.ndarray:
         """v5 columns in rerank.EXTRA order; row 0 (identity) carries only the identity biases."""

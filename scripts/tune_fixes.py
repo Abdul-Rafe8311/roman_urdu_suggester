@@ -79,29 +79,11 @@ def gold_words(gold_dir: Path) -> set[str]:
     return out
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--models-dir", default=None)
-    ap.add_argument("--out-dir", default="artifacts/models_fixes")
-    ap.add_argument("--threads", type=int, default=2)
-    args = ap.parse_args()
-    torch.set_num_threads(args.threads)
-    cfg = load_config()
-    if args.models_dir:
-        cfg["paths"]["models_dir"] = args.models_dir
-    set_seed(cfg["seed"])
-    P, E, seed = cfg["paths"], cfg["engine"], cfg["seed"]
-    models, vdir, proc = resolve(P["models_dir"]), resolve(P["vocab_dir"]), resolve(P["processed_dir"])
+def validation_sets(cfg: dict, eng: Engine) -> tuple[dict, int]:
+    """All stage-7 validation row sets (see the module docstring) and the number of main typo-file rows."""
+    P, seed = cfg["paths"], cfg["seed"]
+    vdir, proc = resolve(P["vocab_dir"]), resolve(P["processed_dir"])
     syn = resolve(P.get("synthetic_dir", "data/synthetic"))
-    conf = json.loads((models / "engine_config.json").read_text())
-    base = Weights.from_dict({**conf["weights"], "tau_abbrev_weak": 0.0, "tau_extra": 0.0})
-    eng = Engine.load(cfg)
-    eng.w = base
-    eng.configure_dictionary({})
-    eng.set_short_spellings(0)
-    t0 = time.time()
-
-    # ---- validation rows (as tune_engine.py stage 6, plus chat typos and held-out extra-word typos)
     typo = [(n, c, p) for n, c, _, p in R.read_typo_rows(proc / "typo_val.tsv")][:12000]
     var = [(w, w, p) for w, _, p in R.read_variant_rows(proc / "variant_val.tsv")]
     val_lines = R.read_lines(resolve(P["interim_dir"]) / "val.txt")
@@ -123,43 +105,87 @@ def main() -> None:
     extra_val = heldout_typo_rows(all_extra, trained | gold_words(resolve(P["gold_dir"])), EXTRA_VAL_FRAC, seed,
                                   cfg["typos"]["error_probs"], chat_ctx, ctxs)
     sets = {"main": typo + var, "short": short, "english": english, "oov": oov, "chat": chat, "extra": extra_val}
-    n_typo = len(typo)
-    print({k: len(v) for k, v in sets.items()}, f"(extra pool {len(all_extra)} words)", flush=True)
+    return sets, len(typo)
 
-    none_cap = 0.8 * E.get("none_fcr_limit", 0.02)
-    var_cap = E.get("variant_fcr_val_max", 0.8 * E.get("variant_fcr_limit", 0.03))
-    eng_min, oov_max = conf.get("english_keep_constraint", 0.835), conf.get("oov_change_constraint", 0.5)
-    short_min = conf.get("short_word_constraint", 0.0)
 
-    def score(caches, w) -> dict:
-        pr = {k: predict_cached(eng, c, w, rules=True) for k, c in caches.items()}
-        main = pr["main"]
-        m = M.correction_metrics(main)
-        mt = [(n, c, p) for n, c, p in main[:n_typo] if n != c]
-        none = [p != n for n, c, p in main[:n_typo] if n == c]
-        vv = [p != n for n, _, p in main[n_typo:]]
-        ct = [(n, c, p) for n, c, p in pr["chat"] if n != c]
-        cn = [p != n for n, c, p in pr["chat"] if n == c]
-        xt = pr["extra"]
-        h = lambda rows: sum(handled(eng, n, c, p) for n, c, p in rows)   # noqa: E731
-        return {"main_accuracy": m["accuracy"], "main_handled": h(mt) / max(1, len(mt)),
-                "main_fcr": m["false_correction_rate"],
-                "none_fcr": sum(none) / max(1, len(none)), "variant_fcr": sum(vv) / max(1, len(vv)),
-                "short_accuracy": sum(p == c for _, c, p in pr["short"]) / max(1, len(pr["short"])),
-                "english_keep_rate": sum(p == n for n, _, p in pr["english"]) / max(1, len(pr["english"])),
-                "oov_change_rate": sum(p != n for n, _, p in pr["oov"]) / max(1, len(pr["oov"])),
-                "chat_accuracy": sum(p == c for _, c, p in ct) / max(1, len(ct)), "chat_handled": h(ct) / max(1, len(ct)),
-                "chat_fcr": sum(cn) / max(1, len(cn)),
-                "extra_accuracy": sum(p == c for _, c, p in xt) / max(1, len(xt)),
-                "pooled_handled": (h(mt) + h(ct) + h(xt)) / max(1, len(mt) + len(ct) + len(xt))}
+def limits(conf: dict, E: dict) -> dict:
+    """Absolute validation limits of stage 6 (configs/default.yaml engine.* and the stage-6 constraints)."""
+    return {"none_cap": 0.8 * E.get("none_fcr_limit", 0.02),
+            "var_cap": E.get("variant_fcr_val_max", 0.8 * E.get("variant_fcr_limit", 0.03)),
+            "eng_min": conf.get("english_keep_constraint", 0.835), "oov_max": conf.get("oov_change_constraint", 0.5),
+            "short_min": conf.get("short_word_constraint", 0.0)}
 
-    def set_ctx(caches, v):
-        for c in caches.values():
-            for _, _, f, _ in c:
-                if f is not None:
-                    for i, w in enumerate(f.candidates):
-                        if w in eng.extra:
-                            f.ctx[i] = v
+
+def passes(r: dict, ref: dict, lim: dict) -> bool:
+    """Stage-6 limits, no regression against `ref` (the engine before this stage), and the strict floor."""
+    return (r["english_keep_rate"] >= lim["eng_min"] and r["oov_change_rate"] <= lim["oov_max"]
+            and r["short_accuracy"] >= lim["short_min"] and r["none_fcr"] <= lim["none_cap"]
+            and r["variant_fcr"] <= lim["var_cap"]
+            and r["main_fcr"] <= ref["main_fcr"] + FCR_TOLERANCE and r["none_fcr"] <= ref["none_fcr"] + FCR_TOLERANCE
+            and r["main_handled"] >= ref["main_handled"] - MAIN_ACC_DROP and r["main_accuracy"] >= STRICT_FLOOR
+            and r["chat_fcr"] <= ref["chat_fcr"] + CHAT_FCR_TOLERANCE)
+
+
+def score(eng: Engine, caches: dict, w: Weights, n_typo: int) -> dict:
+    pr = {k: predict_cached(eng, c, w, rules=True) for k, c in caches.items()}
+    main = pr["main"]
+    m = M.correction_metrics(main)
+    mt = [(n, c, p) for n, c, p in main[:n_typo] if n != c]
+    none = [p != n for n, c, p in main[:n_typo] if n == c]
+    vv = [p != n for n, _, p in main[n_typo:]]
+    ct = [(n, c, p) for n, c, p in pr["chat"] if n != c]
+    cn = [p != n for n, c, p in pr["chat"] if n == c]
+    xt = pr["extra"]
+    h = lambda rows: sum(handled(eng, n, c, p) for n, c, p in rows)   # noqa: E731
+    return {"main_accuracy": m["accuracy"], "main_handled": h(mt) / max(1, len(mt)),
+            "main_fcr": m["false_correction_rate"],
+            "none_fcr": sum(none) / max(1, len(none)), "variant_fcr": sum(vv) / max(1, len(vv)),
+            "short_accuracy": sum(p == c for _, c, p in pr["short"]) / max(1, len(pr["short"])),
+            "english_keep_rate": sum(p == n for n, _, p in pr["english"]) / max(1, len(pr["english"])),
+            "oov_change_rate": sum(p != n for n, _, p in pr["oov"]) / max(1, len(pr["oov"])),
+            "chat_accuracy": sum(p == c for _, c, p in ct) / max(1, len(ct)), "chat_handled": h(ct) / max(1, len(ct)),
+            "chat_fcr": sum(cn) / max(1, len(cn)),
+            "extra_accuracy": sum(p == c for _, c, p in xt) / max(1, len(xt)),
+            "pooled_handled": (h(mt) + h(ct) + h(xt)) / max(1, len(mt) + len(ct) + len(xt))}
+
+
+def set_extra_ctx(eng: Engine, caches: dict, v: float) -> None:
+    """Set the context score of every extra-dictionary candidate in cached features to `v`."""
+    for c in caches.values():
+        for _, _, f, _ in c:
+            if f is not None:
+                for i, w in enumerate(f.candidates):
+                    if w in eng.extra:
+                        f.ctx[i] = v
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--models-dir", default=None)
+    ap.add_argument("--out-dir", default="artifacts/models_fixes")
+    ap.add_argument("--threads", type=int, default=2)
+    args = ap.parse_args()
+    torch.set_num_threads(args.threads)
+    cfg = load_config()
+    if args.models_dir:
+        cfg["paths"]["models_dir"] = args.models_dir
+    set_seed(cfg["seed"])
+    P, E = cfg["paths"], cfg["engine"]
+    models, vdir = resolve(P["models_dir"]), resolve(P["vocab_dir"])
+    syn = resolve(P.get("synthetic_dir", "data/synthetic"))
+    conf = json.loads((models / "engine_config.json").read_text())
+    # stage-8 knobs (tune_skeleton.py, which runs after this) are switched off here
+    base = Weights.from_dict({**conf["weights"], "tau_abbrev_weak": 0.0, "tau_extra": 0.0, "skel": 0.0,
+                              "skel_margin": 0.0})
+    eng = Engine.load(cfg)
+    eng.w = base
+    eng.configure_dictionary({})
+    eng.set_short_spellings(0)
+    t0 = time.time()
+
+    sets, n_typo = validation_sets(cfg, eng)
+    print({k: len(v) for k, v in sets.items()}, flush=True)
+    lim = limits(conf, E)
 
     rows, ref, best = [], None, None
     for dic, count, cands in itertools.product(DICTS, COUNTS, CANDS):
@@ -176,20 +202,14 @@ def main() -> None:
         for (minc, ratio), ctx in itertools.product(SHORT, CTXS if dic else (None,)):
             eng.set_short_spellings(minc, ratio)
             if ctx is not None:
-                set_ctx(caches, ctx)
+                set_extra_ctx(eng, caches, ctx)
             for te in (TAU_EXTRA if dic else (0.0,)):
                 w = Weights.from_dict({**base.to_dict(), "tau_extra": te})
-                r = score(caches, w)
+                r = score(eng, caches, w, n_typo)
                 if ref is None:
                     ref = r   # first setting = the engine without the fixes
                     print("baseline (no fixes):", {k: round(v, 4) for k, v in r.items()}, flush=True)
-                ok = (r["english_keep_rate"] >= eng_min and r["oov_change_rate"] <= oov_max
-                      and r["short_accuracy"] >= short_min and r["none_fcr"] <= none_cap and r["variant_fcr"] <= var_cap
-                      and r["main_fcr"] <= ref["main_fcr"] + FCR_TOLERANCE
-                      and r["none_fcr"] <= ref["none_fcr"] + FCR_TOLERANCE
-                      and r["main_handled"] >= ref["main_handled"] - MAIN_ACC_DROP
-                      and r["main_accuracy"] >= STRICT_FLOOR
-                      and r["chat_fcr"] <= ref["chat_fcr"] + CHAT_FCR_TOLERANCE)
+                ok = passes(r, ref, lim)
                 setting = {"dictionary": "+".join(dic) or "none", "count": count if dic else "", "max_cands": cands,
                            "ctx": ctx if dic else "", "tau_extra": te, "short_min_count": minc,
                            "short_ratio": ratio if minc else "", "short_words": len(eng.short_spellings)}
@@ -213,7 +233,8 @@ def main() -> None:
     for p in models.iterdir():
         if p.name != "engine_config.json" and not (out / p.name).exists():
             (out / p.name).symlink_to(p.resolve())
-    new = {**conf, "weights": {**conf["weights"], "tau_abbrev_weak": 0.0, "tau_extra": te}, "max_cands": cands,
+    new = {**conf, "weights": {**conf["weights"], "tau_abbrev_weak": 0.0, "tau_extra": te, "skel": 0.0,
+                               "skel_margin": 0.0}, "max_cands": cands,
            "dictionary": ({**spec, "ctx": ctx} if spec else None),
            "short_spelling": ({"min_count": minc, "ratio": ratio, "min_len": 3} if minc else None),
            "val_fixes": {k: round(v, 4) for k, v in r.items()},

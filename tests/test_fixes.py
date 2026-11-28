@@ -190,3 +190,32 @@ def test_rarer_kept_skeleton_gets_a_suggestion_without_changing_the_correction(t
     r = eng.correct("bht acha")
     assert r["corrected"] == before["corrected"] and r["changes"] == before["changes"]
     assert r["suggestions"][0]["original"] == "bht" and r["suggestions"][0]["options"][0]["word"] == "bohat"
+
+
+# ---------------------------------------------------------------- 4. chat-skeleton bonus (bhot -> bohot, not bhoot)
+def _bhot_features():
+    # candidates: identity, bhoot (lengthening rival), bohot (skeleton fill), bhi (short word with a high LM score)
+    return Features(["bhot", "bhoot", "bohot", "bhi"], np.array([0.0, 2.0, 1.5, -3.0]), np.zeros(4),
+                    np.array([-14.0, -9.9, -9.6, -5.0]), skel=np.array([0.0, 0.0, 1.0, 0.0]))
+
+
+def test_skeleton_bonus_needs_context_support_against_its_rival():
+    f = _bhot_features()
+    base = Weights(char=1.0, freq=0.0, ctx=1.0, tau_unknown=0.2)
+    assert rerank.choose(f, base, known=False)[0] == "bhoot"                       # off: the rival wins
+    on = Weights(char=1.0, freq=0.0, ctx=1.0, tau_unknown=0.2, skel=0.5, skel_margin=0.0)
+    assert rerank.choose(f, on, known=False)[0] == "bohot"
+    # the rival is bhoot (best non-skeleton score), not bhi (best LM score): support = -9.6 - (-9.9) = 0.3
+    assert rerank.skeleton_support(f, 0.0, f.char + f.ctx).tolist() == [0.0, 0.0, 1.0, 0.0]
+    assert rerank.skeleton_support(f, 0.5, f.char + f.ctx).tolist() == [0.0, 0.0, 0.0, 0.0]   # not enough support
+    strict = Weights(char=1.0, freq=0.0, ctx=1.0, tau_unknown=0.2, skel=0.5, skel_margin=0.5)
+    assert rerank.choose(f, strict, known=False)[0] == "bhoot"
+    p_off = rerank.posterior(f, on, use_ctx=False)
+    assert np.allclose(p_off, rerank.posterior(f, base, use_ctx=False))
+
+
+def test_engine_marks_skeleton_candidates(engine):
+    f = engine.features("ghr", ["mein"])
+    assert f.skel is not None and f.skel[0] == 0.0
+    assert all(f.skel[i] == (1.0 if rerank.splits_clusters("ghr", c) else 0.0) for i, c in enumerate(f.candidates) if i)
+    assert f.skel[f.candidates.index("ghar")] == 1.0
