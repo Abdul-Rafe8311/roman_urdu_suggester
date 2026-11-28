@@ -2,10 +2,24 @@
 
 ## Provided dataset
 `train_set.txt`, `validation_set.txt`, `test_set.txt` in the repo root: pre-cleaned, lowercase, ASCII Roman Urdu, one sentence
-per line, no source identifiers. Their provenance is **not documented in the repository**; record it here when known:
+per line, no source identifiers. Their provenance is **not documented in the repository**.
 
-- Original corpus / collection method: _unknown — to be filled in by the dataset owner_
-- License: _unknown_
+> **TODO (project owner): document where `train_set.txt` came from and its license.**
+> This is blocking for any public release, redistribution of trained models, or claims in the report/slides.
+> Fill in every line below (and the same for `validation_set.txt` / `test_set.txt` if they came from elsewhere):
+>
+> - [ ] **Source**: name of the corpus / dataset, with a URL or citation (paper, Kaggle/HF page, repo, …)
+> - [ ] **Who collected it, and how**: scraped from which sites/apps? transliterated by a tool? written by people?
+> - [ ] **Version / download date**, and what preprocessing was applied before it reached this repo (lowercasing, ASCII filtering, splitting)
+> - [ ] **License**: exact name (e.g. CC BY 4.0, CC BY-NC, MIT, "research only", none stated) and a link to the license text
+> - [ ] **What the license allows**: commercial use? redistribution of the text? of models trained on it? attribution required?
+> - [ ] **Personal data**: does it contain real people's messages, names or phone numbers? was consent obtained?
+> - [ ] **How the train / validation / test split was made** (given to us, or made by us?)
+>
+> Until this is done, treat the data as "license unknown": do not redistribute the text, and say so in the model card.
+
+- Original corpus / collection method: _unknown — TODO above_
+- License: _unknown — TODO above_
 
 Observed properties (see `docs/data_report.md`): formal/transliterated-looking text with few chat spellings; no English words;
 heavy exact duplication in train; clusters of near-copies of the same source sentence.

@@ -46,9 +46,13 @@ full_engine,next_word,prefix3_top3,0.8295,test_lowoverlap,engine suggester (LM +
 full_engine,keystroke_savings,keystrokes_without,14543,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
 full_engine,keystroke_savings,keystrokes_with,9704,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
 full_engine,keystroke_savings,savings_pct,33.2737,test_300_sentences,simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py
-full_engine,performance,correct_median_latency_ms,0.0191,cpu,"full sentence, torch fp32 CPU"
-full_engine,performance,correct_p95_latency_ms,4.9953,cpu,
-full_engine,performance,suggest_median_latency_ms,0.4898,cpu,
-full_engine,performance,suggest_p95_latency_ms,0.5431,cpu,
 full_engine,performance,model_size_mb,17.9367,fp32,lm.pt + char_scorer.pt (vocab files extra)
 full_engine,performance,peak_rss_mb,909.5905,process,macOS ru_maxrss (bytes)/1e6
+full_engine,performance,correct_clean_median_latency_ms,0.0542,cpu,"scripts/bench_latency.py, torch threads=1"
+full_engine,performance,correct_clean_p95_latency_ms,12.9307,cpu,"scripts/bench_latency.py, torch threads=1"
+full_engine,performance,correct_noisy_median_latency_ms,9.8849,cpu,"scripts/bench_latency.py, torch threads=1; typos_per_sentence=1.7, words_per_sentence=9.5"
+full_engine,performance,correct_noisy_p95_latency_ms,28.7524,cpu,"scripts/bench_latency.py, torch threads=1; typos_per_sentence=1.7, words_per_sentence=9.5"
+full_engine,performance,correct_word_median_latency_ms,4.6046,cpu,"scripts/bench_latency.py, torch threads=1"
+full_engine,performance,correct_word_p95_latency_ms,11.0766,cpu,"scripts/bench_latency.py, torch threads=1"
+full_engine,performance,suggest_median_latency_ms,1.4905,cpu,"scripts/bench_latency.py, torch threads=1"
+full_engine,performance,suggest_p95_latency_ms,2.2725,cpu,"scripts/bench_latency.py, torch threads=1"

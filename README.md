@@ -1,9 +1,16 @@
 # Roman Urdu Intelligent Typing Assistant — Phase 1
 
-Next-word suggestions, prefix completion and **conservative** spelling correction for Roman Urdu
-(Urdu written in the Latin alphabet). The engine distinguishes valid spelling variants (`kya`/`kia`),
-English words in code-mixed text, unknown words/names, and genuine typos, and prefers leaving a word alone
-over making a wrong correction.
+## What it does
+A typing assistant for **Roman Urdu** (Urdu written in the Latin alphabet, as in chat: `mein ghar ja raha hun`).
+It runs locally and offers two things over a small HTTP API:
+
+- **Next-word suggestions and prefix completion** (`/suggest`): given what you have typed so far, the 3 most likely
+  next words, or completions of the word you are typing (`gh` -> `ghar`, `ghalat`, ...).
+- **Conservative spelling correction** (`/correct`): fixes genuine typos (`ghr` -> `ghar`) but leaves alone valid
+  spelling variants (`kya`/`kia`), English words in code-mixed text, and unknown words/names. When unsure it
+  makes no change: a missed fix is cheaper than a wrong one.
+
+A browser demo page (`/demo`) shows both live as you type.
 
 **Phase 1 scope**: models, engine, evaluation, ONNX export, and a local HTTP API with a minimal browser demo page. No Android keyboard or full web app (Phase 2).
 
@@ -41,12 +48,18 @@ data/ artifacts/ experiments/ docs/ tests/ logs/
 ```
 `data/`, `artifacts/`, `logs/` and the raw text files are git-ignored (large / regenerable).
 
-## Setup
+## Install
+Requires Python 3.10+ (developed on 3.14, macOS). CPU is enough; CUDA or Apple MPS is used automatically when available
+(`device:` in `configs/default.yaml`).
 ```bash
+git clone <this repo> && cd roman_urdu_suggester
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
-CPU is enough; CUDA or Apple MPS is used automatically when available (`device:` in `configs/default.yaml`).
+The trained models are **not** in git (`artifacts/` is ignored). Either copy an existing `artifacts/models/` folder into
+the repo, or train them yourself: put `train_set.txt`, `validation_set.txt`, `test_set.txt` in the repo root and run
+`python scripts/train_all.py` (see [One-command workflow](#one-command-workflow)). The API needs at least
+`artifacts/models/` (LM, char scorer, vocab, `engine_config.json`).
 
 ## Dataset
 Raw files stay untouched in the repo root (paths in `configs/default.yaml`): `train_set.txt`, `validation_set.txt`, `test_set.txt`
@@ -71,7 +84,8 @@ python scripts/evaluate.py         # experiments/final_results.csv
 python -m src.eval.ablation        # experiments/ablation.csv
 python -m src.eval.error_analysis  # docs/error_analysis.md
 python scripts/export.py           # ONNX + INT8 into artifacts/export/
-python scripts/benchmark.py        # docs/performance.md
+python scripts/benchmark.py        # docs/performance.md (PyTorch vs ONNX per-model latency/size)
+python scripts/bench_latency.py    # end-to-end engine latency (--write updates final_results.csv)
 python scripts/make_slides.py      # docs/results_for_slides.md
 ```
 
@@ -81,22 +95,59 @@ python scripts/make_slides.py      # docs/results_for_slides.md
 - **Real typos**: fill `data/gold/real_typos.tsv` (template: `data/gold/real_typos_template.tsv`, see `docs/data_sources.md`);
   `scripts/evaluate.py` picks it up automatically. Never fabricate rows.
 
-## API
+## Run the API
 ```bash
-uvicorn src.api.app:app --port 8000
-curl -s localhost:8000/suggest -H 'content-type: application/json' -d '{"context":"mein kal","prefix":"aa","top_k":3}'
-# or send the raw typed text: a trailing space means "suggest the next word", otherwise the last word is the prefix
-curl -s localhost:8000/suggest -H 'content-type: application/json' -d '{"text":"main gh","top_k":3,"user_style":{}}'
-curl -s localhost:8000/correct -H 'content-type: application/json' -d '{"text":"mein ghr ja raha hon","user_style":{}}'
-curl -s localhost:8000/health
+uvicorn src.api.app:app --port 8000          # add --reload while developing
+curl -s localhost:8000/health                # {"ready": true, "error": null}
 ```
-Artifacts are loaded at startup from `artifacts/models/`; if missing, endpoints return 503 with an explanation.
+Models are loaded once at startup from `artifacts/models/`. If they are missing, `/health` reports the error and
+`/correct` / `/suggest` return **503** with an explanation. Interactive API docs: <http://localhost:8000/docs>.
 
 ### Demo page
 With the server running, open <http://localhost:8000/demo>: type Roman Urdu in the box and the page shows the
 corrected text with changed words highlighted (hover one to see the original), plus 3 next-word suggestions as
 buttons — clicking one completes the word you're typing, or adds the next word. It is a single static page
 (`src/api/demo.html`) that calls `/correct` and `/suggest`; no build step.
+
+### `POST /correct`
+Request: `text` (up to 5,000 chars) and optional `user_style` (`{"variant": "preferred spelling"}`, applied to this
+request only; nothing is stored).
+```bash
+curl -s localhost:8000/correct -H 'content-type: application/json' \
+  -d '{"text": "mein ghr ja raha hon", "user_style": {}}'
+```
+```json
+{"original": "mein ghr ja raha hon",
+ "corrected": "mein ghar ja raha hon",
+ "changes": [{"original": "ghr", "suggested": "ghar", "confidence": 0.9887}]}
+```
+Only changed words appear in `changes`; original capitalisation of unchanged words is kept.
+
+### `POST /suggest`
+Send **either** `context` (finished words) + `prefix` (the partly typed word, may be empty), **or** `text` (the raw
+typed text: a trailing space means "suggest the next word", otherwise the last word is the prefix). `top_k` is 1–20
+(default 3); `user_style` as above. Unknown fields are rejected with 422.
+```bash
+# context + prefix: words after "mein kal" that start with "aa"
+curl -s localhost:8000/suggest -H 'content-type: application/json' \
+  -d '{"context": "mein kal", "prefix": "aa", "top_k": 3}'
+# {"suggestions": [{"word": "aap", "score": 0.007032}, {"word": "aaya", "score": 0.002368}, {"word": "aaj", "score": 0.00145}]}
+
+# raw text: "main gh" = context "main", prefix "gh"
+curl -s localhost:8000/suggest -H 'content-type: application/json' \
+  -d '{"text": "main gh", "top_k": 3}'
+# {"suggestions": [{"word": "ghar", "score": 0.000213}, {"word": "ghalat", "score": 0.000208}, {"word": "ghalti", "score": 0.000136}]}
+
+# raw text with a trailing space: next word after "main ghar"
+curl -s localhost:8000/suggest -H 'content-type: application/json' -d '{"text": "main ghar ", "top_k": 3}'
+```
+`score` is the model probability of the word (blended LM + N-gram); exact values depend on the trained models.
+
+### Latency
+Measured with `python scripts/bench_latency.py` (CPU, 1 torch thread, see `experiments/final_results.csv`):
+`/correct` on a ~9-word sentence with ~2 typos ≈ 10 ms median; `/suggest` ≈ 1.5 ms median. Clean text is much
+faster (≈ 0.05 ms) because known words skip the models entirely — which is why an earlier benchmark that used only
+clean sentences reported a misleading 0.02 ms.
 
 ## Tests
 ```bash

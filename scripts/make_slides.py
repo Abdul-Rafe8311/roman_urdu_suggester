@@ -61,10 +61,11 @@ def main() -> None:
          f"(n={get(final, 'full_engine', 'correction', 'n_nonword_typos', 'synthetic_test')}) |",
          f"| ↳ real-word typos (typo is itself a frequent word, e.g. kar→ka) | – | {pct(get(final, 'full_engine', 'correction', 'accuracy_realword', 'synthetic_test'))} "
          f"(n={get(final, 'full_engine', 'correction', 'n_realword_typos', 'synthetic_test')}) |",
-         f"| Real correction accuracy | {get(base,'edit_distance', 'correction', 'real_typo_accuracy', 'real')} | {get(final, 'full_engine', 'correction', 'real_typo_accuracy', 'real')} |",
+         f"| Real correction accuracy | {get(base,'edit_distance', 'correction', 'real_typo_accuracy', 'real')} | {pct(get(final, 'full_engine', 'correction', 'real_accuracy', 'real'))} "
+         f"(n={get(final, 'full_engine', 'correction', 'real_n', 'real')}) |",
          f"| False-correction rate (already-correct words) | {pct(get(base, 'edit_distance', 'correction', 'false_correction_rate', 'synthetic_test'))} | {pct(get(final, 'full_engine', 'correction', 'false_correction_rate', 'synthetic_test'))} |",
          f"| English held-out keep rate | {pct(get(base, 'edit_distance', 'correction', 'english_keep_rate', 'synthetic_test'))} | {pct(get(final, 'full_engine', 'correction', 'english_keep_rate', 'synthetic_test'))} |",
-         f"| Median latency | next-word {num(get(base, 'ngram', 'performance', 'median_latency_ms'), 3)} ms; correction {num(get(base, 'edit_distance', 'performance', 'median_latency_ms'), 3)} ms/word | suggest {num(get(final, 'full_engine', 'performance', 'suggest_median_latency_ms'), 2)} ms; correct (sentence) {num(get(final, 'full_engine', 'performance', 'correct_median_latency_ms'), 2)} ms |",
+         f"| Median latency | next-word {num(get(base, 'ngram', 'performance', 'median_latency_ms'), 3)} ms; correction {num(get(base, 'edit_distance', 'performance', 'median_latency_ms'), 3)} ms/word | suggest {num(get(final, 'full_engine', 'performance', 'suggest_median_latency_ms'), 2)} ms; correct (sentence with typos) {num(get(final, 'full_engine', 'performance', 'correct_noisy_median_latency_ms'), 2)} ms |",
          f"| Model size | N-gram {num(get(base, 'ngram', 'performance', 'model_size_mb'))} MB + SymSpell vocab {num(get(base, 'edit_distance', 'performance', 'model_size_mb'))} MB | fp32 {num(get(final, 'full_engine', 'performance', 'model_size_mb'))} MB; ONNX INT8 {num(str(rep.get('total_int8_mb', 'n/a')))} MB |",
          "", "Perplexity (test): N-gram " + num(get(base, 'ngram', 'next_word', 'perplexity', 'test'), 1) + ", GRU LM " + num(get(lm, 'gru_lm', 'next_word', 'perplexity', 'test'), 1) + ".", "",
          "## 2. Model architecture", "",
@@ -123,7 +124,7 @@ def main() -> None:
     t3 = f(get(final, "full_engine", "next_word", "top3", "test"))
     t3b = f(get(base, "ngram", "next_word", "top3", "test"))
     g3 = f(get(lm, "gru_lm", "next_word", "top3", "test"))
-    lat = f(get(final, "full_engine", "performance", "correct_median_latency_ms"))
+    lat = f(get(final, "full_engine", "performance", "correct_noisy_median_latency_ms"))
     sz = rep.get("total_int8_mb")
     L += ["", "## 10. Acceptance criteria (computed)", "", "| requirement | target | actual | status |", "|---|---|---|---|",
           f"| Next-word top-3, engine suggester vs N-gram | beat N-gram | {t3 and round(100*t3,1)}% vs {t3b and round(100*t3b,1)}% | {ok(t3, lambda v: v > (t3b or 1))} |",
@@ -133,9 +134,9 @@ def main() -> None:
           f"| False-correction rate (valid-variant words, draft map) | < 3% | {vfcr and round(100*vfcr,2)}% | {ok(vfcr, lambda v: v < .03)} |",
           f"| English keep rate, in-list words | > 97% | {ec and round(100*ec,1)}% | {ok(ec, lambda v: v > .97)} |",
           f"| English keep rate, held-out words | > 97% | {eh and round(100*eh,1)}% | {ok(eh, lambda v: v > .97)} |",
-          f"| Median CPU latency (engine, per sentence) | < 50 ms | {lat and round(lat,2)} ms | {ok(lat, lambda v: v < 50)} |",
+          f"| Median CPU latency (engine, per sentence with typos) | < 50 ms | {lat and round(lat,2)} ms | {ok(lat, lambda v: v < 50)} |",
           f"| Exported model size (INT8 ONNX) | < 25 MB | {sz and round(sz,2)} MB | {ok(sz, lambda v: v < 25)} |",
-          f"| Real typo gold set | >= 300 rows | {get(final, 'full_engine', 'correction', 'real_typo_accuracy', 'real')} | NOT MET (needs human annotation) |",
+          f"| Real typo gold set | >= 300 rows | {get(final, 'full_engine', 'correction', 'real_n', 'real')} rows | NOT MET (needs human annotation) |",
           "| Reviewed variant coverage | top 3,000 words | 0 reviewed | NOT MET (needs human review) |", ""]
     out = resolve("docs") / "results_for_slides.md"
     out.write_text("\n".join(L) + "\n", encoding="utf-8")

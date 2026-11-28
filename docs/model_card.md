@@ -1,15 +1,15 @@
 # Model Card — Roman Urdu Typing Assistant (Phase 1)
 
 All measured numbers live in `experiments/*.csv` and are tabulated in `docs/results_for_slides.md` (generated, not typed).
-This card describes the models and states limitations; read the tables there for figures.
+This card describes the models, summarises the current numbers (copied from those CSVs on 2026-11-28) and states limitations.
 
 ## Components
 | component | architecture | trained on |
 |---|---|---|
 | N-gram baseline | bigram/trigram counts, stupid-backoff ranking, trie prefix completion | all deduplicated train sentences |
 | Edit-distance baseline | SymSpell deletion index (max ED 2), frequency ranking | train vocabulary (count >= 3, <= 30,000 words) |
-| Next-word LM | Embedding 128 -> GRU 256 (1 layer, dropout 0.3) -> projection tied to the embedding matrix; 4-word context; Adam, early stopping on validation loss | All 50.4M windows of the training split, 7 epochs (LR halved after each epoch without a val-loss gain; best = epoch 7, val loss 5.644; curve in `experiments/lm_training_curve.csv`). Earlier runs: 2M windows / 3 epochs (`lm_results_run1_2M.csv`), 8M windows / 6 epochs (`lm_results_run2_8M.csv`); before/after in `experiments/lm_comparison.csv` |
-| Char scorer | char embedding 64 -> shared BiGRU 128/direction over noisy word and candidate -> MLP pair score; listwise loss with hard negatives (edit-distance neighbours + the unchanged form) | 500k synthetic typo pairs (of 1M generated), 15% unchanged words |
+| Next-word LM | Embedding 128 -> GRU 256 (1 layer, dropout 0.3) -> projection tied to the embedding matrix; 4-word context; Adam, early stopping on validation loss | All 50.4M windows of the training split, 7 epochs (LR halved after each epoch without a val-loss gain; best = epoch 7, val loss 5.644; curve in `experiments/lm_training_curve.csv`), then continued at lr 1e-4 on train + Claude-generated synthetic chat sentences (`lm_best_synth.pt`, `experiments/lm_finetune_curve.csv`, see `docs/data_sources.md`). Earlier runs: 2M windows / 3 epochs (`lm_results_run1_2M.csv`), 8M windows / 6 epochs (`lm_results_run2_8M.csv`); before/after in `experiments/lm_comparison.csv`. **A larger LM (emb 192, GRU 512 x 2 layers) is training; it is not deployed yet.** |
+| Char scorer | char embedding 64 -> shared BiGRU 128/direction over noisy word and candidate -> MLP pair score; listwise loss with hard negatives (edit-distance neighbours + the unchanged form) | 500k synthetic typo pairs (of 1M generated), 15% unchanged words, plus synthetic chat typo pairs (`chat_typos_train.tsv`) |
 | Engine | decision flow + reranker (char score + log frequency + LM context + optional style) -> posterior -> validation-tuned thresholds | weights/thresholds tuned on validation only (`artifacts/models/engine_config.json`) |
 | Suggester | GRU LM probabilities mixed with N-gram probabilities (mix weight tuned on validation) + trie prefix filter | — |
 
@@ -17,8 +17,50 @@ Architectural decisions: tied output embeddings keep the LM small enough to expo
 reranker's softmax, so uncertainty yields "no change"; known frequent words are never candidates for change; spelling variants are only trusted
 once a human sets `reviewed=1`.
 
+## Current results (test data; deployed models)
+Sources: `experiments/final_results.csv`, `baseline_results.csv`, `lm_comparison.csv`, `synthetic_comparison.csv`.
+
+### Correction
+| metric | full engine | edit-distance baseline | target |
+|---|---|---|---|
+| Synthetic typo accuracy (20,000 rows of `typo_test.tsv`) | 81.3% | 55.8% | >= 80% |
+| ↳ non-word typos (n=14,115) / real-word typos (n=2,173) | 88.2% / 36.7% | – | – |
+| ↳ 2-letter words (n=2,000) | 64.5% | – | – |
+| False-correction rate, unchanged words | 1.64% | 0.0% | < 3% |
+| False-correction rate, valid variants (draft map) | 2.6% | – | < 3% |
+| English keep rate: in-list / held-out words | 97.3% / 84.0% | – / 46.2% | > 97% |
+| Unknown (OOV) tokens changed | 46.1% | – | lower is better |
+| Real typos (`data/gold/real_typos.tsv`, **54 rows only**) | 51.9% accuracy, 0% false corrections | – | >= 300 rows needed |
+
+### Next-word suggestion — **to be updated after the big LM**
+These are the numbers of the current small LM (emb 128 / GRU 256) and will change when the larger LM now training
+is evaluated and, if better on validation, deployed. Do not quote them as final.
+
+| metric (test) | engine suggester (LM + N-gram) | GRU LM alone | N-gram baseline |
+|---|---|---|---|
+| Top-1 / top-3 / top-5 | 18.8% / 30.8% / 37.2% | 16.9% / 27.9% / 34.3% | 17.5% / 28.8% / – |
+| Top-3 after 1 / 2 / 3 typed letters | 60.0% / 70.7% / 85.1% | 56.6% / – / – | – |
+| Top-3, low-overlap test subset | 26.7% | – | 24.2% |
+| Perplexity | – | 231.3 | 262.9 |
+| Keystroke savings (300 test sentences, simulated) | 33.3% | 31.5% | – |
+
+### Size and speed
+| metric | value |
+|---|---|
+| fp32 model files (`lm.pt` + `char_scorer.pt`) | 17.9 MB |
+| ONNX INT8 export (all models) | 9.8 MB (LM alone 9.0 MB; INT8 LM top-3 27.7% vs fp32 27.9%) |
+| `/correct`, sentence with typos (~9.5 words, ~1.7 typos): median / p95 | 9.9 ms / 28.8 ms |
+| one typo word needing candidates: median / p95 | 4.6 ms / 11.1 ms |
+| `/correct`, clean sentence: median | 0.05 ms (known words skip the models) |
+| `/suggest`, top-3: median / p95 | 1.5 ms / 2.3 ms |
+
+Latency: `python scripts/bench_latency.py --threads 1` on a MacBook CPU, measured while another training job was
+running, so treat it as an upper bound for this machine. Not a phone measurement. **Correction:** an earlier version
+of this benchmark reported a 0.02 ms median for `/correct`. That figure timed only clean sentences, where nearly every
+word is a frequent known word and returns before the char scorer and LM run; it did not measure correction.
+
 ## Training data
-Provided pre-cleaned Roman Urdu (lowercase ASCII) train/validation/test text. See `docs/data_report.md` for sizes, duplication (43% of train lines were exact
+Provided pre-cleaned Roman Urdu (lowercase ASCII) train/validation/test text (provenance and license still undocumented — see the TODO in `docs/data_sources.md`), plus Claude-generated synthetic chat sentences for training only. See `docs/data_report.md` for sizes, duplication (43% of train lines were exact
 duplicates and were removed) and measured leakage (about 6% of val/test sentences have >= 0.8 trigram coverage in a single train sentence).
 Typo data is synthetic (rule-based: deletion, insertion, swap, keyboard-neighbour, doubling, vowel drop, phonetic slips).
 
@@ -29,18 +71,18 @@ Local suggestions and conservative correction for Roman Urdu typing aids, as the
 Urdu-script text, transliteration, voice, emoji, other languages, safety-critical or legal text, and any claim about on-device (phone) speed.
 
 ## Known weaknesses (measured or observed)
-- **Real-world typo accuracy is unmeasured.** No human-labelled data exists; all correction numbers are on synthetic single-error typos.
-- **GRU LM alone still trails the N-gram on top-k** (test top-3 27.7% vs 28.8%, top-1 16.8% vs 17.5%), although it now has
-  lower perplexity (234.8 vs 262.9). Training on all 50.4M windows instead of 8M closed about 60% of the top-3 gap; the GRU+N-gram
+- **Real-world typo accuracy is barely measured.** Only 54 human-labelled real typos exist (51.9% accuracy); the >= 300-row target is not met, and the main correction numbers are on synthetic single-error typos.
+- **GRU LM alone still trails the N-gram on top-k** (test top-3 27.9% vs 28.8%, top-1 16.9% vs 17.5%), although it has
+  lower perplexity (231.3 vs 262.9). The larger LM now training is meant to close this gap; update this bullet after it is evaluated. Training on all 50.4M windows instead of 8M closed about 60% of the top-3 gap; the GRU+N-gram
   blend used by the engine beats both. Training was stopped manually during epoch 8; val loss was still improving slowly
   (5.668 -> 5.644 after the last LR halving), so a longer run may gain a little more.
-- **INT8 quantisation costs a little accuracy**: dynamic INT8 ONNX top-1/top-3 is 16.7%/27.6% vs fp32 16.8%/27.7%
+- **INT8 quantisation costs a little accuracy**: dynamic INT8 ONNX top-1/top-3 is 16.7%/27.7% vs fp32 16.9%/27.9%
   (`experiments/lm_comparison.csv`); 9.0 MB vs 32.2 MB fp32.
-- Correction accuracy is below the 80% target; typos that produce another valid frequent word (about 1 in 5 synthetic typos) are deliberately not touched.
+- Correction accuracy only just clears the 80% target (81.3%); typos that produce another valid frequent word (about 1 in 5 synthetic typos) are deliberately not touched.
 - Unknown (OOV) tokens are changed far more often than is desirable for names (`oov_change_rate` in `final_results.csv`); part of those tokens are real misspellings in the corpus, so this is an upper bound.
 - English protection generalises imperfectly to English words outside the 5,000-word list (`english_keep_rate` vs `english_common_keep_rate`).
 - Variant protection currently rests on an unreviewed draft map; the engine trusts only `reviewed=1` rows, which is zero until a human reviews.
-- The corpus is formal/transliterated-looking text; informal chat spelling and slang are under-represented. Provenance and license are undocumented.
+- The corpus is formal/transliterated-looking text; informal chat spelling and slang are under-represented (the synthetic chat data, written by one AI author, only partly helps). Provenance and license are undocumented.
 
 ## Ethical considerations
 - Auto-correction can silently alter names and dialect spellings; the design favours leaving words unchanged, but names are still at risk (see above).

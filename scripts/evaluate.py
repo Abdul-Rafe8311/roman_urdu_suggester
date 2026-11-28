@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.engine.engine import Engine  # noqa: E402
 from src.eval import final_eval as F  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
+from src.eval.latency import engine_latency  # noqa: E402
 from src.seed import load_config, resolve, set_seed  # noqa: E402
 
 
@@ -71,14 +72,16 @@ def main() -> None:
         add("keystroke_savings", k, v, "test_300_sentences",
             "simulated: user accepts a correct top-3 suggestion with one tap; see src/eval/metrics.py")
 
-    texts = [s for s in d["sentences"][:200]]
-    it = iter(texts * 50)
-    lat = M.latency_ms(lambda: eng.correct(next(it)), n=200)
-    add("performance", "correct_median_latency_ms", lat["median_ms"], "cpu", "full sentence, torch fp32 CPU")
-    add("performance", "correct_p95_latency_ms", lat["p95_ms"], "cpu")
-    lat = M.latency_ms(lambda: eng.suggest("mein kal", "", 3), n=200)
-    add("performance", "suggest_median_latency_ms", lat["median_ms"], "cpu")
-    add("performance", "suggest_p95_latency_ms", lat["p95_ms"], "cpu")
+    # Clean sentences alone skip the models almost entirely (see src/eval/latency.py), so time noisy text too.
+    lat = engine_latency(eng, d["sentences"], d["typo"], n=200, seed=cfg["seed"])
+    notes = {"correct_clean": "clean test sentence: mostly the known-word fast path, models rarely run",
+             "correct_noisy": "test sentence with injected typos ({typos_per_sentence:.1f} typos / "
+                              "{words_per_sentence:.1f} words), torch fp32 CPU",
+             "correct_word": "one typo word that needs candidates (char scorer + LM)",
+             "suggest": "varied test contexts, top-3, no prefix"}
+    for name, r in lat.items():
+        add("performance", f"{name}_median_latency_ms", r["median_ms"], "cpu", notes[name].format(**r))
+        add("performance", f"{name}_p95_latency_ms", r["p95_ms"], "cpu")
     models = resolve(P["models_dir"])
     size = sum(M.dir_size_mb(models / f) for f in ("lm.pt", "char_scorer.pt"))
     add("performance", "model_size_mb", size, "fp32", "lm.pt + char_scorer.pt (vocab files extra)")
