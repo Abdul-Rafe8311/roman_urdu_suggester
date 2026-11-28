@@ -22,6 +22,7 @@ STEPS = [
     ("tune", ["scripts/tune_engine.py"]),
     # stage 7 (correction fixes), in place: tune_engine.py rewrites engine_config.json without its keys
     ("fixes", ["scripts/tune_fixes.py", "--out-dir", "artifacts/models"]),
+    ("shortforms", ["scripts/tune_short_forms.py", "--write"]),   # k = ki / ke / ka readings (next-word counts)
     ("evaluate", ["scripts/evaluate.py"]),
     ("ablation", ["-m", "src.eval.ablation"]),
     ("errors", ["-m", "src.eval.error_analysis"]),

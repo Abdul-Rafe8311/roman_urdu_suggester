@@ -3,7 +3,8 @@
 Decision flow for each word (first match wins):
   1. empty / non-alphabetic / 1 letter, or shorter than `min_len` while short-word correction is off -> keep
      (1-letter chat short forms with several readings, e.g. k = ki / ke / ka, are kept but returned by `correct` as
-     suggestions ranked by the LM: engine.short_form_options)
+     suggestions ranked by the LM given the previous words plus, when there is a next word, how often each reading
+     precedes the next one or two words in the training text: engine.short_form_options, short_forms.py)
   2. common English word or English-looking pattern          -> keep            (use_codemix)
   3. approved (reviewed=1) spelling variant                  -> keep            (use_variants)
   3b. configured context pair (engine.context_pairs, e.g. nai -> nahi, bai -> bhai): rewrite to the target when the
@@ -106,6 +107,8 @@ class Engine:
         self.extra_ctx = unk_ctx_logp      # context score for them (the LM cannot score words outside its vocabulary)
         self.max_cands = MAX_CANDS
         self.short_forms: dict[str, list[str]] = {}
+        self.short_next = None             # RightContext (short_forms.py); None = previous words only
+        self.short_beta, self.short_mu, self.short_mu2 = 0.0, 100.0, 0.0
 
     def configure_dictionary(self, extra: dict[str, int] | None = None, extra_ctx: float | None = None,
                              max_cands: int | None = None) -> None:
@@ -180,6 +183,12 @@ class Engine:
             eng.configure_dictionary(extra, (spec or {}).get("ctx"), conf.get("max_cands"))
         eng.short_forms = {k: [w for w in v if w in eng.freq]
                            for k, v in (cfg["engine"].get("short_form_options") or {}).items()}
+        sf = conf.get("short_form") or {}
+        if eng.short_forms and sf.get("beta", 0) > 0:
+            from src.engine.short_forms import FILE_NAME, RightContext
+            eng.short_next = RightContext.load(vdir / FILE_NAME)
+            eng.short_beta, eng.short_mu = float(sf["beta"]), float(sf.get("mu", 100.0))
+            eng.short_mu2 = float(sf.get("mu2", 0.0))
         return eng
 
     # ------------------------------------------------------------------ features
@@ -299,16 +308,19 @@ class Engine:
             if d.output != lw:
                 changes.append({"original": w, "suggested": d.output, "confidence": round(d.confidence, 4)})
             elif lw in self.short_forms:
-                opts = self.short_form_suggestions(lw, [x.lower() for x in out[-5:-1]])
+                nxt = [x.lower() for x in words[i + 1:i + 3]]
+                opts = self.short_form_suggestions(lw, [x.lower() for x in out[-5:-1]], *nxt)
                 if opts:
                     suggestions.append({"index": i, "original": w, "options": opts})
             if style is not None:
                 style.observe([lw])
         return {"original": text, "corrected": " ".join(out), "changes": changes, "suggestions": suggestions}
 
-    def short_form_suggestions(self, word: str, prev: list[str]) -> list[dict]:
-        """Readings of an ambiguous short form (k -> ki / ke / ka), most likely first given the previous words.
-        `probability` is the LM probability renormalised over the readings. Never applied automatically."""
+    def short_form_suggestions(self, word: str, prev: list[str], next_word: str | None = None,
+                               next2: str | None = None) -> list[dict]:
+        """Readings of an ambiguous short form (k -> ki / ke / ka), most likely first given the previous words and,
+        if known, the next one or two words (short_forms.py; a missing second word = end of the text).
+        `probability` is the combined score renormalised over the readings. Never applied automatically."""
         opts = self.short_forms.get(word, [])
         if not opts:
             return []
@@ -317,6 +329,11 @@ class Engine:
             s = np.array([float(lp[self.vocab.stoi[o]]) if o in self.vocab.stoi else self.unk_ctx for o in opts])
         else:
             s = np.array([math.log(self.freq.get(o, 1)) for o in opts])
+        if next_word and self.short_next is not None and self.short_beta > 0:
+            from src.engine.short_forms import END
+            r = self.short_next.log_ratio(opts, next_word, next2 or END, self.short_mu, self.short_mu2)
+            if r is not None:
+                s = s + self.short_beta * np.array(r)
         p = np.exp(s - s.max())
         p /= p.sum()
         return [{"word": o, "probability": round(float(q), 4)} for q, o in sorted(zip(p, opts), key=lambda t: -t[0])]

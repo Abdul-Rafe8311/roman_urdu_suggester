@@ -41,8 +41,14 @@ Grid and all scores: `experiments/fixes_tuning.csv`. Test check: `experiments/fi
 | 1. English list + synthetic-chat words as extra correction candidates (4,306 words; pseudo-count, context score and `max_cands` 15 / 30 searched) | **not adopted** (code kept, off) | Every validation typo (formal and chat) already has its target in the vocabulary, so validation can only show the cost: −0.2 to −0.5 pts accuracy, and the English list drops held-out English keep from 84.9% to ~80% (limit 83.5%). The only sets with out-of-vocabulary targets are evaluation-only. |
 | 1b. `max_cands` 15 → 30 | **not adopted** | −0.5 pts main validation accuracy. |
 | 2a. lower threshold (`tau_abbrev_weak`) for dropped-vowel forms without context support (krna → karna) | **not adopted** (code kept, off) | +1.1 pts main / +1.5 pts chat validation, but the valid-variant false-correction rate rises from 4.2% to 4.9–6.4% (cap 4.4%). The gold sets disagree: `variant_val` keeps `krta`, `subh`, `zyada`, `rahy`, `sahb` as valid variants, while chat validation counts `krta → karta` as a fix. |
-| 2b. `k` offered as ki / ke / ka in `/correct` `suggestions`, never auto-applied | **shipped** | Corrections unchanged. The top-ranked reading is right for 30.7% of the 150 `k` rows of the generated set (chance ≈ 33%): the previous words do not decide it, so all three readings are shown. |
+| 2b. `k` offered as ki / ke / ka in `/correct` `suggestions`, never auto-applied | **shipped** | Corrections unchanged. Ranked by the LM (previous words) plus next-word evidence, see 2c. |
+| 2c. next-word evidence for the `k` readings (`src/engine/short_forms.py`, `scripts/tune_short_forms.py`) | **shipped** | Counts of `ka/ke/ki` + next one or two words in the training text (`ka ghar hai`, `ke ghar mein`), combined with the LM by Bayes with weight β = 1.0 (μ = 10, μ2 = 10, tuned on validation). Top-1 reading, previous words only → with next words: validation 54.4% → 80.4% (5,910 formal rows) and 35.0% → 81.7% (60 chat rows); **test** 50.5% → 80.4% (6,000 rows) and generated-set `k` typos 31.4% → 37.9% (153 rows, chat text whose next words are often missing from the formal training text). `experiments/short_form_tuning.csv`, `short_form_test_check.csv`. |
 | 4. variant-aware scoring (`src/eval/variant_scoring.py`) | **shipped** (reporting only) | See below. The acceptance targets still use strict scoring. |
+
+Known limit of 2c: a bare fragment like `ali k ghar` ranks `ke` first (`ka` second). The training text has no
+sentence ending in `ka/ke ghar`, so it backs off to the next word alone, where `ke ghar` (767) outnumbers `ka ghar`
+(187) because `ghar` is usually followed by a postposition (`ke ghar mein`). With a following word it resolves:
+`ali k ghar hai` → `ka`, `ali k ghar mein` → `ke`. The end of the `/correct` text is treated as the end of the sentence.
 
 Strict vs variant-aware accuracy, deployed engine, test data:
 

@@ -65,6 +65,7 @@ people.** It is synthetic data, not real user text, and must not be presented or
 | `data/interim/{val,test}_lowoverlap.txt` | `prepare_data.py` | sentences with < 0.5 trigram overlap with any train sentence |
 | `data/vocab/vocab.tsv` | `build_vocab.py` | train only, count >= 3, <= 30,000 words |
 | `data/vocab/variants.tsv` | `build_vocab.py` | **unreviewed draft** (`reviewed=0`) |
+| `data/vocab/short_form_next.tsv` | `tune_short_forms.py` | how often `ka/ke/ki` precede each next word (pair) in train.txt + synthetic chat_train.txt; training splits only |
 | `data/vocab/english_common.txt` | `build_vocab.py` | 5,000 words from the `wordfreq` package (English); `english_heldout.txt` = next 3,000, for evaluation only |
 | `data/processed/typo_{train,val,test}.tsv` | `generate_typos.py` | synthetic; each file made only from the matching split, different seeds |
 | `data/processed/variant_{val,test}.tsv` | `generate_typos.py` | built from the DRAFT variant map plus a short seed list; expected action `keep` |

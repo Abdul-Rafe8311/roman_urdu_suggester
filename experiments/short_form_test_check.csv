@@ -1,0 +1,3 @@
+subset,n,top1_previous_words_only,top1_with_next_words
+test_sentences,6000,0.5053,0.8043
+generated_k_typos,153,0.3137,0.3791

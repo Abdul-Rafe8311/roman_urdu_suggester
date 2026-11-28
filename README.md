@@ -80,6 +80,7 @@ python scripts/train_baselines.py  # N-gram + edit-distance, experiments/baselin
 python scripts/train_lm.py         # GRU LM (resumable; --fresh to restart)
 python scripts/train_char.py       # char scorer (resumable)
 python scripts/tune_engine.py      # weights + thresholds on VALIDATION data only
+python scripts/tune_short_forms.py --write  # k = ki/ke/ka readings: next-word counts + weight on validation
 python scripts/tune_fixes.py       # stage 7: extra dictionary / short-form options on validation (writes artifacts/models_fixes)
 python scripts/evaluate.py         # experiments/final_results.csv
 python -m src.eval.ablation        # experiments/ablation.csv
@@ -133,12 +134,14 @@ curl -s localhost:8000/correct -H 'content-type: application/json' -d '{"text": 
 ```json
 {"original": "pakistan k log", "corrected": "pakistan k log", "changes": [],
  "suggestions": [{"index": 1, "original": "k",
-                  "options": [{"word": "ke", "probability": 0.5029}, {"word": "ki", "probability": 0.32},
-                              {"word": "ka", "probability": 0.1771}]}]}
+                  "options": [{"word": "ke", "probability": 0.7486}, {"word": "ki", "probability": 0.2513},
+                              {"word": "ka", "probability": 0.0002}]}]}
 ```
-`index` is the word's position in `text.split()`. The ranking only sees the previous words, but the right reading
-usually depends on the *following* noun (`ali k ghar` needs `ka`, yet `ki` is ranked first), which is why it is
-offered rather than applied.
+`index` is the word's position in `text.split()`. The ranking combines the LM (previous words) with how often each
+reading precedes the next one or two words in the training text (`ali k kitaab` → `ki`, `ali k saath` → `ke`,
+`ali k ghar hai` → `ka`, `ali k ghar mein` → `ke`; counts: `data/vocab/short_form_next.tsv`, built and tuned by
+`python scripts/tune_short_forms.py --write`). It is right about 80% of the time on test sentences, so it is offered,
+not applied.
 
 ### `POST /suggest`
 Send **either** `context` (finished words) + `prefix` (the partly typed word, may be empty), **or** `text` (the raw

@@ -89,3 +89,38 @@ def test_variant_scorer_needs_a_real_spelling():
     r = vs.accuracy([("jhaan", "jahan", "jahaan"), ("ghr", "ghar", "ghar"), ("x", "y", "z"), ("ok", "ok", "ok")])
     assert r["accuracy"] == pytest.approx(1 / 3) and r["accuracy_variant_aware"] == pytest.approx(2 / 3)
     assert r["variant_credited"] == 1
+
+
+# ---------------------------------------------------------------- 2c. next-word evidence for short forms
+def test_right_context_counts_roundtrip_and_backoff(tmp_path):
+    from src.engine import short_forms as S
+    txt = tmp_path / "train.txt"
+    txt.write_text("ali ka ghar hai\nus ka ghar hai\nus ke ghar mein\nun ke ghar mein\nwo ke ghar se\n"
+                   "ali ki kitaab\nki\nus ka kaam\nis ka naam\n")
+    c = S.count_right([txt], {"ka", "ki", "ke"})
+    assert c[("ka", "ghar", "")] == 2 and c[("ke", "ghar", "mein")] == 2 and c[("ki", "kitaab", S.END)] == 1
+    assert c[("ki", S.TOTAL, "")] == 1   # the sentence-final "ki" has no next word
+    S.save(tmp_path / S.FILE_NAME, c, min_pair_count=1)
+    rc = S.RightContext.load(tmp_path / S.FILE_NAME)
+    opts = ["ka", "ki", "ke"]
+    one = rc.log_ratio(opts, "ghar", None, mu=1.0, mu2=0.0)   # next word only: 3 of 3 ke precede ghar, 2 of 4 ka
+    assert one.index(max(one)) == 2
+    hai = rc.log_ratio(opts, "ghar", "hai", mu=1.0, mu2=1.0)          # "ghar hai": nominative ka
+    mein = rc.log_ratio(opts, "ghar", "mein", mu=1.0, mu2=1.0)        # "ghar mein": oblique ke
+    assert hai.index(max(hai)) == 0 and mein.index(max(mein)) == 2
+    assert rc.log_ratio(opts, "unseen", None, 1.0, 1.0) is None       # no evidence: right context skipped
+    assert S.RightContext.load(tmp_path / "missing.tsv") is None
+
+
+def test_next_word_reorders_short_form_readings(engine):
+    from src.engine.short_forms import TOTAL, RightContext
+    engine.short_forms = {"k": ["kar", "kal"]}
+    left = [o["word"] for o in engine.correct("tum k ghar")["suggestions"][0]["options"]]
+    assert left[0] == "kar"                      # previous words only: the more frequent reading
+    engine.short_next = RightContext({("kal", TOTAL, ""): 60, ("kar", TOTAL, ""): 900,
+                                      ("kal", "ghar", ""): 50, ("kar", "ghar", ""): 1})
+    engine.short_beta, engine.short_mu, engine.short_mu2 = 1.0, 10.0, 0.0
+    r = engine.correct("tum k ghar")
+    assert r["corrected"] == "tum k ghar" and r["changes"] == []          # still never applied
+    assert r["suggestions"][0]["options"][0]["word"] == "kal"
+    assert engine.correct("tum k")["suggestions"][0]["options"][0]["word"] == "kar"   # no next word: as before
