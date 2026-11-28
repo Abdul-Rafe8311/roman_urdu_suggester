@@ -20,6 +20,8 @@ STEPS = [
     ("lm", ["scripts/train_lm.py"]),
     ("char", ["scripts/train_char.py"]),
     ("tune", ["scripts/tune_engine.py"]),
+    # stage 7 (correction fixes), in place: tune_engine.py rewrites engine_config.json without its keys
+    ("fixes", ["scripts/tune_fixes.py", "--out-dir", "artifacts/models"]),
     ("evaluate", ["scripts/evaluate.py"]),
     ("ablation", ["-m", "src.eval.ablation"]),
     ("errors", ["-m", "src.eval.error_analysis"]),

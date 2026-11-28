@@ -10,6 +10,7 @@ paths:
   processed_dir: data/processed
   vocab_dir: data/vocab
   gold_dir: data/gold
+  synthetic_dir: data/synthetic   # Claude-generated chat data (training/validation only; docs/data_sources.md)
   checkpoints_dir: artifacts/checkpoints
   models_dir: artifacts/models
   export_dir: artifacts/export
@@ -101,6 +102,9 @@ engine:
   # unknown-word rules (loanword.py): long-vowel spellings (bazar -> bazaar) for words of at least this length, and
   # English loanwords (skul -> school), guarded by data/vocab/english_known.txt (rule off if that file is missing)
   long_vowel_min_len: 5   # 3-4 letter words (mer, gar, non) were mostly mis-fired on validation
+  # 1-letter chat short forms with several readings: never auto-corrected; /correct returns the readings ranked by
+  # the LM as `suggestions` (k = ki / ke / ka depends on the noun's gender and number, which the left context rarely shows)
+  short_form_options: {k: [ki, ke, ka]}
 
 eval:
   test_sentences: 5000

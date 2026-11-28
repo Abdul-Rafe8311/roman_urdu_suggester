@@ -26,6 +26,12 @@
   #suggestions button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
                         background: transparent; color: inherit; cursor: pointer; }
   #suggestions button:hover, #suggestions button:focus-visible { border-color: var(--accent); color: var(--accent); }
+  .ambig { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+  #shortforms { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: .9rem; }
+  #shortforms:empty { display: none; }
+  #shortforms button { font: inherit; padding: 2px 10px; border: 1px dashed var(--line); border-radius: 999px;
+                       background: transparent; color: inherit; cursor: pointer; }
+  #shortforms button:hover, #shortforms button:focus-visible { border-color: var(--accent); color: var(--accent); }
   #status { margin-top: 20px; font-size: .85rem; color: #cf222e; min-height: 1.2em; }
 </style>
 </head>
@@ -39,6 +45,7 @@
 
   <label>Corrected</label>
   <div id="corrected" aria-live="polite"><span class="empty">—</span></div>
+  <div id="shortforms" aria-label="Readings of ambiguous short forms"></div>
 
   <label>Next word</label>
   <div id="suggestions"></div>
@@ -50,6 +57,7 @@ const input = document.getElementById("input");
 const correctedEl = document.getElementById("corrected");
 const suggestionsEl = document.getElementById("suggestions");
 const statusEl = document.getElementById("status");
+const shortEl = document.getElementById("shortforms");
 let timer = null, seq = 0;
 
 async function post(path, body) {
@@ -59,7 +67,8 @@ async function post(path, body) {
   return j;
 }
 
-function renderCorrected(original, corrected) {
+function renderCorrected(original, corrected, short = []) {
+  const ambig = new Set(short.map(s => s.index));
   correctedEl.replaceChildren();
   if (!corrected.trim()) { correctedEl.innerHTML = '<span class="empty">—</span>'; return; }
   const before = original.split(/\s+/).filter(Boolean), after = corrected.split(" ");
@@ -70,8 +79,37 @@ function renderCorrected(original, corrected) {
       m.textContent = w;
       m.title = "was: " + before[i];
       correctedEl.append(m);
+    } else if (ambig.has(i)) {
+      const u = document.createElement("span");
+      u.className = "ambig";
+      u.textContent = w;
+      u.title = "short form: " + short.find(s => s.index === i).options.map(o => o.word).join(" / ");
+      correctedEl.append(u);
     } else correctedEl.append(w);
   });
+}
+
+// ambiguous short forms (k = ki / ke / ka) are never auto-corrected; offer the readings, click one to use it
+function renderShortForms(list) {
+  shortEl.replaceChildren(...list.flatMap(({ index, original, options }) => {
+    const label = document.createElement("span");
+    label.textContent = original + " →";
+    return [label, ...options.map(({ word, probability }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = word;
+      b.title = Math.round(probability * 100) + "%";
+      b.addEventListener("click", () => replaceWord(index, word));
+      return b;
+    })];
+  }));
+}
+
+function replaceWord(index, word) {
+  let n = -1;
+  input.value = input.value.replace(/\S+/g, w => (++n === index ? word : w));
+  input.focus();
+  update();
 }
 
 function renderSuggestions(list) {
@@ -103,7 +141,8 @@ async function update() {
     ]);
     if (mine !== seq) return;  // a newer request superseded this one
     statusEl.textContent = "";
-    renderCorrected(c.original, c.corrected);
+    renderCorrected(c.original, c.corrected, c.suggestions || []);
+    renderShortForms(c.suggestions || []);
     renderSuggestions(s.suggestions);
   } catch (e) {
     if (mine === seq) statusEl.textContent = "Error: " + e.message;

@@ -32,6 +32,33 @@ Sources: `experiments/final_results.csv`, `baseline_results.csv`, `lm_comparison
 | Unknown (OOV) tokens changed | 46.1% | – | lower is better |
 | Real typos (`data/gold/real_typos.tsv`, **54 rows only**) | 51.9% accuracy, 0% false corrections | – | >= 300 rows needed |
 
+### Correction fixes tried on 2026-11-28 (stage 7, `scripts/tune_fixes.py`)
+Tuned on validation only. A fix was kept only if it held every stage-6 validation limit and every test target.
+Grid and all scores: `experiments/fixes_tuning.csv`. Test check: `experiments/fixes_test_check.csv`.
+
+| fix | outcome | why |
+|---|---|---|
+| 1. English list + synthetic-chat words as extra correction candidates (4,306 words; pseudo-count, context score and `max_cands` 15 / 30 searched) | **not adopted** (code kept, off) | Every validation typo (formal and chat) already has its target in the vocabulary, so validation can only show the cost: −0.2 to −0.5 pts accuracy, and the English list drops held-out English keep from 84.9% to ~80% (limit 83.5%). The only sets with out-of-vocabulary targets are evaluation-only. |
+| 1b. `max_cands` 15 → 30 | **not adopted** | −0.5 pts main validation accuracy. |
+| 2a. lower threshold (`tau_abbrev_weak`) for dropped-vowel forms without context support (krna → karna) | **not adopted** (code kept, off) | +1.1 pts main / +1.5 pts chat validation, but the valid-variant false-correction rate rises from 4.2% to 4.9–6.4% (cap 4.4%). The gold sets disagree: `variant_val` keeps `krta`, `subh`, `zyada`, `rahy`, `sahb` as valid variants, while chat validation counts `krta → karta` as a fix. |
+| 2b. `k` offered as ki / ke / ka in `/correct` `suggestions`, never auto-applied | **shipped** | Corrections unchanged. The top-ranked reading is right for 30.7% of the 150 `k` rows of the generated set (chance ≈ 33%): the previous words do not decide it, so all three readings are shown. |
+| 4. variant-aware scoring (`src/eval/variant_scoring.py`) | **shipped** (reporting only) | See below. The acceptance targets still use strict scoring. |
+
+Strict vs variant-aware accuracy, deployed engine, test data:
+
+| set | strict | variant-aware | rows credited |
+|---|---|---|---|
+| synthetic test typos (16,288) | 81.35% | 81.96% | 98 |
+| generated set (2,067) | 64.54% | 66.62% | 43 (mostly chat endings: `mujhy`/`mujhe`, `rahy`/`rahay`) |
+| real typos (54) | 51.85% | 51.85% | 0 |
+
+Variant-aware scoring credits an output that matches the intended spelling up to long vowels (ee/i, oo/u), doubled
+letters and the chat ending -y/-ay = -e, and only if it is a real spelling. It ignores vowel-length differences in
+words under 5 letters (`kam`/`kaam` are different words). Disclosure: these rules were tightened after auditing
+credited test rows (the first version credited 387 synthetic rows, including `kam`/`kaam` and `par`/`paar`); this
+changed only the metric definition, not the model, and the test set was not used again afterwards. About 3 of the
+98 synthetic credits are still different words (`badal`/`baadal`, `nazam`/`nazaam`).
+
 ### Next-word suggestion — **to be updated after the big LM**
 These are the numbers of the current small LM (emb 128 / GRU 256) and will change when the larger LM now training
 is evaluated and, if better on validation, deployed. Do not quote them as final.

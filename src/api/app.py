@@ -87,10 +87,23 @@ class Change(BaseModel):
     confidence: float
 
 
+class Reading(BaseModel):
+    word: str
+    probability: float
+
+
+class ShortFormSuggestion(BaseModel):
+    """An ambiguous short form left unchanged (k = ki / ke / ka): its readings, most likely first. Never auto-applied."""
+    index: int          # position of the word in `text.split()`
+    original: str
+    options: list[Reading]
+
+
 class CorrectResponse(BaseModel):
     original: str
     corrected: str
     changes: list[Change]
+    suggestions: list[ShortFormSuggestion] = []
 
 
 def _engine() -> Engine:

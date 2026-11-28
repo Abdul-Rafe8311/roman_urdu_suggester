@@ -80,6 +80,7 @@ python scripts/train_baselines.py  # N-gram + edit-distance, experiments/baselin
 python scripts/train_lm.py         # GRU LM (resumable; --fresh to restart)
 python scripts/train_char.py       # char scorer (resumable)
 python scripts/tune_engine.py      # weights + thresholds on VALIDATION data only
+python scripts/tune_fixes.py       # stage 7: extra dictionary / short-form options on validation (writes artifacts/models_fixes)
 python scripts/evaluate.py         # experiments/final_results.csv
 python -m src.eval.ablation        # experiments/ablation.csv
 python -m src.eval.error_analysis  # docs/error_analysis.md
@@ -122,6 +123,22 @@ curl -s localhost:8000/correct -H 'content-type: application/json' \
  "changes": [{"original": "ghr", "suggested": "ghar", "confidence": 0.9887}]}
 ```
 Only changed words appear in `changes`; original capitalisation of unchanged words is kept.
+
+Ambiguous 1-letter chat short forms (`k` = ki / ke / ka) are **never** changed automatically. Instead they come back
+in `suggestions`, with the readings ranked by the LM given the previous words (the list is
+`engine.short_form_options` in `configs/default.yaml`). The demo page shows them as clickable chips:
+```bash
+curl -s localhost:8000/correct -H 'content-type: application/json' -d '{"text": "pakistan k log"}'
+```
+```json
+{"original": "pakistan k log", "corrected": "pakistan k log", "changes": [],
+ "suggestions": [{"index": 1, "original": "k",
+                  "options": [{"word": "ke", "probability": 0.5029}, {"word": "ki", "probability": 0.32},
+                              {"word": "ka", "probability": 0.1771}]}]}
+```
+`index` is the word's position in `text.split()`. The ranking only sees the previous words, but the right reading
+usually depends on the *following* noun (`ali k ghar` needs `ka`, yet `ki` is ranked first), which is why it is
+offered rather than applied.
 
 ### `POST /suggest`
 Send **either** `context` (finished words) + `prefix` (the partly typed word, may be empty), **or** `text` (the raw

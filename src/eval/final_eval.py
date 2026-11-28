@@ -9,6 +9,7 @@ from src.data.typos import corrupt_word, make_short_pairs
 from src.engine.engine import Engine
 from src.eval import metrics as M
 from src.eval import run_eval as R
+from src.eval.variant_scoring import VariantScorer
 from src.seed import resolve
 
 
@@ -72,11 +73,20 @@ def eval_engine(eng: Engine, d: dict, cfg: dict, quick: bool = False) -> dict[st
     """Correction-side metrics for the engine as currently flagged."""
     seed = cfg["seed"]
     typo = d["typo"][: 4000] if quick else d["typo"]
-    pred = lambda w, prev: eng.correct_word(w, prev)  # noqa: E731
+    memo: dict[tuple, str] = {}
+
+    def pred(w, prev):   # memoised: the typo rows are scored twice (overall and by error type)
+        k = (w, tuple(prev))
+        if k not in memo:
+            memo[k] = eng.correct_word(w, prev)
+        return memo[k]
     # fixed cutoff (not the tuned rare_count) so the split does not move when the engine is re-tuned
     rw_min = cfg["eval"].get("real_word_min_count", 1000)
     res = R.eval_correction(pred, typo, d["variant"], real_word=lambda w: eng.freq.get(w, 0) >= rw_min)
     res.update(R.by_error_type(pred, typo))
+    # variant-aware accuracy (src/eval/variant_scoring.py) next to the strict one; targets use the strict one
+    va = VariantScorer.load(cfg).accuracy([(n, c, pred(n, p.split())) for n, c, _, p in typo])
+    res["accuracy_variant_aware"], res["variant_credited"] = va["accuracy_variant_aware"], va["variant_credited"]
     if not quick and d.get("test_all"):
         short = short_rows(eng, d["test_all"], seed)
         res["short_word_accuracy"] = sum(pred(n, p.split()) == c for n, c, _, p in short) / max(1, len(short))

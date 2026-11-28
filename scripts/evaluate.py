@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.engine.engine import Engine  # noqa: E402
 from src.eval import final_eval as F  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
+from src.eval.variant_scoring import VariantScorer  # noqa: E402
 from src.eval.latency import engine_latency  # noqa: E402
 from src.seed import load_config, resolve, set_seed  # noqa: E402
 
@@ -35,6 +36,9 @@ def real_typo_eval(eng: Engine, gold_dir: Path) -> dict | None:
         return None
     preds = [eng.correct_word(r["noisy"].lower(), r["context"].lower().split()) for r in rows]
     res = M.correction_metrics([(r["noisy"].lower(), r["intended"].lower(), p) for r, p in zip(rows, preds)])
+    va = VariantScorer.load(load_config()).accuracy(
+        [(r["noisy"].lower(), r["intended"].lower(), p) for r, p in zip(rows, preds)])
+    res["accuracy_variant_aware"] = va["accuracy_variant_aware"]
     res["n"] = len(rows)
     return res
 

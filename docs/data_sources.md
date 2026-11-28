@@ -42,6 +42,7 @@ people.** It is synthetic data, not real user text, and must not be presented or
   (`char_scorer.chat_pairs` in the config). Never used for evaluation; `test_set.txt`, `real_typos.tsv` and the
   generated sets in `data/gold/` are used only to filter overlaps out of it.
 - Caveat: one author wrote every sentence, so vocabulary and phrasing are less varied than real chat.
+- The words of `chat_train.txt` (with `english_common.txt`) are also available as extra correction candidates (`src/engine/dictionary.py`, stage 7 of tuning); the setting is off because it did not pass validation (`docs/model_card.md`). `chat_val.txt` and all test / gold data are never used for it.
 - Result (`python scripts/compare_synthetic.py --before artifacts/models_pre_synth --after artifacts/models`,
   test data only, `experiments/synthetic_comparison.csv`): synthetic-test accuracy 80.9% -> 81.3%, real typos
   48.1% -> 51.9% (54 rows), generated set 63.7% -> 64.5% (pairs not among the chat training pairs 53.4% -> 54.2%),

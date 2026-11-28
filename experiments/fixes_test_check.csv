@@ -1,0 +1,15 @@
+subset,metric,value,target
+synthetic_test,accuracy_strict,0.8135,>= 0.80
+synthetic_test,accuracy_variant_aware,0.8196,
+synthetic_test,false_correction_rate,0.0164,<= 0.02
+synthetic_test,variant_false_correction_rate,0.026,< 0.03
+synthetic_test,english_common_keep_rate,0.973,> 0.97
+synthetic_test,english_keep_rate,0.84,>= 0.82
+synthetic_test,oov_change_rate,0.4605,<= 0.54
+synthetic_test,short_word_accuracy,0.6445,>= 0.52
+real_typos,accuracy_strict,0.5185,
+real_typos,accuracy_variant_aware,0.5185,
+generated_set,accuracy_strict,0.6454,
+generated_set,accuracy_variant_aware,0.6662,
+generated_set,k_top1_reading,0.3067,
+generated_set,k_rows,150,

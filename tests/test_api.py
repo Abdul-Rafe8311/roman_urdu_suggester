@@ -28,7 +28,8 @@ def test_correct_schema(client):
 
 
 def test_empty_and_invalid_inputs(client):
-    assert client.post("/correct", json={"text": ""}).json() == {"original": "", "corrected": "", "changes": []}
+    assert client.post("/correct", json={"text": ""}).json() == {"original": "", "corrected": "", "changes": [],
+                                                                  "suggestions": []}
     assert client.post("/suggest", json={"context": "", "prefix": ""}).json() == {"suggestions": []}
     assert client.post("/suggest", json={"context": "mein", "top_k": 0}).status_code == 422
     assert client.post("/correct", json={"text": 5}).status_code == 422

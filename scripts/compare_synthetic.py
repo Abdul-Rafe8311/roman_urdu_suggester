@@ -1,4 +1,5 @@
-"""Before/after comparison for the synthetic-chat-data retrain: same evaluation code on two model directories.
+"""Before/after comparison of two model directories with the same evaluation code (first written for the
+synthetic-chat-data retrain; also used for the correction fixes of scripts/tune_fixes.py).
 
     python scripts/compare_synthetic.py --before artifacts/models_pre_synth --after artifacts/models
 
@@ -8,6 +9,8 @@ data only (nothing here is used for training or tuning):
   * real typos (data/gold/real_typos.tsv)
   * generated set (data/gold/generated_typos.tsv, built by scripts/eval_generated.py), also split into rows whose
     (noisy, intended) pair does / does not occur among the synthetic chat training pairs
+  * variant-aware accuracy next to the strict one (src/eval/variant_scoring.py; targets use the strict one), and for
+    1-letter short forms (k) how often the top reading the engine suggests is the intended word
   * next-word top-1 / top-3 (engine suggester) and simulated keystroke savings
 and checks the acceptance targets. Writes experiments/synthetic_comparison.csv.
 """
@@ -29,6 +32,7 @@ from src.engine.engine import Engine  # noqa: E402
 from src.eval import final_eval as F  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
 from src.eval import run_eval as R  # noqa: E402
+from src.eval.variant_scoring import VariantScorer  # noqa: E402
 from src.seed import load_config, resolve, set_seed  # noqa: E402
 
 # (metric, target description, check) -- the acceptance table of docs/results_for_slides.md plus the engine's
@@ -45,11 +49,17 @@ TARGETS = {
 }
 
 
-def generated_eval(eng: Engine, rows: list[dict], seen: set[tuple[str, str]], rw_min: int) -> dict:
+def generated_eval(eng: Engine, rows: list[dict], seen: set[tuple[str, str]], rw_min: int, vs: VariantScorer) -> dict:
     groups: dict[str, list[bool]] = {"all": [], "seen_pair": [], "unseen_pair": [], "nonword": [], "realword": []}
     by_type: dict[str, list[bool]] = {}
+    preds, short_hits = [], []
     for r in rows:
-        ok = eng.correct_word(r["noisy"], r["context"].split()) == r["intended"]
+        pred = eng.correct_word(r["noisy"], r["context"].split())
+        preds.append((r["noisy"], r["intended"], pred))
+        ok = pred == r["intended"]
+        if pred == r["noisy"] and r["noisy"] in eng.short_forms:
+            opts = eng.short_form_suggestions(r["noisy"], r["context"].split()[-4:])
+            short_hits.append(bool(opts) and opts[0]["word"] == r["intended"])
         groups["all"].append(ok)
         groups["seen_pair" if (r["noisy"], r["intended"]) in seen else "unseen_pair"].append(ok)
         groups["realword" if eng.freq.get(r["noisy"], 0) >= rw_min else "nonword"].append(ok)
@@ -58,6 +68,10 @@ def generated_eval(eng: Engine, rows: list[dict], seen: set[tuple[str, str]], rw
     for k, v in list(groups.items()) + [(f"type_{t}", v) for t, v in by_type.items()]:
         out[f"generated_{k}_accuracy"] = sum(v) / max(1, len(v))
         out[f"generated_{k}_n"] = len(v)
+    va = vs.accuracy(preds)
+    out["generated_all_accuracy_variant_aware"] = va["accuracy_variant_aware"]
+    out["generated_short_form_top1_suggestion"] = sum(short_hits) / max(1, len(short_hits))
+    out["generated_short_form_n"] = len(short_hits)
     return out
 
 
@@ -70,7 +84,7 @@ def evaluate_dir(cfg: dict, models: Path, d: dict, gen_rows: list[dict], seen: s
     out.update({("synthetic_accuracy" if k == "accuracy" else k): v for k, v in res.items()})
     real = real_typo_eval(eng, resolve(c["paths"]["gold_dir"])) or {}
     out.update({f"real_{k}": v for k, v in real.items()})
-    out.update(generated_eval(eng, gen_rows, seen, c["eval"].get("real_word_min_count", 1000)))
+    out.update(generated_eval(eng, gen_rows, seen, c["eval"].get("real_word_min_count", 1000), VariantScorer.load(c)))
     for k, v in F.eval_suggest(eng, d, c).items():
         metric, subset = k.split("@")
         out[f"nextword_{metric}" + ("" if subset == "test" else f"_{subset}")] = v

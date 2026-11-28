@@ -2,6 +2,8 @@
 
 Decision flow for each word (first match wins):
   1. empty / non-alphabetic / 1 letter, or shorter than `min_len` while short-word correction is off -> keep
+     (1-letter chat short forms with several readings, e.g. k = ki / ke / ka, are kept but returned by `correct` as
+     suggestions ranked by the LM: engine.short_form_options)
   2. common English word or English-looking pattern          -> keep            (use_codemix)
   3. approved (reviewed=1) spelling variant                  -> keep            (use_variants)
   3b. configured context pair (engine.context_pairs, e.g. nai -> nahi, bai -> bhai): rewrite to the target when the
@@ -12,7 +14,10 @@ Decision flow for each word (first match wins):
      + LM context + style + dropped-letters bonus + function-word bonus for words of <= 3 letters (kix -> ki) +
      aspirate-h bonus (gar -> ghar)); change the word only if the best candidate's posterior clears the
      validation-tuned threshold (separate thresholds for unknown, rare in-vocabulary, truncated in-vocabulary
-     (baa -> baad) and 2-letter words).
+     (baa -> baad) and 2-letter words). Candidates come from the vocabulary plus, if configured, the extra correction
+     dictionary (English list + synthetic-chat words, dictionary.py), at most `max_cands` of them. Truncations whose
+     restored letters are all vowels (krna -> karna, chcha -> chacha) get their own threshold tau_abbrev_weak when
+     the LM context does not clearly support the correction.
   6. unknown words only, after step 5 (loanword.py):
      a. long vowel: a frequent vocab word that is the word with one vowel lengthened wins (bazar -> bazaar, not nazar)
      b. loanword: an English word with the same consonant skeleton within 2 normalised edits (skul -> school) replaces
@@ -87,6 +92,7 @@ class Engine:
         self.long_vowel_min_len = long_vowel_min_len
         self.pairs = {w: t for w, t in (context_pairs or {}).items() if w in vocab.stoi and t in vocab.stoi}
         self.sym = SymSpell(vocab_rows, max_ed)
+        self._vocab_rows = vocab_rows
         self.freq = self.sym.freq
         self.total = float(sum(n for _, n in vocab_rows))
         self.codemix = CodeMix(english)
@@ -96,6 +102,21 @@ class Engine:
         self.suggester = Suggester(lm, ngram, ngram_alpha, all_variants)
         self.abbrev = self._abbreviation_ratios()
         self.function_words = {w for w, n in self.freq.items() if len(w) == 2 and n >= function_word_min_count}
+        self.extra: set[str] = set()      # extra correction-dictionary words (configure_dictionary)
+        self.extra_ctx = unk_ctx_logp      # context score for them (the LM cannot score words outside its vocabulary)
+        self.max_cands = MAX_CANDS
+        self.short_forms: dict[str, list[str]] = {}
+
+    def configure_dictionary(self, extra: dict[str, int] | None = None, extra_ctx: float | None = None,
+                             max_cands: int | None = None) -> None:
+        """Rebuild the candidate index from the vocabulary plus `extra` (word -> pseudo-count; see dictionary.py)."""
+        extra = {w: n for w, n in (extra or {}).items() if w not in self.vocab.stoi}
+        self.sym = SymSpell(self._vocab_rows + sorted(extra.items()), self.sym.max_ed)
+        self.freq = self.sym.freq
+        self.extra = set(extra)
+        self.extra_ctx = self.unk_ctx if extra_ctx is None else extra_ctx
+        self.max_cands = max_cands or MAX_CANDS
+        self.abbrev = self._abbreviation_ratios()
 
     def _abbreviation_ratios(self) -> dict[str, float]:
         """word -> max freq(longer)/freq(word) over vocab words that contain `word` as a subsequence with 1-2 extra
@@ -145,16 +166,26 @@ class Engine:
             ng = NGramModel.load(models / "ngram.pkl")
         trusted = load_variants(vdir / "variants.tsv", trusted_only=True)
         allv = load_variants(vdir / "variants.tsv", trusted_only=False)
-        return cls(rows, vocab, lm, scorer, english, trusted, allv, weights, ng, alpha,
+        eng = cls(rows, vocab, lm, scorer, english, trusted, allv, weights, ng, alpha,
                    cfg["engine"]["max_edit_distance"], flags=flags,
                    context_pairs=cfg["engine"].get("context_pairs"), english_known=english_known,
                    long_vowel_min_len=cfg["engine"].get("long_vowel_min_len", 5),
                    function_word_min_count=cfg["engine"].get("function_word_min_count", 100000))
+        conf = json.loads(wj.read_text()) if wj.exists() else {}
+        spec = conf.get("dictionary")
+        if spec or conf.get("max_cands"):
+            from src.engine.dictionary import load_extra_words
+            extra = load_extra_words(spec, vdir, resolve(P.get("synthetic_dir", "data/synthetic")) / "chat_train.txt",
+                                     set(vocab.stoi))
+            eng.configure_dictionary(extra, (spec or {}).get("ctx"), conf.get("max_cands"))
+        eng.short_forms = {k: [w for w in v if w in eng.freq]
+                           for k, v in (cfg["engine"].get("short_form_options") or {}).items()}
+        return eng
 
     # ------------------------------------------------------------------ features
     def features(self, word: str, prev: list[str], style: StyleProfile | None = None) -> Features:
         ed = 1 if len(word) < self.min_len else self.sym.max_ed   # distance 2 from a 2-letter word is almost anything
-        top = self.sym.candidates(word, ed)[:MAX_CANDS]
+        top = self.sym.candidates(word, ed)[:self.max_cands]
         cands, dists = [word] + [c for c, _, _ in top], [d for _, d, _ in top]
         char = self.scorer.score(word, cands).numpy().astype(np.float64)
         ins = np.array([0.0] + [1.0 if len(c) > len(word) and rerank.is_subsequence(word, c) else 0.0
@@ -166,7 +197,7 @@ class Engine:
             lp = self.lm.log_probs(prev)
             for i, c in enumerate(cands):
                 j = self.vocab.stoi.get(c)
-                ctx[i] = float(lp[j]) if j is not None else self.unk_ctx
+                ctx[i] = float(lp[j]) if j is not None else (self.extra_ctx if c in self.extra else self.unk_ctx)
         pref = None
         if style is not None and self.flags.use_style:
             pref = np.array([1.0 if style.is_preferred(c) else 0.0 for c in cands])
@@ -260,16 +291,35 @@ class Engine:
     def correct(self, text: str, user_style: dict[str, str] | None = None) -> dict:
         style = StyleProfile(user_style, self.groups) if (user_style is not None and self.flags.use_style) else None
         words = text.split()
-        out, changes = [], []
+        out, changes, suggestions = [], [], []
         for i, w in enumerate(words):
             lw = w.lower()
             d = self.decide(lw, out[-4:], style)
             out.append(d.output if d.output != lw else w)
             if d.output != lw:
                 changes.append({"original": w, "suggested": d.output, "confidence": round(d.confidence, 4)})
+            elif lw in self.short_forms:
+                opts = self.short_form_suggestions(lw, [x.lower() for x in out[-5:-1]])
+                if opts:
+                    suggestions.append({"index": i, "original": w, "options": opts})
             if style is not None:
                 style.observe([lw])
-        return {"original": text, "corrected": " ".join(out), "changes": changes}
+        return {"original": text, "corrected": " ".join(out), "changes": changes, "suggestions": suggestions}
+
+    def short_form_suggestions(self, word: str, prev: list[str]) -> list[dict]:
+        """Readings of an ambiguous short form (k -> ki / ke / ka), most likely first given the previous words.
+        `probability` is the LM probability renormalised over the readings. Never applied automatically."""
+        opts = self.short_forms.get(word, [])
+        if not opts:
+            return []
+        if self.flags.use_context:
+            lp = self.lm.log_probs(prev)
+            s = np.array([float(lp[self.vocab.stoi[o]]) if o in self.vocab.stoi else self.unk_ctx for o in opts])
+        else:
+            s = np.array([math.log(self.freq.get(o, 1)) for o in opts])
+        p = np.exp(s - s.max())
+        p /= p.sum()
+        return [{"word": o, "probability": round(float(q), 4)} for q, o in sorted(zip(p, opts), key=lambda t: -t[0])]
 
     def correct_word(self, word: str, prev: list[str], style: StyleProfile | None = None) -> str:
         return self.decide(word, prev, style).output

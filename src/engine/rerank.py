@@ -44,6 +44,9 @@ class Weights:
     #                            least this many nats given the previous words (ke baa -> baad; not boht -> bohat)
     tau_rare_ctx: float = 0.0  # v5: confidence needed to change any rare in-vocabulary word when the LM prefers the
     rare_margin: float = 0.0   #     correction by >= rare_margin nats (tara -> tarha, pela -> pehla); 0 = off
+    # v7 (default reproduces v6): chat short forms with dropped vowels (krna -> karna, krta -> karta, chcha -> chacha)
+    tau_abbrev_weak: float = 0.0  # confidence needed to expand such a truncation when the LM context does not clear
+    #                               abbrev_margin (often there is no context at all); 0 = use tau_known as before
     # v5 learned features (see EXTRA); 0 reproduces v4
     ed1: float = 0.0           # candidate at edit distance 1
     ed2: float = 0.0           # candidate at edit distance 2
@@ -75,6 +78,22 @@ class Features:
     fw: np.ndarray = field(default=None)         # 1.0 where the candidate is a frequent 2-letter function word
     asp: np.ndarray = field(default=None)        # 1.0 where the candidate restores a dropped aspirate h
     extra: np.ndarray = field(default=None)      # (n_candidates, len(EXTRA)) v5 features
+
+
+def restores_vowels(word: str, cand: str) -> bool:
+    """True if `cand` is `word` with one or more vowels inserted and nothing else (krna -> karna, chcha -> chacha)."""
+    if len(cand) <= len(word):
+        return False
+    i = 0
+    for ch in cand:
+        if i < len(word) and ch == word[i]:
+            i += 1
+        elif ch not in VOWELS:
+            return False
+    return i == len(word)
+
+
+VOWELS = frozenset("aeiou")
 
 
 def is_subsequence(a: str, b: str) -> bool:
@@ -121,7 +140,9 @@ def choose(f: Features, w: Weights, known: bool, use_ctx: bool = True, use_style
     thr = tau if tau is not None else threshold(w, known, short, abbrev)
     if tau is None and abbrev and known and not short and w.tau_abbrev > 0 and \
             (not use_ctx or f.ctx[best] - f.ctx[0] < w.abbrev_margin):
-        thr = w.tau_known   # truncation threshold needs context support
+        # truncation threshold needs context support, except for dropped-vowel chat forms (v7, tau_abbrev_weak)
+        weak = w.tau_abbrev_weak > 0 and restores_vowels(f.candidates[0], f.candidates[best])
+        thr = w.tau_abbrev_weak if weak else w.tau_known
     if tau is None and known and not short and w.tau_rare_ctx > 0 and use_ctx and \
             f.ctx[best] - f.ctx[0] >= w.rare_margin:
         thr = min(thr, w.tau_rare_ctx)   # rare word, but the context clearly prefers the correction
