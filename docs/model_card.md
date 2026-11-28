@@ -18,29 +18,31 @@ reranker's softmax, so uncertainty yields "no change"; known frequent words are 
 once a human sets `reviewed=1`.
 
 ## Current results (test data; deployed models)
-Sources: `experiments/final_results.csv`, `baseline_results.csv`, `lm_comparison.csv`, `synthetic_comparison.csv`.
+Sources: `experiments/final_results.csv`, `baseline_results.csv`, `lm_comparison.csv`, `synthetic_comparison.csv`; correction rows: `fixes_comparison.csv` (deployed engine after the 2026-11-28 fixes; `final_results.csv` predates them until `scripts/evaluate.py` is rerun).
 
 ### Correction
 | metric | full engine | edit-distance baseline | target |
 |---|---|---|---|
-| Synthetic typo accuracy (20,000 rows of `typo_test.tsv`) | 81.3% | 55.8% | >= 80% |
-| ↳ non-word typos (n=14,115) / real-word typos (n=2,173) | 88.2% / 36.7% | – | – |
-| ↳ 2-letter words (n=2,000) | 64.5% | – | – |
-| False-correction rate, unchanged words | 1.64% | 0.0% | < 3% |
-| False-correction rate, valid variants (draft map) | 2.6% | – | < 3% |
-| English keep rate: in-list / held-out words | 97.3% / 84.0% | – / 46.2% | > 97% |
+| Synthetic typo accuracy (20,000 rows of `typo_test.tsv`), strict | 80.3% (81.3% handled, see 2d) | 55.8% | >= 80% |
+| ↳ non-word typos (n=14,115) / real-word typos (n=2,173) | 87.3% / 34.8% | – | – |
+| ↳ 2-letter words (n=2,000) | 64.0% | – | – |
+| False-correction rate, unchanged words | 1.59% | 0.0% | < 3% |
+| False-correction rate, valid variants (draft map) | 2.3% | – | < 3% |
+| English keep rate: in-list / held-out words | 98.4% / 83.4% | – / 46.2% | > 97% |
 | Unknown (OOV) tokens changed | 46.1% | – | lower is better |
 | Real typos (`data/gold/real_typos.tsv`, **54 rows only**) | 51.9% accuracy, 0% false corrections | – | >= 300 rows needed |
 
 ### Correction fixes tried on 2026-11-28 (stage 7, `scripts/tune_fixes.py`)
 Tuned on validation only. A fix was kept only if it held every stage-6 validation limit and every test target.
-Grid and all scores: `experiments/fixes_tuning.csv`. Test check: `experiments/fixes_test_check.csv`.
+Grid and all scores: `experiments/fixes_tuning.csv`. Test checks: `experiments/fixes_test_check.csv` (round 1), `experiments/fixes_comparison.csv` (round 2: before/after on every target, all hold).
 
 | fix | outcome | why |
 |---|---|---|
-| 1. English list + synthetic-chat words as extra correction candidates (4,306 words; pseudo-count, context score and `max_cands` 15 / 30 searched) | **not adopted** (code kept, off) | Every validation typo (formal and chat) already has its target in the vocabulary, so validation can only show the cost: −0.2 to −0.5 pts accuracy, and the English list drops held-out English keep from 84.9% to ~80% (limit 83.5%). The only sets with out-of-vocabulary targets are evaluation-only. |
+| 1. English list + synthetic-chat words as extra correction candidates (4,306 words) | **first round: not adopted** | Every validation typo then had its target in the vocabulary, so validation could only show the cost (−0.2 to −0.5 pts; held-out English keep 84.9% → ~80%). |
+| 1 (round 2). Same, with held-out validation typos of extra words and a threshold `tau_extra` for corrections into them | **shipped** | 893 validation typos of a held-out 25% slice of the extra words (excluding the char scorer's training targets and every `data/gold/` word). Chosen: English + chat, pseudo-count 50, `tau_extra` 0.9. Validation: held-out extra-word typos 24.5% → 63.8%, English kept 84.87% → 83.97% (limit 83.5%). Test: generated set 64.54% → 67.20% (unseen pairs 54.2% → 61.6%), held-out English kept 84.0% → **83.43%** (test target ≥ 82%; 0.07 pts under the 83.5% validation limit), common English 97.3% → 98.4%. |
 | 1b. `max_cands` 15 → 30 | **not adopted** | −0.5 pts main validation accuracy. |
 | 2a. lower threshold (`tau_abbrev_weak`) for dropped-vowel forms without context support (krna → karna) | **not adopted** (code kept, off) | +1.1 pts main / +1.5 pts chat validation, but the valid-variant false-correction rate rises from 4.2% to 4.9–6.4% (cap 4.4%). The gold sets disagree: `variant_val` keeps `krta`, `subh`, `zyada`, `rahy`, `sahb` as valid variants, while chat validation counts `krta → karta` as a fix. |
+| 2d. chat skeleton spellings (`krna`, `krta`, `agr`, `boht`; 76 words: vocab count ≥ 200, full spelling ≥ 20× as frequent, every restored vowel between two consonants) are kept and their full spelling is suggested, not applied | **shipped** | Replaces 2a. Rarer skeletons the engine keeps anyway (`bht`, 41 uses) get the same suggestion, which changes no correction. Strict synthetic accuracy falls because the synthetic typo sets contain these forms as typos: test 81.35% → **80.33%** (target ≥ 80%); counting a kept skeleton whose suggestion is the intended word as handled: 81.27%. Counts ≤ 40 (which would also cover `bht` by the rule) failed the validation strict floor of 80.3%. |
 | 2b. `k` offered as ki / ke / ka in `/correct` `suggestions`, never auto-applied | **shipped** | Corrections unchanged. Ranked by the LM (previous words) plus next-word evidence, see 2c. |
 | 2c. next-word evidence for the `k` readings (`src/engine/short_forms.py`, `scripts/tune_short_forms.py`) | **shipped** | Counts of `ka/ke/ki` + next one or two words in the training text (`ka ghar hai`, `ke ghar mein`), combined with the LM by Bayes with weight β = 1.0 (μ = 10, μ2 = 10, tuned on validation). Top-1 reading, previous words only → with next words: validation 54.4% → 80.4% (5,910 formal rows) and 35.0% → 81.7% (60 chat rows); **test** 50.5% → 80.4% (6,000 rows) and generated-set `k` typos 31.4% → 37.9% (153 rows, chat text whose next words are often missing from the formal training text). `experiments/short_form_tuning.csv`, `short_form_test_check.csv`. |
 | 4. variant-aware scoring (`src/eval/variant_scoring.py`) | **shipped** (reporting only) | See below. The acceptance targets still use strict scoring. |

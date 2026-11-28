@@ -37,9 +37,13 @@ def build_cache(eng: Engine, rows: list[tuple[str, str, str]]):
 
 def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True, rules=False) -> list[tuple[str, str, str]]:
     """(noisy, clean, predicted) for each cached row under Weights `w`. `rules`: also apply the unknown-word rules
-    (long vowel, loanword; engine step 6), as Engine.decide does."""
+    (long vowel, loanword; engine step 6), as Engine.decide does. Chat skeleton spellings (Engine.short_spellings,
+    as configured when this runs) are kept, as Engine.decide does."""
     out = []
     for noisy, clean, f, pm in cache:
+        if noisy in eng.short_spellings:   # chat skeleton spelling: kept, its full spelling is only suggested
+            out.append((noisy, clean, noisy))
+            continue
         if use_ctx and pm is not None and w.pair_margin > 0 and pm >= w.pair_margin:
             out.append((noisy, clean, eng.pairs[noisy]))
             continue
@@ -54,6 +58,11 @@ def predict_cached(eng: Engine, cache, w: Weights, use_ctx=True, rules=False) ->
             pred = d.output if d is not None else pred
         out.append((noisy, clean, pred))
     return out
+
+
+def handled(eng: Engine, noisy: str, clean: str, pred: str) -> bool:
+    """Right, or a kept chat skeleton spelling whose intended full spelling is among the offered suggestions."""
+    return pred == clean or (pred == noisy and clean in eng.short_spellings.get(noisy, ())[:3])
 
 
 def evaluate(eng: Engine, cache, w: Weights, use_ctx=True) -> dict:

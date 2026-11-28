@@ -85,8 +85,13 @@ def eval_engine(eng: Engine, d: dict, cfg: dict, quick: bool = False) -> dict[st
     res = R.eval_correction(pred, typo, d["variant"], real_word=lambda w: eng.freq.get(w, 0) >= rw_min)
     res.update(R.by_error_type(pred, typo))
     # variant-aware accuracy (src/eval/variant_scoring.py) next to the strict one; targets use the strict one
-    va = VariantScorer.load(cfg).accuracy([(n, c, pred(n, p.split())) for n, c, _, p in typo])
+    typo_preds = [(n, c, pred(n, p.split())) for n, c, _, p in typo]
+    va = VariantScorer.load(cfg).accuracy(typo_preds)
     res["accuracy_variant_aware"], res["variant_credited"] = va["accuracy_variant_aware"], va["variant_credited"]
+    # handled: right, or a kept chat skeleton spelling (krna) that offers the intended word as a suggestion
+    from src.engine.tune import handled
+    tp = [r for r in typo_preds if r[0] != r[1]]
+    res["accuracy_handled"] = sum(handled(eng, n, c, p) for n, c, p in tp) / max(1, len(tp))
     if not quick and d.get("test_all"):
         short = short_rows(eng, d["test_all"], seed)
         res["short_word_accuracy"] = sum(pred(n, p.split()) == c for n, c, _, p in short) / max(1, len(short))

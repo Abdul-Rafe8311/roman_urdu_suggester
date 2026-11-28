@@ -81,7 +81,7 @@ python scripts/train_lm.py         # GRU LM (resumable; --fresh to restart)
 python scripts/train_char.py       # char scorer (resumable)
 python scripts/tune_engine.py      # weights + thresholds on VALIDATION data only
 python scripts/tune_short_forms.py --write  # k = ki/ke/ka readings: next-word counts + weight on validation
-python scripts/tune_fixes.py       # stage 7: extra dictionary / short-form options on validation (writes artifacts/models_fixes)
+python scripts/tune_fixes.py       # stage 7: extra dictionary + chat skeleton spellings on validation (writes artifacts/models_fixes)
 python scripts/evaluate.py         # experiments/final_results.csv
 python -m src.eval.ablation        # experiments/ablation.csv
 python -m src.eval.error_analysis  # docs/error_analysis.md
@@ -125,6 +125,7 @@ curl -s localhost:8000/correct -H 'content-type: application/json' \
 ```
 Only changed words appear in `changes`; original capitalisation of unchanged words is kept.
 
+Chat skeleton spellings such as `krna`, `krta`, `bht`, `agr` are kept as typed, and their full spelling (`karna`, `karta`, `bohat`, `agar`) comes back in `suggestions` (`engine_config.json` "short_spelling").
 Ambiguous 1-letter chat short forms (`k` = ki / ke / ka) are **never** changed automatically. Instead they come back
 in `suggestions`, with the readings ranked by the LM given the previous words (the list is
 `engine.short_form_options` in `configs/default.yaml`). The demo page shows them as clickable chips:

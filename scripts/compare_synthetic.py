@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import real_typo_eval  # noqa: E402
 
 from src.engine.engine import Engine  # noqa: E402
+from src.engine.tune import handled  # noqa: E402
 from src.eval import final_eval as F  # noqa: E402
 from src.eval import metrics as M  # noqa: E402
 from src.eval import run_eval as R  # noqa: E402
@@ -70,6 +71,7 @@ def generated_eval(eng: Engine, rows: list[dict], seen: set[tuple[str, str]], rw
         out[f"generated_{k}_n"] = len(v)
     va = vs.accuracy(preds)
     out["generated_all_accuracy_variant_aware"] = va["accuracy_variant_aware"]
+    out["generated_all_accuracy_handled"] = sum(handled(eng, n, c, p) for n, c, p in preds) / max(1, len(preds))
     out["generated_short_form_top1_suggestion"] = sum(short_hits) / max(1, len(short_hits))
     out["generated_short_form_n"] = len(short_hits)
     return out
@@ -84,6 +86,12 @@ def evaluate_dir(cfg: dict, models: Path, d: dict, gen_rows: list[dict], seen: s
     out.update({("synthetic_accuracy" if k == "accuracy" else k): v for k, v in res.items()})
     real = real_typo_eval(eng, resolve(c["paths"]["gold_dir"])) or {}
     out.update({f"real_{k}": v for k, v in real.items()})
+    rp = resolve(c["paths"]["gold_dir"]) / "real_typos.tsv"
+    if rp.exists():
+        rr = [r for r in csv.DictReader(open(rp, encoding="utf-8"), delimiter="\t") if r["noisy"].strip()]
+        out["real_accuracy_handled"] = sum(handled(eng, r["noisy"].lower(), r["intended"].lower(),
+                                                   eng.correct_word(r["noisy"].lower(), r["context"].lower().split()))
+                                           for r in rr) / max(1, len(rr))
     out.update(generated_eval(eng, gen_rows, seen, c["eval"].get("real_word_min_count", 1000), VariantScorer.load(c)))
     for k, v in F.eval_suggest(eng, d, c).items():
         metric, subset = k.split("@")

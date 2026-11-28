@@ -7,6 +7,10 @@ Decision flow for each word (first match wins):
      precedes the next one or two words in the training text: engine.short_form_options, short_forms.py)
   2. common English word or English-looking pattern          -> keep            (use_codemix)
   3. approved (reviewed=1) spelling variant                  -> keep            (use_variants)
+  3a. chat skeleton spelling (krna, krta, bht: a frequent word that is a much more frequent word with vowels removed
+     from inside consonant clusters; engine_config.json "short_spelling") -> keep, and `correct` offers the full
+     spelling(s) as suggestions (karna, karta, bohat) instead of changing the word. A rarer skeleton spelling that
+     the engine keeps anyway (bht) gets the same suggestion; that never changes a correction.
   3b. configured context pair (engine.context_pairs, e.g. nai -> nahi, bai -> bhai): rewrite to the target when the
      LM prefers it by >= pair_margin nats given the previous words, unless the user's style prefers the typed form
   4. in-vocabulary and count >= rare_count                   -> keep, unless it is an abbreviation of a much more
@@ -109,6 +113,8 @@ class Engine:
         self.short_forms: dict[str, list[str]] = {}
         self.short_next = None             # RightContext (short_forms.py); None = previous words only
         self.short_beta, self.short_mu, self.short_mu2 = 0.0, 100.0, 0.0
+        self.short_spellings: dict[str, list[str]] = {}   # krna -> [karna]; set_short_spellings
+        self.short_ratio = 0.0                             # > 0: also suggest expansions of kept rarer skeletons
 
     def configure_dictionary(self, extra: dict[str, int] | None = None, extra_ctx: float | None = None,
                              max_cands: int | None = None) -> None:
@@ -120,6 +126,21 @@ class Engine:
         self.extra_ctx = self.unk_ctx if extra_ctx is None else extra_ctx
         self.max_cands = max_cands or MAX_CANDS
         self.abbrev = self._abbreviation_ratios()
+
+    def set_short_spellings(self, min_count: int = 0, ratio: float = 20.0, min_len: int = 3) -> None:
+        """Chat skeleton spellings: vocabulary words of >= min_len letters seen >= min_count times whose vowel-filled
+        expansions (rerank.splits_clusters) are vocabulary words >= ratio times as frequent. min_count 0 = off."""
+        self.short_spellings = {}
+        self.short_ratio = ratio if min_count > 0 else 0.0
+        if min_count <= 0:
+            return
+        for w, n in self.freq.items():
+            if len(w) < min_len or n < min_count or w not in self.vocab.stoi or self.codemix.is_english(w):
+                continue
+            ex = sorted((c for c in self.sym.index.get(w, ()) if c in self.vocab.stoi and self.freq[c] >= ratio * n
+                         and rerank.splits_clusters(w, c)), key=lambda c: -self.freq[c])
+            if ex:
+                self.short_spellings[w] = ex[:3]
 
     def _abbreviation_ratios(self) -> dict[str, float]:
         """word -> max freq(longer)/freq(word) over vocab words that contain `word` as a subsequence with 1-2 extra
@@ -181,6 +202,9 @@ class Engine:
             extra = load_extra_words(spec, vdir, resolve(P.get("synthetic_dir", "data/synthetic")) / "chat_train.txt",
                                      set(vocab.stoi))
             eng.configure_dictionary(extra, (spec or {}).get("ctx"), conf.get("max_cands"))
+        ss = conf.get("short_spelling") or {}
+        if ss.get("min_count", 0) > 0:
+            eng.set_short_spellings(int(ss["min_count"]), float(ss.get("ratio", 20.0)), int(ss.get("min_len", 3)))
         eng.short_forms = {k: [w for w in v if w in eng.freq]
                            for k, v in (cfg["engine"].get("short_form_options") or {}).items()}
         sf = conf.get("short_form") or {}
@@ -213,7 +237,8 @@ class Engine:
         fw_ok = len(word) <= 3 and word not in self.codemix.english   # never pull English words (top, bed) to ki/ke
         fw = np.array([0.0] + [1.0 if fw_ok and c in self.function_words else 0.0 for c in cands[1:]])
         asp = np.array([0.0] + [1.0 if restores_aspirate(word, c) else 0.0 for c in cands[1:]])
-        return Features(cands, char, freq, ctx, pref, ins, fw, asp, self.extra_features(word, cands, dists))
+        is_extra = np.array([c in self.extra for c in cands]) if self.extra else None
+        return Features(cands, char, freq, ctx, pref, ins, fw, asp, self.extra_features(word, cands, dists), is_extra)
 
     def extra_features(self, word: str, cands: list[str], dists: list[int]) -> np.ndarray:
         """v5 columns in rerank.EXTRA order; row 0 (identity) carries only the identity biases."""
@@ -253,6 +278,8 @@ class Engine:
             return False, "english"
         if self.flags.use_variants and word in self.trusted:
             return False, "approved_variant"
+        if word in self.short_spellings:
+            return False, "short_spelling"
         if self.frequent_kept(word):
             return False, "known"
         return True, ""
@@ -307,6 +334,13 @@ class Engine:
             out.append(d.output if d.output != lw else w)
             if d.output != lw:
                 changes.append({"original": w, "suggested": d.output, "confidence": round(d.confidence, 4)})
+            elif d.reason == "short_spelling":
+                opts = self.rank_readings(self.short_spellings[lw], [x.lower() for x in out[-5:-1]])
+                suggestions.append({"index": i, "original": w, "options": opts})
+            elif self.short_ratio > 0 and d.reason in ("rare_known_kept", "unknown_kept") and \
+                    (ex := self.skeleton_expansions(lw)):
+                opts = self.rank_readings(ex, [x.lower() for x in out[-5:-1]])
+                suggestions.append({"index": i, "original": w, "options": opts})
             elif lw in self.short_forms:
                 nxt = [x.lower() for x in words[i + 1:i + 3]]
                 opts = self.short_form_suggestions(lw, [x.lower() for x in out[-5:-1]], *nxt)
@@ -315,6 +349,25 @@ class Engine:
             if style is not None:
                 style.observe([lw])
         return {"original": text, "corrected": " ".join(out), "changes": changes, "suggestions": suggestions}
+
+    def skeleton_expansions(self, word: str) -> list[str]:
+        """Vocabulary words that fill `word`'s consonant clusters with vowels and are >= short_ratio times as frequent
+        (bht -> bohat), most frequent first; at most 3."""
+        if len(word) < 3 or not word.isalpha():
+            return []
+        n = max(1, self.freq.get(word, 0))
+        return sorted((c for c in self.sym.index.get(word, ()) if c in self.vocab.stoi
+                       and self.freq[c] >= self.short_ratio * n and rerank.splits_clusters(word, c)),
+                      key=lambda c: -self.freq[c])[:3]
+
+    def rank_readings(self, opts: list[str], prev: list[str]) -> list[dict]:
+        """`opts` ranked by the LM given the previous words, with probabilities renormalised over them."""
+        lp = self.lm.log_probs(prev) if self.flags.use_context else None
+        s = np.array([float(lp[self.vocab.stoi[o]]) if lp is not None and o in self.vocab.stoi
+                      else math.log(self.freq.get(o, 1)) for o in opts])
+        p = np.exp(s - s.max())
+        p /= p.sum()
+        return [{"word": o, "probability": round(float(q), 4)} for q, o in sorted(zip(p, opts), key=lambda t: -t[0])]
 
     def short_form_suggestions(self, word: str, prev: list[str], next_word: str | None = None,
                                next2: str | None = None) -> list[dict]:

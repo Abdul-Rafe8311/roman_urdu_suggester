@@ -124,3 +124,69 @@ def test_next_word_reorders_short_form_readings(engine):
     assert r["corrected"] == "tum k ghar" and r["changes"] == []          # still never applied
     assert r["suggestions"][0]["options"][0]["word"] == "kal"
     assert engine.correct("tum k")["suggestions"][0]["options"][0]["word"] == "kar"   # no next word: as before
+
+
+# ---------------------------------------------------------------- 3. chat skeleton spellings: suggest, don't correct
+def test_splits_clusters():
+    assert rerank.splits_clusters("krna", "karna") and rerank.splits_clusters("bht", "bohat")
+    assert rerank.splits_clusters("agr", "agar")
+    assert not rerank.splits_clusters("bat", "baat")     # vowel lengthening: a typo or a valid variant
+    assert not rerank.splits_clusters("rah", "raha")     # dropped final vowel
+    assert not rerank.splits_clusters("krna", "karnaa")
+
+
+def test_short_spelling_is_kept_and_its_full_spelling_suggested(tiny_vocab):
+    from conftest import StubLM, StubScorer
+    from src.engine.engine import Engine, Flags
+    from src.engine.tune import handled
+    from src.utils.text import Vocab
+    rows = [("karna", 5000), ("krna", 300), ("mein", 4000), ("ghar", 3000)]
+    v = Vocab([w for w, _ in rows], [n for _, n in rows])
+    eng = Engine(rows, v, StubLM(v), StubScorer(), set(), {}, {}, Weights(tau_unknown=0.2, tau_known=0.9,
+                 rare_count=1000, abbrev_ratio=5.0), flags=Flags())
+    eng.set_short_spellings(min_count=100, ratio=5.0)
+    assert eng.short_spellings == {"krna": ["karna"]}
+    r = eng.correct("mein krna")
+    assert r["corrected"] == "mein krna" and r["changes"] == []
+    assert r["suggestions"] == [{"index": 1, "original": "krna", "options": [{"word": "karna", "probability": 1.0}]}]
+    assert eng.decide("krna", ["mein"]).reason == "short_spelling"
+    assert handled(eng, "krna", "karna", "krna") and not handled(eng, "krna", "kerna", "krna")
+    eng.set_short_spellings(0)
+    assert eng.short_spellings == {} and eng.decide("krna", ["mein"]).reason != "short_spelling"
+    eng.set_short_spellings(min_count=500, ratio=5.0)   # krna is too rare to count as an established spelling
+    assert eng.short_spellings == {}
+
+
+def test_tau_extra_guards_corrections_into_extra_words():
+    f = Features(["kitchn", "kitchen"], np.array([0.0, 1.5]), np.zeros(2), np.zeros(2),
+                 is_extra=np.array([False, True]))
+    w = Weights(tau_unknown=0.2)
+    assert rerank.choose(f, w, known=False)[0] == "kitchen"                      # posterior ~0.82
+    assert rerank.choose(f, Weights(tau_unknown=0.2, tau_extra=0.9), known=False)[0] == "kitchn"
+
+
+def test_heldout_typo_rows_are_seeded_and_exclude_words():
+    from src.engine.dictionary import heldout_typo_rows
+    words = {f"word{c}x{c}" for c in "abcdefghijklmnop"} | {"kitchen", "bhejna"}
+    probs = {"delete": 1.0, "swap": 1.0}
+    a = heldout_typo_rows(words, {"kitchen"}, 0.5, 7, probs, {"bhejna": ["mujhe", "notes"]}, [["yaar"]])
+    assert a == heldout_typo_rows(words, {"kitchen"}, 0.5, 7, probs, {"bhejna": ["mujhe", "notes"]}, [["yaar"]])
+    assert 0 < len(a) <= 8 and all(c != "kitchen" and n != c for n, c, _ in a)
+    assert all(p == ("mujhe notes" if c == "bhejna" else "yaar") for _, c, p in a)
+
+
+def test_rarer_kept_skeleton_gets_a_suggestion_without_changing_the_correction(tiny_vocab):
+    from conftest import StubLM, StubScorer
+    from src.engine.engine import Engine, Flags
+    from src.utils.text import Vocab
+    rows = [("bohat", 9000), ("bht", 40), ("acha", 4000)]
+    v = Vocab([w for w, _ in rows], [n for _, n in rows])
+    eng = Engine(rows, v, StubLM(v), StubScorer(), set(), {}, {}, Weights(tau_unknown=0.2, tau_known=0.999,
+                 rare_count=1000), flags=Flags())
+    before = eng.correct("bht acha")
+    assert before["corrected"] == "bht acha" and before["suggestions"] == []    # rule off: nothing offered
+    eng.set_short_spellings(min_count=200, ratio=20.0)                       # bht (40) is below min_count
+    assert "bht" not in eng.short_spellings
+    r = eng.correct("bht acha")
+    assert r["corrected"] == before["corrected"] and r["changes"] == before["changes"]
+    assert r["suggestions"][0]["original"] == "bht" and r["suggestions"][0]["options"][0]["word"] == "bohat"

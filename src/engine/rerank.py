@@ -47,6 +47,8 @@ class Weights:
     # v7 (default reproduces v6): chat short forms with dropped vowels (krna -> karna, krta -> karta, chcha -> chacha)
     tau_abbrev_weak: float = 0.0  # confidence needed to expand such a truncation when the LM context does not clear
     #                               abbrev_margin (often there is no context at all); 0 = use tau_known as before
+    tau_extra: float = 0.0        # v7: minimum confidence to change a word INTO an extra correction-dictionary word
+    #                               (English list / chat words, dictionary.py); 0 = the ordinary thresholds
     # v5 learned features (see EXTRA); 0 reproduces v4
     ed1: float = 0.0           # candidate at edit distance 1
     ed2: float = 0.0           # candidate at edit distance 2
@@ -78,6 +80,7 @@ class Features:
     fw: np.ndarray = field(default=None)         # 1.0 where the candidate is a frequent 2-letter function word
     asp: np.ndarray = field(default=None)        # 1.0 where the candidate restores a dropped aspirate h
     extra: np.ndarray = field(default=None)      # (n_candidates, len(EXTRA)) v5 features
+    is_extra: np.ndarray = field(default=None)   # True where the candidate comes from the extra dictionary (v7)
 
 
 def restores_vowels(word: str, cand: str) -> bool:
@@ -94,6 +97,24 @@ def restores_vowels(word: str, cand: str) -> bool:
 
 
 VOWELS = frozenset("aeiou")
+
+
+def splits_clusters(word: str, cand: str) -> bool:
+    """True if `cand` is `word` with vowels inserted and every inserted vowel sits between two consonants: the chat
+    skeleton spellings krna -> karna, bht -> bohat, agr -> agar. Not vowel lengthening (bat -> baat, pas -> paas) and
+    not a dropped final vowel (rah -> raha), which are ordinary typos or valid spelling variants."""
+    if len(cand) <= len(word):
+        return False
+    i, ins = 0, []
+    for j, ch in enumerate(cand):
+        if i < len(word) and ch == word[i]:
+            i += 1
+        elif ch in VOWELS:
+            ins.append(j)
+        else:
+            return False
+    return i == len(word) and all(0 < j < len(cand) - 1 and cand[j - 1] not in VOWELS and cand[j + 1] not in VOWELS
+                                  for j in ins)
 
 
 def is_subsequence(a: str, b: str) -> bool:
@@ -146,6 +167,8 @@ def choose(f: Features, w: Weights, known: bool, use_ctx: bool = True, use_style
     if tau is None and known and not short and w.tau_rare_ctx > 0 and use_ctx and \
             f.ctx[best] - f.ctx[0] >= w.rare_margin:
         thr = min(thr, w.tau_rare_ctx)   # rare word, but the context clearly prefers the correction
+    if w.tau_extra > 0 and f.is_extra is not None and f.is_extra[best]:
+        thr = max(thr, w.tau_extra)
     if p[best] >= thr and p[best] > p[0]:
         return f.candidates[best], float(p[best])
     return f.candidates[0], float(p[0])

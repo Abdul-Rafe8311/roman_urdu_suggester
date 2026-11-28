@@ -39,3 +39,26 @@ def load_extra_words(spec: dict | None, vocab_dir: Path, chat_train: Path, vocab
         c = Counter(w for l in open(chat_train, encoding="utf-8") for w in l.lower().split())
         words |= {w for w, n in c.items() if n >= int(spec.get("chat_min_count", 1))}
     return {w: count for w in sorted(words) if len(w) >= min_len and w.isalpha() and w.isascii() and w not in vocab_words}
+
+
+def heldout_typo_rows(words: set[str], exclude: set[str], frac: float, seed: int, probs: dict[str, float],
+                      contexts: dict[str, list[str]], fallback: list[list[str]]) -> list[tuple[str, str, str]]:
+    """Validation typos whose targets are extra-dictionary words: one synthetic typo (src/data/typos.py, the
+    generator of typo_val.tsv) for each word of a seeded `frac` slice of `words - exclude`. `exclude` holds words the
+    char scorer saw as training targets and every gold-set word, so neither memorised pairs nor test words are
+    tuned on. Context: the word's previous words in `contexts` (validation sentences), else a fallback context.
+    Returns (noisy, clean, previous words)."""
+    import random
+
+    from src.data.typos import corrupt_word
+    rng = random.Random(seed)
+    pool = sorted(words - exclude)
+    held = sorted(rng.sample(pool, int(frac * len(pool))))
+    rows = []
+    for i, w in enumerate(held):
+        r = corrupt_word(w, rng, probs)
+        if r is None or r[0] == w:
+            continue
+        ctx = contexts.get(w) or fallback[i % len(fallback)]
+        rows.append((r[0], w, " ".join(ctx[-4:])))
+    return rows
