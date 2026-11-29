@@ -54,11 +54,14 @@ def main() -> None:
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--eval-only", action="store_true")
     ap.add_argument("--fresh-data", action="store_true", help="rebuild the cached candidate sets")
+    ap.add_argument("--ckpt-dir", type=Path, help="checkpoint dir (default: paths.checkpoints_dir)")
+    ap.add_argument("--out-model", type=Path, help="where char_best.pt is copied (default: models_dir/char_scorer.pt)")
+    ap.add_argument("--no-test", action="store_true", help="report validation splits only (keep test for one final check)")
     args = ap.parse_args()
     cfg = load_config()
     set_seed(cfg["seed"])
     P, c = cfg["paths"], cfg["char_scorer"]
-    proc, vdir, ck = resolve(P["processed_dir"]), resolve(P["vocab_dir"]), resolve(P["checkpoints_dir"])
+    proc, vdir, ck = resolve(P["processed_dir"]), resolve(P["vocab_dir"]), args.ckpt_dir or resolve(P["checkpoints_dir"])
     device = get_device(cfg["device"])
     sym = SymSpell(read_vocab(vdir / "vocab.tsv"), cfg["engine"]["max_edit_distance"])
     state = {"train_seconds": 0.0, "best": float("nan")}
@@ -107,8 +110,9 @@ def main() -> None:
             print(f"added {len(cr):,} chat pairs x{rep} and {len(cv):,} chat val pairs", flush=True)
         print(f"{len(ex):,} train / {len(vex):,} val listwise examples ready ({time.time() - t0:.0f}s)", flush=True)
         state = train_scorer(cfg, ex, vex, ck, device, resume=not args.fresh, log=lambda s: print(s, flush=True))
-        resolve(P["models_dir"]).mkdir(parents=True, exist_ok=True)
-        shutil.copy(ck / "char_best.pt", resolve(P["models_dir"]) / "char_scorer.pt")
+        dest = args.out_model or resolve(P["models_dir"]) / "char_scorer.pt"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ck / "char_best.pt", dest)
     model = load_scorer(ck / "char_best.pt")
     rows = []
     # frequency weight chosen on VALIDATION only
@@ -119,7 +123,7 @@ def main() -> None:
         if a > best_a:
             best_w, best_a = w, a
     print("freq weight chosen on val:", best_w, flush=True)
-    splits = {"val": proc / "typo_val.tsv", "test": proc / "typo_test.tsv"}
+    splits = {"val": proc / "typo_val.tsv"} if args.no_test else {"val": proc / "typo_val.tsv", "test": proc / "typo_test.tsv"}
     if c.get("chat_val_pairs"):
         splits["chat_val"] = resolve(c["chat_val_pairs"])
     for split, path in splits.items():
@@ -131,7 +135,7 @@ def main() -> None:
                          "notes": f"OOV typos only; freq weight {best_w} (val-tuned)"})
     rows.append({"model": "char_scorer", "task": "performance", "metric": "model_size_mb",
                  "value": round(M.dir_size_mb(ck / "char_best.pt"), 2), "subset": "", "notes": "fp32 checkpoint"})
-    M.write_results(resolve(P["experiments_dir"]) / "char_results.csv", rows)
+    M.write_results(resolve(P["experiments_dir"]) / ("char_results_val.csv" if args.no_test else "char_results.csv"), rows)
     M.log_experiment(resolve(P["experiments_dir"]) / "log.csv", f"char-{time.strftime('%Y%m%d-%H%M')}", "char_scorer", c,
                      cfg["data"]["dataset_version"], {"val_loss": state.get("best"), "freq_w": best_w},
                      state.get("train_seconds", 0), "eval-only" if args.eval_only else "")

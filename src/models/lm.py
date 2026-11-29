@@ -214,7 +214,8 @@ def finetune_lm(cfg: dict, vocab: Vocab, train_sents: list[str], extra_sents: li
     epoch; lm_ft_best.pt is the checkpoint with the lowest formal + chat validation loss among those whose formal loss
     is at most the starting loss + `formal_tol`. Stops after `patience` evaluations without a new best.
     """
-    c = cfg["lm"]
+    ck = torch.load(init, map_location=device, weights_only=False)
+    c = {**cfg["lm"], **ck.get("cfg", {})}  # the starting checkpoint's architecture (e.g. a bigger LM than the config)
     out_dir.mkdir(parents=True, exist_ok=True)
     X, Y = make_windows(list(train_sents) + list(extra_sents) * extra_repeat, vocab, c["context_len"], 0, cfg["seed"] + 100)
     Xv, Yv = make_windows(val_sents, vocab, c["context_len"], c["val_samples"], cfg["seed"] + 1)
@@ -223,7 +224,6 @@ def finetune_lm(cfg: dict, vocab: Vocab, train_sents: list[str], extra_sents: li
     Xd, Yd = torch.from_numpy(X).to(device), torch.from_numpy(Y).to(device)
     n_train = len(X)
     del X, Y
-    ck = torch.load(init, map_location=device, weights_only=False)
     model = GRULM(ck["vocab_size"], c["emb_dim"], c["hidden_dim"], c["layers"], c["dropout"]).to(device)
     model.load_state_dict(ck["model"])
     opt = torch.optim.Adam(model.parameters(), lr=lr)

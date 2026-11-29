@@ -96,8 +96,10 @@ class Engine:
                  ngram=None, ngram_alpha: float = 0.0, max_ed: int = 2, min_len: int = 3, unk_ctx_logp: float = -14.0,
                  flags: Flags | None = None, context_pairs: dict[str, str] | None = None,
                  english_known: set[str] | None = None, long_vowel_min_len: int = 5,
-                 function_word_min_count: int = 100000):
-        """`english_known`: large English lexicon guarding the loanword rule; without it the rule is off."""
+                 function_word_min_count: int = 100000, alpha_by_bucket: dict[str, float] | None = None,
+                 suggest_cache: dict | None = None):
+        """`english_known`: large English lexicon guarding the loanword rule; without it the rule is off.
+        `alpha_by_bucket` / `suggest_cache`: per-context N-gram blend weights and recent-words cache (see suggest.py)."""
         self.vocab, self.lm, self.scorer = vocab, lm, scorer
         self.loanwords = Loanwords(english, english_known) if english_known else None
         self.long_vowel_min_len = long_vowel_min_len
@@ -110,7 +112,7 @@ class Engine:
         self.trusted, self.groups = trusted_variants, all_variants
         self.w, self.min_len, self.unk_ctx = weights, min_len, unk_ctx_logp
         self.flags = flags or Flags()
-        self.suggester = Suggester(lm, ngram, ngram_alpha, all_variants)
+        self.suggester = Suggester(lm, ngram, ngram_alpha, all_variants, alpha_by_bucket, suggest_cache)
         self.abbrev = self._abbreviation_ratios()
         self.function_words = {w for w, n in self.freq.items() if len(w) == 2 and n >= function_word_min_count}
         self.extra: set[str] = set()      # extra correction-dictionary words (configure_dictionary)
@@ -188,13 +190,15 @@ class Engine:
         english, english_known = word_set("english_common.txt"), word_set("english_known.txt")
         weights = Weights()
         wj = models / "engine_config.json"
-        alpha = 0.0
+        alpha, by_bucket, cache = 0.0, {}, None
         if wj.exists():
             d = json.loads(wj.read_text())
             weights = Weights.from_dict(d["weights"])
             alpha = d.get("ngram_alpha", 0.0)
+            by_bucket = d.get("ngram_alpha_by_bucket", {})
+            cache = d.get("suggest_cache")
         ng = None
-        if with_ngram and (models / "ngram.pkl").exists() and alpha > 0:
+        if with_ngram and (models / "ngram.pkl").exists() and (alpha > 0 or any(a > 0 for a in by_bucket.values())):
             from src.models.ngram import NGramModel
             ng = NGramModel.load(models / "ngram.pkl")
         trusted = load_variants(vdir / "variants.tsv", trusted_only=True)
@@ -203,13 +207,15 @@ class Engine:
                    cfg["engine"]["max_edit_distance"], flags=flags,
                    context_pairs=cfg["engine"].get("context_pairs"), english_known=english_known,
                    long_vowel_min_len=cfg["engine"].get("long_vowel_min_len", 5),
-                   function_word_min_count=cfg["engine"].get("function_word_min_count", 100000))
+                   function_word_min_count=cfg["engine"].get("function_word_min_count", 100000),
+                   alpha_by_bucket=by_bucket if ng is not None else None, suggest_cache=cache)
         conf = json.loads(wj.read_text()) if wj.exists() else {}
         spec = conf.get("dictionary")
+        # chat words come from this file (a frozen copy keeps a deployed engine fixed when the chat set grows)
+        chat_file = resolve(P.get("synthetic_dir", "data/synthetic")) / ((spec or {}).get("chat_file") or "chat_train.txt")
         from src.engine.dictionary import load_extra_words
         if spec or conf.get("max_cands"):
-            extra = load_extra_words(spec, vdir, resolve(P.get("synthetic_dir", "data/synthetic")) / "chat_train.txt",
-                                     set(vocab.stoi))
+            extra = load_extra_words(spec, vdir, chat_file, set(vocab.stoi))
             eng.configure_dictionary(extra, (spec or {}).get("ctx"), conf.get("max_cands"))
         vf = conf.get("valid_forms") or {}
         eng.valid_form_min = int(vf.get("min_count", 0))
@@ -217,8 +223,7 @@ class Engine:
         mode = vf.get("protect_extra") or "none"
         if mode in ("chat", "all") and eng.extra:
             eng.protected_extra = set(eng.extra) if mode == "all" else eng.extra & set(load_extra_words(
-                {"sources": ["chat"], "min_len": 1}, vdir, resolve(P.get("synthetic_dir", "data/synthetic"))
-                / "chat_train.txt", set(vocab.stoi)))
+                {"sources": ["chat"], "min_len": 1}, vdir, chat_file, set(vocab.stoi)))
         ss = conf.get("short_spelling") or {}
         if ss.get("min_count", 0) > 0:
             eng.set_short_spellings(int(ss["min_count"]), float(ss.get("ratio", 20.0)), int(ss.get("min_len", 3)))
@@ -227,7 +232,7 @@ class Engine:
         sf = conf.get("short_form") or {}
         if eng.short_forms and sf.get("beta", 0) > 0:
             from src.engine.short_forms import FILE_NAME, RightContext
-            eng.short_next = RightContext.load(vdir / FILE_NAME)
+            eng.short_next = RightContext.load(vdir / sf.get("file", FILE_NAME))   # counts file named per config
             eng.short_beta, eng.short_mu = float(sf["beta"]), float(sf.get("mu", 100.0))
             eng.short_mu2 = float(sf.get("mu2", 0.0))
         return eng

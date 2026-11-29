@@ -69,7 +69,7 @@ def keystroke_savings(sentences: Sequence[str], suggest: Callable[[list[str], st
     for s in sentences:
         w = s.split()
         for i, tgt in enumerate(w):
-            ctx = w[max(0, i - 4):i]
+            ctx = w[:i]  # whole sentence so far (models read their own window; the recent-words cache reads all)
             base += len(tgt) + 1
             typed = 0
             cost = len(tgt) + 1

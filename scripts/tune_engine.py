@@ -268,29 +268,20 @@ def main() -> None:
         wr.writeheader()
         wr.writerows(curve)
 
-    # N-gram blend weight for suggestions (validation top-3)
-    alpha = 0.0
-    try:
-        from src.engine.suggest import Suggester
-        from src.models.ngram import NGramModel
-        ng = NGramModel.load(resolve(P["models_dir"]) / "ngram.pkl")
-        vset = set(eng.vocab.itos[3:])
-        ex = R.nextword_examples(M.sample(R.read_lines(resolve(P["interim_dir"]) / "val.txt"), 1500, cfg["seed"]), vset)
-        scores = {}
-        for a in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
-            sg = Suggester(eng.lm, ng, a)
-            scores[a] = sum(t in [w for w, _ in sg.suggest(c, "", 3)] for c, t in ex) / len(ex)
-        alpha = max(scores, key=scores.get)
-        print("ngram blend alpha (val top3):", scores, "->", alpha, flush=True)
-    except Exception as e:  # n-gram artifact is optional
-        print("skipping blend tuning:", e)
+    # suggestion settings (N-gram blend per context bucket, recent-words cache) are tuned by scripts/tune_suggest.py;
+    # keep the current ones so retuning correction does not reset them
+    conf_path = resolve(P["models_dir"]) / "engine_config.json"
+    prev = json.loads(conf_path.read_text()) if conf_path.exists() else {}
+    suggest_keys = {k: prev[k] for k in ("ngram_alpha", "ngram_alpha_by_bucket", "suggest_cache", "suggest_val",
+                                         "suggest_val_config") if k in prev}
 
-    out = {"weights": best.to_dict(), "ngram_alpha": alpha, "tuned_on": "validation",
+    out = {"weights": best.to_dict(), "ngram_alpha": suggest_keys.pop("ngram_alpha", 0.0), **suggest_keys,
+           "tuned_on": "validation",
            "val_metrics": {k: round(v, 4) for k, v in best_m.items()}, "fcr_constraint": 0.8 * target,
            "val_stage6": {k: round(v, 4) for k, v in r6.items()},
            "english_keep_constraint": round(eng_min, 4), "oov_change_constraint": round(oov_max, 4),
            "short_word_constraint": round(short_min, 4)}
-    (resolve(P["models_dir"]) / "engine_config.json").write_text(json.dumps(out, indent=2))
+    conf_path.write_text(json.dumps(out, indent=2))
     M.log_experiment(resolve(P["experiments_dir"]) / "log.csv", f"engine-tune-{time.strftime('%Y%m%d-%H%M')}", "engine",
                      best.to_dict(), cfg["data"]["dataset_version"], best_m, time.time() - t0, "validation-only tuning")
 

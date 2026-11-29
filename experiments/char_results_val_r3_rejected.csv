@@ -1,0 +1,11 @@
+model,task,metric,value,subset,notes
+char_scorer_r3_rejected_vs_edit,candidate_ranking,oov_typos,6036,synthetic_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,candidate_recall,1.0,synthetic_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,edit_top1,0.7704,synthetic_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,char_top1,0.8068,synthetic_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,char_freq_top1,0.8554,synthetic_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,oov_typos,2275,synthetic_chat_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,candidate_recall,1.0,synthetic_chat_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,edit_top1,0.5807,synthetic_chat_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,char_top1,0.6277,synthetic_chat_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"
+char_scorer_r3_rejected_vs_edit,candidate_ranking,char_freq_top1,0.7143,synthetic_chat_val,"OOV typos only; freq weight 0.8 (val-tuned); retrained with all 86,503 chat pairs; rejected (deployed scorer better)"

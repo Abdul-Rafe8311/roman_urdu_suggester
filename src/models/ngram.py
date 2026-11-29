@@ -67,6 +67,11 @@ class NGramModel:
         ids = [2] * (2 - len(ids)) + ids
         return ids[0], ids[1]
 
+    def context_counts(self, context: list[str]) -> tuple[int, int]:
+        """Training counts of the trigram context (last two words) and bigram context (last word)."""
+        c1, c2 = self._ctx_ids(context)
+        return self.tri_ctx.get(c1 * self.V + c2, 0), self.bi_ctx.get(c2, 0)
+
     def scores(self, context: list[str]) -> np.ndarray:
         """Stupid-backoff score for every vocabulary id (higher = more likely)."""
         c1, c2 = self._ctx_ids(context)

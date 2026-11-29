@@ -1,0 +1,66 @@
+model,task,metric,value,subset,notes
+lm_current,suggest_tuning,top1,0.187,validation,0_global_current
+lm_current,suggest_tuning,top3,0.3089,validation,0_global_current
+lm_current,suggest_tuning,prefix1_top3,0.5958,validation,0_global_current
+lm_current,suggest_tuning,prefix2_top3,0.7105,validation,0_global_current
+lm_current,suggest_tuning,objective,0.4506,validation,0_global_current
+lm_current,suggest_tuning,keystroke_savings_pct,34.3677,validation,0_global_current
+lm_current,suggest_tuning,top1,0.1868,validation,0b_global_retuned
+lm_current,suggest_tuning,top3,0.3091,validation,0b_global_retuned
+lm_current,suggest_tuning,prefix1_top3,0.5962,validation,0b_global_retuned
+lm_current,suggest_tuning,prefix2_top3,0.7105,validation,0b_global_retuned
+lm_current,suggest_tuning,objective,0.4506,validation,0b_global_retuned
+lm_current,suggest_tuning,keystroke_savings_pct,34.3815,validation,0b_global_retuned
+lm_current,suggest_tuning,top1,0.1871,validation,1_per_bucket
+lm_current,suggest_tuning,top3,0.3102,validation,1_per_bucket
+lm_current,suggest_tuning,prefix1_top3,0.5967,validation,1_per_bucket
+lm_current,suggest_tuning,prefix2_top3,0.7114,validation,1_per_bucket
+lm_current,suggest_tuning,objective,0.4514,validation,1_per_bucket
+lm_current,suggest_tuning,keystroke_savings_pct,34.3746,validation,1_per_bucket
+lm_current,suggest_tuning,top1,0.1869,validation,2_cache
+lm_current,suggest_tuning,top3,0.3093,validation,2_cache
+lm_current,suggest_tuning,prefix1_top3,0.5982,validation,2_cache
+lm_current,suggest_tuning,prefix2_top3,0.7133,validation,2_cache
+lm_current,suggest_tuning,objective,0.4519,validation,2_cache
+lm_current,suggest_tuning,keystroke_savings_pct,34.5059,validation,2_cache
+lm_current,cache_grid,objective,0.4506,validation_table,weight=0.0 decay=1.0
+lm_current,cache_grid,objective,0.4519,validation_table,weight=0.01 decay=1.0
+lm_current,cache_grid,objective,0.4518,validation_table,weight=0.01 decay=0.9
+lm_current,cache_grid,objective,0.4516,validation_table,weight=0.01 decay=0.7
+lm_current,cache_grid,objective,0.4513,validation_table,weight=0.01 decay=0.5
+lm_current,cache_grid,objective,0.4517,validation_table,weight=0.02 decay=1.0
+lm_current,cache_grid,objective,0.4518,validation_table,weight=0.02 decay=0.9
+lm_current,cache_grid,objective,0.4514,validation_table,weight=0.02 decay=0.7
+lm_current,cache_grid,objective,0.4509,validation_table,weight=0.02 decay=0.5
+lm_current,cache_grid,objective,0.4513,validation_table,weight=0.03 decay=1.0
+lm_current,cache_grid,objective,0.4513,validation_table,weight=0.03 decay=0.9
+lm_current,cache_grid,objective,0.451,validation_table,weight=0.03 decay=0.7
+lm_current,cache_grid,objective,0.4504,validation_table,weight=0.03 decay=0.5
+lm_current,cache_grid,objective,0.4501,validation_table,weight=0.05 decay=1.0
+lm_current,cache_grid,objective,0.45,validation_table,weight=0.05 decay=0.9
+lm_current,cache_grid,objective,0.4495,validation_table,weight=0.05 decay=0.7
+lm_current,cache_grid,objective,0.4485,validation_table,weight=0.05 decay=0.5
+lm_current,cache_grid,objective,0.448,validation_table,weight=0.08 decay=1.0
+lm_current,cache_grid,objective,0.4476,validation_table,weight=0.08 decay=0.9
+lm_current,cache_grid,objective,0.4466,validation_table,weight=0.08 decay=0.7
+lm_current,cache_grid,objective,0.4448,validation_table,weight=0.08 decay=0.5
+lm_current,cache_grid,objective,0.4442,validation_table,weight=0.12 decay=1.0
+lm_current,cache_grid,objective,0.4438,validation_table,weight=0.12 decay=0.9
+lm_current,cache_grid,objective,0.4413,validation_table,weight=0.12 decay=0.7
+lm_current,cache_grid,objective,0.4383,validation_table,weight=0.12 decay=0.5
+lm_current,cache_grid,objective,0.4366,validation_table,weight=0.2 decay=1.0
+lm_current,cache_grid,objective,0.4351,validation_table,weight=0.2 decay=0.9
+lm_current,cache_grid,objective,0.4304,validation_table,weight=0.2 decay=0.7
+lm_current,cache_grid,objective,0.426,validation_table,weight=0.2 decay=0.5
+lm_current,blend_bucket,alpha,0.45,validation_table,c1_bi; n=32; gain=
+lm_current,blend_bucket,alpha,0.6,validation_table,c1_tri_hi; n=7750; gain=0.000312
+lm_current,blend_bucket,alpha,0.45,validation_table,c1_tri_lo; n=112; gain=
+lm_current,blend_bucket,alpha,0.6,validation_table,c1_tri_mid; n=713; gain=3.9e-05
+lm_current,blend_bucket,alpha,0.5,validation_table,c2_bi; n=975; gain=0.00011
+lm_current,blend_bucket,alpha,0.5,validation_table,c2_tri_hi; n=4771; gain=0.000379
+lm_current,blend_bucket,alpha,0.3,validation_table,c2_tri_lo; n=972; gain=0.000133
+lm_current,blend_bucket,alpha,0.65,validation_table,c2_tri_mid; n=1888; gain=0.000183
+lm_current,blend_bucket,alpha,0.3,validation_table,c3_bi; n=6406; gain=7.8e-05
+lm_current,blend_bucket,alpha,0.4,validation_table,c3_tri_hi; n=28968; gain=0.00052
+lm_current,blend_bucket,alpha,0.3,validation_table,c3_tri_lo; n=5264; gain=0.000334
+lm_current,blend_bucket,alpha,0.35,validation_table,c3_tri_mid; n=12329; gain=0.00081

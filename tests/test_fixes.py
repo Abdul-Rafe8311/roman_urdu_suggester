@@ -249,3 +249,20 @@ def test_distrusted_extra_context_does_not_lower_the_threshold():
     w = dict(ctx=0.1, tau_known=0.9, tau_rare_ctx=0.8, rare_margin=4.0)
     assert rerank.choose(f, Weights(**w), known=True)[0] == "mehngay"             # fake 5-nat margin unlocks 0.8
     assert rerank.choose(f, Weights(**w, distrust_extra_ctx=1.0), known=True)[0] == "mehnga"
+
+
+# ---------------------------------------------------------------- synthetic set: stable train / val split
+def test_stable_split_keeps_previous_sides_and_hashes_new_sentences():
+    import sys
+    sys.path.insert(0, "scripts")
+    from build_synthetic import stable_split
+    previous = {"train": ["ghar chalo", "khana kha lo", "purani baat"], "val": ["kal milte hain"]}
+    lines = ["ghar chalo", "khana kha lo", "kal milte hain"] + [f"naya jumla number {i}" for i in range(400)]
+    parts = stable_split(lines, previous, 0.05)
+    assert parts["train"][:2] == ["ghar chalo", "khana kha lo"] and parts["val"][0] == "kal milte hain"
+    assert "purani baat" not in parts["train"]                         # no longer kept: dropped
+    assert set(parts["train"]) | set(parts["val"]) == set(lines) and not set(parts["train"]) & set(parts["val"])
+    assert 5 <= len(parts["val"]) - 1 <= 45                            # ~5% of the 400 new sentences
+    assert stable_split(lines, previous, 0.05) == parts                # deterministic
+    again = stable_split(lines, parts, 0.05)                           # rebuilding keeps every side
+    assert again == parts

@@ -27,10 +27,13 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--threads", type=int, default=0, help="torch CPU threads (0 = torch default)")
     ap.add_argument("--write", action="store_true", help="update the latency rows in experiments/final_results.csv")
+    ap.add_argument("--models-dir", default=None, help="engine directory (default: paths.models_dir)")
     a = ap.parse_args()
     if a.threads:
         torch.set_num_threads(a.threads)
     cfg = load_config()
+    if a.models_dir:
+        cfg["paths"]["models_dir"] = a.models_dir
     set_seed(cfg["seed"])
     eng = Engine.load(cfg, with_ngram=True)
     d = F.load_eval_data(cfg)

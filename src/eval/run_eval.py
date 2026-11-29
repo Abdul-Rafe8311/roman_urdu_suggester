@@ -17,15 +17,18 @@ def read_lines(path: Path) -> list[str]:
     return [l.strip() for l in open(path, encoding="utf-8") if l.strip()]
 
 
-def nextword_examples(sentences: list[str], vocab: set[str], context_len: int = 4) -> list[tuple[list[str], str]]:
+def nextword_examples(sentences: list[str], vocab: set[str], context_len: int | None = None
+                      ) -> list[tuple[list[str], str]]:
     """(context, target) for every position i >= 1 whose target is in the vocabulary (OOV targets are excluded
-    and their share is reported separately by `oov_rate`)."""
+    and their share is reported separately by `oov_rate`). The context is every previous word of the sentence
+    (`context_len` caps it): the models read only their own window (LM 4 words, N-gram 2), the suggester's
+    recent-words cache reads all of it."""
     ex = []
     for s in sentences:
         w = s.split()
         for i in range(1, len(w)):
             if w[i] in vocab:
-                ex.append((w[max(0, i - context_len):i], w[i]))
+                ex.append((w[0 if context_len is None else max(0, i - context_len):i], w[i]))
     return ex
 
 

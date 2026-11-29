@@ -43,6 +43,9 @@ class StubLM:
             p[self.vocab.stoi["ghar"]] *= 20
         return torch.log(p / p.sum() + 1e-12).float()
 
+    def log_probs_batch(self, contexts: list[list[str]]) -> torch.Tensor:
+        return torch.stack([self.log_probs(c) for c in contexts])
+
 
 @pytest.fixture(scope="session")
 def tiny_vocab():

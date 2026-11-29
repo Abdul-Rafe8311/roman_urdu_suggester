@@ -68,7 +68,8 @@ def main() -> None:
 
     for k, v in F.eval_suggest(eng, d, cfg).items():
         metric, subset = k.split("@")
-        add("next_word", metric, v, subset, "engine suggester (LM" + (" + n-gram blend" if eng.suggester.alpha else "") + ")")
+        add("next_word", metric, v, subset, "engine suggester (LM" + (" + n-gram blend" if eng.suggester.uses_ngram else "")
+            + (" + recent-words cache" if eng.suggester.cache else "") + ")")
 
     sents = d["sentences"][:300]
     ks = M.keystroke_savings(sents, lambda c, p, k: [w for w, _ in eng.suggester.suggest(c, p, k)], 3)

@@ -1354,3 +1354,3206 @@ sb	sab	drop_vowel	samjha do unhe
 ke	ek	swap	unhe sab ki qismat
 nhi	nahi	delete	ki qismat ek jaisi
 hot	hoti	drop_vowel	qismat ek jaisi nahi
+perecnt	percent	swap	assi
+ok	ko	swap	itwar
+hn	hain	drop_vowels	nani aayi
+aayi	aayi	none	nani
+nn	nani	drop_vowels	
+carger	charger	missing_h	
+bbhi	bhi	double	charger
+dn	din	drop_vowel	bhai karachi se teen
+mera	mera	none	
+kue	ke	keyboard	karachi se teen din
+ten	teen	drop_vowel	mera bhai karachi se
+es	se	swap	mera bhai karachi
+rawha	raha	keyboard	din ke liye aa
+karach	karachi	delete	mera bhai
+bhy	bhai	chat_ending	mera
+h	hai	short_form	ke liye aa raha
+axa	aa	keyboard	teen din ke liye
+lie	liye	delete	se teen din ke
+asu	sau	swap	ne is mahine paanch
+si	is	swap	van wale uncle ne
+awle	wale	swap	bachon ki van
+panch	paanch	drop_vowel	uncle ne is mahine
+ban	van	keyboard	bachon ki
+ns	ne	keyboard	ki van wale uncle
+lki	ki	keyboard	bachon
+uncle	uncle	none	bachon ki van wale
+bchn	bachon	drop_vowels	
+brh	barha	drop_vowels	is mahine paanch sau
+dye	diye	drop_vowels	mahine paanch sau barha
+ti	thi	short_form	mein aaj cheeni nahi
+anhi	nahi	swap	chai mein aaj cheeni
+wl	wale	drop_vowels	office ke neeche
+k	ki	short_form	ke neeche wale dhabe
+asj	aaj	keyboard	dhabe ki chai mein
+offc	office	drop_vowels	
+mn	mein	short_form	wale dhabe ki chai
+k	ke	short_form	office
+cheni	cheeni	drop_vowel	ki chai mein aaj
+islajabad	islamabad	keyboard	mera dost
+mr	mera	drop_vowels	
+ha	hai	short_form	naya flat dhoond raha
+vo	do	keyboard	flat dhoond raha hai
+nya	naya	drop_vowels	mera dost islamabad mein
+dhnd	dhoond	drop_vowels	islamabad mein naya flat
+kmron	kamron	drop_vowel	dhoond raha hai do
+dst	dost	drop_vowels	mera
+mein	mein	none	mera dost islamabad
+flt	flat	drop_vowel	dost islamabad mein naya
+rha	raha	delete	mein naya flat dhoond
+lke	ke	keyboard	khala ne bataya
+mn	mein	drop_vowels	bataya ke unke ghar
+kala	khala	delete	
+en	ne	swap	khala
+hia	hai	swap	naya bacha paida hua
+pda	paida	drop_vowels	ghar mein naya bacha
+batya	bataya	drop_vowel	khala ne
+bach	bacha	delete	unke ghar mein naya
+nya	naya	drop_vowel	ke unke ghar mein
+ghr	ghar	drop_vowel	ne bataya ke unke
+hua	hua	none	mein naya bacha paida
+nay	naya	delete	group mein boss ne
+oss	boss	delete	office ke group mein
+beja	bheja	missing_h	boss ne naya schedule
+h	hai	short_form	ne naya schedule bheja
+kw	ke	keyboard	office
+ne	ne	none	ke group mein boss
+grop	group	drop_vowel	office ke
+offc	office	drop_vowels	
+scchedule	schedule	double	mein boss ne naya
+mein	mein	none	office ke group
+ek	ke	swap	dost ne kaha
+maha	kaha	keyboard	dost ne
+dst	dost	drop_vowels	
+mketro	metro	keyboard	ke woh mera intezar
+wwoh	woh	double	dost ne kaha ke
+pwr	par	keyboard	mera intezar metro station
+kraega	karega	swap	intezar metro station par
+tation	station	delete	woh mera intezar metro
+mra	mera	drop_vowels	ne kaha ke woh
+nahi	nayi	keyboard	purani motorcycle bech ke
+k	ke	short_form	apni purani motorcycle bech
+kharreedi	khareedi	double	motorcycle bech ke nayi
+mtrcycle	motorcycle	drop_vowels	abbu ne apni purani
+abb	abbu	drop_vowel	
+apn	apni	drop_vowel	abbu ne
+purai	purani	delete	abbu ne apni
+nd	ne	keyboard	abbu
+lis	is	keyboard	ne kaha ke woh
+owh	woh	swap	bhai ne kaha ke
+ied	eid	swap	ke woh is dafa
+gar	ghar	missing_h	is dafa eid par
+nfe	ne	keyboard	bhai
+sa	aa	keyboard	eid par ghar nahi
+k	ke	short_form	bhai ne kaha
+ni	nahi	short_form	dafa eid par ghar
+bhae	bhai	short_form	
+pag	par	keyboard	woh is dafa eid
+kahx	kaha	keyboard	bhai ne
+ghr	ghar	drop_vowels	humne apne
+k	ke	short_form	humne apne ghar
+bhar	bahar	drop_vowel	humne apne ghar ke
+apne	apne	none	humne
+lafaye	lagaye	keyboard	bahar chhote chhote pauday
+pta	peeta	drop_vowels	bhai sirf doodh patti
+atti	patti	delete	bhai sirf doodh
+ddh	doodh	drop_vowels	bhai sirf
+hia	hai	swap	sirf doodh patti peeta
+sir	sirf	delete	bhai
+bhae	bhai	short_form	
+nni	nani	delete	
+kwehti	kehti	keyboard	nani
+ach	acha	drop_vowels	murabba dil ke liye
+ain	hain	delete	nani kehti
+mrbba	murabba	drop_vowels	nani kehti hain
+kw	ke	keyboard	kehti hain murabba dil
+dio	dil	keyboard	nani kehti hain murabba
+hai	hai	none	dil ke liye acha
+liyee	liye	double	hain murabba dil ke
+aukr	aur	keyboard	mujhe saada daal mash
+orti	roti	swap	daal mash aur tandoori
+chzahiye	chahiye	keyboard	mash aur tandoori roti
+daa	daal	delete	mujhe saada
+aada	saada	delete	mujhe
+mujhe	mujhe	none	
+amm	ammi	drop_vowel	
+min	mein	drop_vowel	ammi ne bhindi
+en	ne	swap	ammi
+zyada	zyada	none	ne bhindi mein pyaz
+daaala	daala	double	bhindi mein pyaz zyada
+bbachay	bachay	double	
+en	ne	swap	usman
+ha	hai	short_form	ne nayi gari li
+gri	gari	drop_vowels	usman ne nayi
+nyi	nayi	drop_vowel	usman ne
+lu	li	keyboard	usman ne nayi gari
+ahi	hai	swap	mohalle mein milad rakha
+rakah	rakha	swap	ne mohalle mein milad
+ne	ne	none	rabia aunty
+rabia	rabia	none	
+meinn	mein	double	rabia aunty ne mohalle
+bajo	baji	keyboard	shazia
+shadj	shadi	keyboard	shazia baji ki
+men	mein	drop_vowel	shazia baji ki shadi
+boht	bohat	drop_vowel	baji ki shadi mein
+k	ki	short_form	shazia baji
+mzaa	maza	swap	ki shadi mein bohat
+aay	aaya	delete	shadi mein bohat maza
+shzaia	shazia	swap	
+dotor	doctor	delete	aleena ne kaha woh
+nwe	ne	keyboard	aleena
+hia	hai	swap	woh doctor banna chahti
+wooh	woh	double	aleena ne kaha
+chht	chahti	drop_vowels	kaha woh doctor banna
+kaah	kaha	swap	aleena ne
+baje	baje	none	bank do
+bnk	bank	drop_vowels	
+bnd	band	drop_vowel	bank do baje
+jat	jata	drop_vowel	do baje band ho
+hko	ho	keyboard	bank do baje band
+hzi	hai	keyboard	baje band ho jata
+do	do	none	bank
+hazar	hazaar	drop_vowel	doodh chaar
+ddh	doodh	drop_vowels	
+caar	chaar	missing_h	doodh
+kr	kar	short_form	pankha tez
+ddo	do	double	pankha tez kar
+online	online	none	ka bill bhar dena
+bijlii	bijli	double	
+dna	dena	drop_vowels	bijli ka bill bhar
+ka	ka	none	bijli
+bhr	bhar	drop_vowels	bijli ka bill
+lkho	likho	drop_vowel	date neeche
+dats	date	keyboard	
+km	kaam	drop_vowels	dhyan se
+arna	karna	delete	dhyan se kaam
+andhi	aandhi	drop_vowels	kal raat itni tez
+ks	ke	keyboard	itni tez aandhi chali
+itn	itni	drop_vowel	kal raat
+kl	kal	short_form	
+razat	raat	keyboard	kal
+gy	gaya	drop_vowels	ke humara ped gir
+ir	gir	delete	chali ke humara ped
+chlai	chali	swap	raat itni tez aandhi
+fha	tha	keyboard	par gond laga diya
+min	main	drop_vowel	school mein ek dafa
+men	mein	drop_vowel	school
+gond	gond	none	teacher ki kursi par
+schol	school	delete	
+lga	laga	drop_vowel	ki kursi par gond
+eek	ek	double	school mein
+pat	par	keyboard	ne teacher ki kursi
+dya	diya	drop_vowel	kursi par gond laga
+krsi	kursi	drop_vowel	main ne teacher ki
+mi	ki	keyboard	dafa main ne teacher
+ne	ne	none	mein ek dafa main
+kyn	kyun	delete	kuch le nahi gaye
+kuc	kuch	missing_h	
+el	le	swap	kuch
+gye	gaye	drop_vowels	kuch le nahi
+hnahi	nahi	keyboard	kuch le
+aga	laga	delete	kyun ke kutta bhonkne
+kutt	kutta	drop_vowel	nahi gaye kyun ke
+k	ke	short_form	le nahi gaye kyun
+masin	main	keyboard	jab
+ghabrahaat	ghabrahat	double	par gaya to bohat
+ti	thi	missing_h	gaya to bohat ghabrahat
+bohat	bohat	none	naukri par gaya to
+ja	jab	delete	
+pra	par	swap	main pehli dafa naukri
+gayaa	gaya	double	pehli dafa naukri par
+phli	pehli	drop_vowels	jab main
+ed	eid	drop_vowel	is dafa
+sa	sab	delete	is dafa eid par
+mli	mil	swap	eid par sab cousins
+k	ke	short_form	par sab cousins mil
+apr	par	swap	is dafa eid
+idn	din	swap	inshallah ek
+ekk	ek	double	inshallah
+apni	apni	none	inshallah ek din
+cmpny	company	drop_vowels	inshallah ek din apni
+qe	se	keyboard	agle mahine
+oka	ka	keyboard	agle mahine se ghar
+fudget	budget	keyboard	mahine se ghar ka
+gar	ghar	missing_h	agle mahine se
+dekht	dekhte	delete	
+hot	hota	drop_vowel	dekhte hain kya
+ky	kya	drop_vowel	dekhte hain
+haain	hain	double	dekhte
+hal	hai	keyboard	dekhte hain kya hota
+se	se	none	kyun naraz ho mujh
+ktun	kyun	keyboard	
+yo	ho	keyboard	kyun naraz
+mjh	mujh	drop_vowels	kyun naraz ho
+bant	banti	drop_vowel	kaise
+kashmiri	kashmiri	none	kaise banti hai
+hi	hai	delete	kaise banti
+dni	din	swap	kitne
+ai	hai	delete	kitne din ki chhutti
+k	ki	short_form	kitne din
+chutti	chhutti	delete	kitne din ki
+bra	bara	drop_vowel	kitna
+ktn	kitna	drop_vowels	
+ghr	ghar	drop_vowels	kitna bara
+hal	hai	keyboard	kitna bara ghar
+hai	hai	none	naukri kaisi chal rahi
+aisi	kaisi	delete	tumhari naukri
+rahi	rahi	none	tumhari naukri kaisi chal
+ttumhari	tumhari	double	
+chl	chal	drop_vowels	tumhari naukri kaisi
+hai	hai	none	aap ka naam kya
+ka	ka	none	aap
+nama	naam	swap	aap ka
+ap	aap	delete	
+kya	kya	none	aap ka naam
+ha	hai	drop_vowel	kya baat
+reahe	rahe	keyboard	hai bohat khush lag
+ky	kya	drop_vowel	
+yho	ho	keyboard	bohat khush lag rahe
+boht	bohat	drop_vowel	kya baat hai
+khsh	khush	drop_vowel	kya baat hai bohat
+lay	lag	keyboard	baat hai bohat khush
+bat	baat	short_form	kya
+yka	kya	swap	
+una	suna	delete	kya tum ne
+tm	tum	drop_vowel	kya
+en	ne	swap	kya tum
+ha	hai	drop_vowel	kya isme discount
+ky	kya	short_form	
+garamh	garam	keyboard	pani
+hua	hua	none	pani garam nahi
+ni	nahi	short_form	pani garam
+pai	pani	delete	
+nhi	nahi	drop_vowel	gari start
+rqhi	rahi	keyboard	gari start nahi ho
+gar	gari	drop_vowel	
+hl	ho	keyboard	gari start nahi
+strt	start	drop_vowel	gari
+nsa	na	keyboard	agar main
+arna	karna	delete	aaun to intezar mat
+mta	mat	swap	na aaun to intezar
+agr	agar	drop_vowels	
+mn	main	short_form	agar
+ot	to	swap	agar main na aaun
+se	se	none	jab
+ajb	jab	swap	
+eoh	woh	keyboard	jab se
+hao	hai	keyboard	jab se woh gaya
+agya	gaya	swap	jab se woh
+hi	hai	delete	gaya hai ghar suna
+sunaa	suna	double	woh gaya hai ghar
+gmar	ghar	keyboard	se woh gaya hai
+dpatta	dupatta	delete	
+bi	bhi	short_form	dupatta ki kinari
+ik	ki	swap	dupatta
+luti	ulti	swap	dupatta ki kinari bhi
+niss	miss	keyboard	
+nah	nahi	drop_vowel	woh class mein dhyan
+en	ne	swap	miss
+wh	woh	drop_vowel	miss ne kaha
+men	mein	drop_vowel	ne kaha woh class
+det	deta	drop_vowel	class mein dhyan nahi
+clss	class	drop_vowels	miss ne kaha woh
+aha	kaha	delete	miss ne
+sahli	saheli	drop_vowel	meri
+lahory	lahore	chat_ending	meri saheli
+mr	meri	drop_vowels	
+gay	gayi	drop_vowel	saheli lahore shift ho
+ankhn	aankhon	drop_vowels	
+mn	mein	drop_vowels	aankhon
+gy	gaye	drop_vowels	aankhon mein aansu aa
+aaq	aa	keyboard	aankhon mein aansu
+hy	hai	short_form	phone ka camera zabardast
+camra	camera	delete	naye phone ka
+zabardasst	zabardast	double	naye phone ka camera
+ka	ka	none	naye phone
+phone	phone	none	naye
+naye	naye	none	
+keht	kehta	delete	woh
+who	woh	swap	
+wahna	wahan	swap	woh kehta hai
+jak	jao	keyboard	kehta hai wahan aa
+hak	hai	keyboard	woh kehta
+kaa	ka	double	online kapre bechne
+onliny	online	chat_ending	
+gya	gaya	drop_vowels	pehle hafte badan toot
+bdan	badan	drop_vowel	pehle hafte
+pehle	pehle	none	
+tpot	toot	keyboard	pehle hafte badan
+haft	hafte	drop_vowel	pehle
+karo	karo	none	hai roz thori walk
+droz	roz	keyboard	doctor ne kaha hai
+kha	kaha	drop_vowels	doctor ne
+wazlk	walk	keyboard	kaha hai roz thori
+docor	doctor	delete	
+hy	hai	short_form	doctor ne kaha
+ne	ne	none	doctor
+thri	thori	drop_vowel	ne kaha hai roz
+maseoof	masroof	keyboard	sab apni zindagi mein
+hani	hain	swap	apni zindagi mein masroof
+zibdagi	zindagi	keyboard	sab apni
+zab	sab	keyboard	
+mien	mein	swap	sab apni zindagi
+apnik	apni	keyboard	sab
+muhe	mujhe	delete	pota
+chlna	chalana	drop_vowels	pota mujhe mobile
+hai	hai	none	mujhe mobile chalana sikhata
+mble	mobile	drop_vowels	pota mujhe
+poita	pota	keyboard	
+aataa	aata	double	mahine baad jawab
+aad	baad	delete	mahine
+jwaab	jawab	swap	mahine baad
+ta	tha	missing_h	mahine baad jawab aata
+baqt	baat	keyboard	ab to har minute
+hr	har	drop_vowel	ab to
+minte	minute	drop_vowel	ab to har
+wb	ab	keyboard	
+mobil	mobile	drop_vowel	ne alarm laga diya
+aga	laga	delete	pota ne alarm
+en	ne	swap	pota
+pta	pota	drop_vowel	
+dya	diya	drop_vowel	pota ne alarm laga
+mn	mein	drop_vowels	alarm laga diya mobile
+ta	ya	keyboard	khichri
+fkar	fikar	drop_vowel	beta paise ki
+mt	mat	drop_vowel	beta paise ki fikar
+ik	ki	swap	beta paise
+bta	beta	drop_vowel	
+kaxro	karo	keyboard	paise ki fikar mat
+banaya	banaya	none	purani tasveeron ka album
+prani	purani	delete	pote ne meri
+nd	ne	keyboard	pote
+album	album	none	meri purani tasveeron ka
+mei	meri	delete	pote ne
+pote	pote	none	
+ai	hai	delete	tasveeron ka album banaya
+k	ka	short_form	ne meri purani tasveeron
+yh	yeh	drop_vowel	achi cheez hai
+chefz	cheez	keyboard	achi
+ach	achi	drop_vowel	
+ha	hai	short_form	achi cheez
+bjlli	billi	keyboard	aur hamari
+hamari	hamari	none	aur
+or	aur	short_form	
+bi	bhi	short_form	aur hamari billi
+bhae	bhai	short_form	
+lagaba	lagana	keyboard	bhai ko chashma
+uo	ko	keyboard	bhai
+chashm	chashma	drop_vowel	bhai ko
+gxya	gaya	keyboard	mera rubber kho
+rbbr	rubber	drop_vowels	mera
+mss	miss	drop_vowels	mera rubber kho gaya
+kyo	kho	keyboard	mera rubber
+mra	mera	drop_vowels	
+rahe	rahe	none	mandi mein mehnge mil
+han	hain	drop_vowel	mein mehnge mil rahe
+miil	mil	double	mandi mein mehnge
+mndi	mandi	drop_vowel	
+me	mein	short_form	mandi
+aur	aur	none	
+fk	ek	keyboard	aur
+def	de	keyboard	dusri company ki
+cmpany	company	drop_vowel	dusri
+koi	ki	keyboard	dusri company
+dsaat	saat	keyboard	nahi
+nah	nahi	drop_vowel	
+nau	nau	none	nahi saat aur
+aug	aur	keyboard	nahi saat
+h	hai	short_form	nahi saat aur nau
+rhi	rahi	short_form	mujhe bechaini ho
+ho	ho	none	mujhe bechaini
+mjhe	mujhe	drop_vowel	
+ha	hai	short_form	mujhe bechaini ho rahi
+buga	bura	keyboard	mujhe
+mujh	mujhe	drop_vowel	
+lga	laga	drop_vowels	mujhe bura nahi
+nai	nahi	delete	mujhe bura
+mli	mil	swap	mujhe sabak
+gaya	gaya	none	mujhe sabak mil
+muujhe	mujhe	double	
+gya	gaya	short_form	bojh utar
+utr	utar	drop_vowel	bojh
+hn	hain	drop_vowels	kapre bohat rangeen hote
+boht	bohat	short_form	unke kapre
+hte	hote	drop_vowel	unke kapre bohat rangeen
+raneen	rangeen	delete	unke kapre bohat
+k	ki	short_form	patriata mein cable car
+me	mein	short_form	patriata
+cr	car	drop_vowel	patriata mein cable
+prinncess	princess	double	hingol mein
+mein	mein	none	hingol
+hppe	hope	keyboard	hingol mein princess of
+fo	of	swap	hingol mein princess
+dekha	dekha	none	mein princess of hope
+lahoree	lahore	double	
+mn	mein	drop_vowels	lahore
+brdr	border	drop_vowels	lahore mein wagah
+k	ki	short_form	lahore mein wagah border
+entn	eenten	drop_vowels	mohenjo daro ki purani
+dro	daro	delete	mohenjo
+ik	ki	swap	mohenjo daro
+puran	purani	drop_vowel	mohenjo daro ki
+sham	shaam	drop_vowel	client ne kal
+design	design	none	kal shaam tak naya
+ka	kal	delete	client ne
+naya	naya	none	ne kal shaam tak
+clent	client	drop_vowel	
+hy	hai	short_form	tak naya design maanga
+tka	tak	swap	client ne kal shaam
+gyai	gayi	swap	ki license expire ho
+nayy	naye	chat_ending	
+ki	ki	none	naye software
+sftwre	software	drop_vowels	naye
+k	ka	short_form	it department ne vpn
+badwal	badal	keyboard	ne vpn ka password
+diay	diya	swap	vpn ka password badal
+it	it	none	
+departmeent	department	double	it
+paswsord	password	swap	department ne vpn ka
+ge	ne	keyboard	it department
+testing	testing	none	
+dwn	down	drop_vowels	testing environment
+haki	hai	keyboard	testing environment down
+shdai	shadi	swap	ne bataya ke unki
+mei	mein	delete	pandrah saal ki umar
+sal	saal	delete	ke unki shadi pandrah
+panrdah	pandrah	swap	bataya ke unki shadi
+unk	unki	drop_vowels	nani ne bataya ke
+koi	ki	keyboard	unki shadi pandrah saal
+uui	hui	keyboard	saal ki umar mein
+uar	umar	delete	shadi pandrah saal ki
+bataya	bataya	none	nani ne
+nan	nani	drop_vowel	
+k	ke	short_form	nani ne bataya
+kaha	kaha	none	nani ne
+drd	dard	drop_vowels	ke unke ghutne mein
+aaj	aaj	none	mein dard kam hai
+kew	ke	keyboard	nani ne kaha
+km	kam	drop_vowel	unke ghutne mein dard
+en	ne	swap	nani
+ha	hai	drop_vowel	ghutne mein dard kam
+emin	mein	swap	kaha ke unke ghutne
+nnai	nani	swap	
+vhhat	chhat	keyboard	ke saath mil ke
+sath	saath	drop_vowel	ne apne dosto ke
+ek	ke	swap	bhai ne apne dosto
+bhy	bhai	chat_ending	
+kiy	kiya	drop_vowel	ke chhat par barbecue
+nee	ne	double	bhai
+aapne	apne	double	bhai ne
+lar	par	keyboard	saath mil ke chhat
+ml	mil	delete	apne dosto ke saath
+nan	nani	drop_vowel	
+anpi	apni	swap	nani ne mere liye
+nef	ne	keyboard	nani
+lye	liye	drop_vowel	nani ne mere
+khas	khaas	drop_vowel	ne mere liye apni
+dau	dua	swap	mere liye apni khaas
+mr	mere	drop_vowels	nani ne
+pahi	parhi	delete	liye apni khaas dua
+fir	phir	short_form	chal theek hai
+hin	hain	drop_vowel	theek hai phir milte
+cal	chal	delete	
+thk	theek	drop_vowels	chal
+hai	hai	none	chal theek
+liu	li	keyboard	kahan se
+khan	kahan	drop_vowel	
+de	se	keyboard	kahan
+kch	kuch	drop_vowels	
+nhi	nahi	short_form	kuch
+chhr	chhor	delete	kuch nahi yaar
+yr	yaar	drop_vowels	kuch nahi
+nursy	nurse	chat_ending	doctor aur
+dctr	doctor	drop_vowels	
+or	aur	short_form	doctor
+rhe	rahe	drop_vowels	doctor aur nurse bhaag
+bhaag	bhaag	none	doctor aur nurse
+ten	teen	drop_vowel	mera bhai mujh se
+bra	bara	drop_vowel	mujh se teen saal
+uai	hai	keyboard	se teen saal bara
+mjh	mujh	drop_vowel	mera bhai
+bhae	bhai	short_form	mera
+mea	mera	delete	
+ee	se	keyboard	mera bhai mujh
+sl	saal	drop_vowels	bhai mujh se teen
+namak	namak	none	
+blkl	bilkul	drop_vowels	namak
+kanra	karna	swap	namak bilkul kam
+kamm	kam	double	namak bilkul
+subh	subah	delete	dawai roz
+dawia	dawai	swap	
+khaqli	khaali	keyboard	dawai roz subah
+oz	roz	delete	dawai
+kko	ko	double	beti
+gaya	gaya	none	beti ko chickenpox ho
+hoi	ho	keyboard	beti ko chickenpox
+bet	beti	delete	
+ninute	minute	keyboard	subah shaam das
+subwh	subah	keyboard	
+sham	shaam	drop_vowel	subah
+ds	das	delete	subah shaam
+ggari	gari	double	haan main
+hgaan	haan	keyboard	
+el	le	swap	haan main gari
+amin	main	swap	haan
+bazar	bazaar	delete	ichhra
+ha	hai	drop_vowel	mein lawn sasti milti
+mn	mein	drop_vowels	ichhra bazaar
+lawn	lawn	none	ichhra bazaar mein
+kke	ke	double	islamabad
+kitabon	kitabon	none	f seven markaz mein
+sveen	seven	swap	islamabad ke f
+k	ki	short_form	seven markaz mein kitabon
+udkaan	dukaan	swap	markaz mein kitabon ki
+mrkz	markaz	drop_vowels	islamabad ke f seven
+me	mein	short_form	ke f seven markaz
+islamabad	islamabad	none	
+chhaman	chaman	double	
+angkoor	angoor	keyboard	chaman mein
+mn	mein	drop_vowels	chaman
+ke	ke	none	chaman mein angoor
+bgh	baagh	drop_vowels	chaman mein angoor ke
+gxyi	gayi	keyboard	mil
+mill	mil	double	
+pi	pi	none	mehman ne chai
+nee	ne	double	mehman
+rawt	raat	keyboard	woh
+likhti	likhti	none	woh raat ko
+ko	ko	none	woh raat
+h	hai	short_form	woh raat ko likhti
+woh	woh	none	
+mn	main	short_form	
+kl	kal	delete	main
+rh	raha	drop_vowels	jab main ghar aa
+chota	chhota	missing_h	sarak par ek bilkul
+k	ka	short_form	bilkul chhota sa billi
+kl	kal	short_form	
+as	sa	swap	par ek bilkul chhota
+mla	mila	drop_vowel	sa billi ka bacha
+ke	ek	swap	tha to sarak par
+bhooka	bhooka	none	ka bacha mila jo
+man	main	drop_vowel	kal raat jab
+blkl	bilkul	short_form	to sarak par ek
+asa	aa	keyboard	raat jab main ghar
+englnd	england	drop_vowel	ke unki beti ko
+k	ke	short_form	khala ne bataya
+university	university	none	beti ko england ki
+k	ki	short_form	unki beti ko england
+ko	ko	none	bataya ke unki beti
+agyi	gayi	swap	university mein scholarship mil
+bataay	bataya	swap	khala ne
+il	mil	delete	ki university mein scholarship
+hkala	khala	swap	
+betji	beti	keyboard	ne bataya ke unki
+ha	hai	drop_vowel	mein scholarship mil gayi
+unk	unki	drop_vowel	khala ne bataya ke
+bhot	bohat	short_form	mil ke parhi aur
+ml	mil	drop_vowel	hum sab ne
+parh	parhi	delete	sab ne mil ke
+roy	roye	drop_vowel	ke parhi aur bohat
+sb	sab	short_form	hum
+uar	aur	swap	aur bohat roye bhi
+bh	bhi	drop_vowel	roye bhi aur hanse
+hnse	hanse	drop_vowel	bohat roye bhi aur
+ek	ke	swap	hum sab ne mil
+aur	aur	none	ne mil ke parhi
+bi	bhi	short_form	parhi aur bohat roye
+to	to	none	dafa interview dene gaya
+deny	dene	chat_ending	liye pehli dafa interview
+gya	gaya	short_form	pehli dafa interview dene
+phl	pehli	drop_vowels	mujhe naukri ke liye
+rahe	rahe	none	gaya to haath kaanp
+muje	mujhe	missing_h	
+liuye	liye	keyboard	mujhe naukri ke
+k	ke	short_form	mujhe naukri
+hth	haath	drop_vowels	interview dene gaya to
+intervisew	interview	keyboard	ke liye pehli dafa
+pohanch	pohanch	none	cheeni ke dabbe tak
+tau	tak	keyboard	cheentiyan cheeni ke dabbe
+k	ke	short_form	cheentiyan cheeni
+gyi	gayi	short_form	ke dabbe tak pohanch
+cheeni	cheeni	none	cheentiyan
+waa	wala	delete	doodh
+ha	hai	short_form	apni bhainsein khud paalta
+apn	apni	delete	doodh wala
+ddh	doodh	drop_vowels	
+khu	khud	delete	doodh wala apni bhainsein
+gari	gari	none	bhai bohat ehtiyat se
+ss	se	keyboard	driver bhai bohat ehtiyat
+hn	hain	short_form	ehtiyat se gari chalate
+bh	bhai	drop_vowels	driver
+bohag	bohat	keyboard	driver bhai
+drvr	driver	drop_vowels	
+flm	film	delete	ne hamare shehar mein
+shpooting	shooting	keyboard	shehar mein film ki
+mei	mein	delete	actor ne hamare shehar
+new	ne	keyboard	actor
+actopr	actor	keyboard	
+k	ki	short_form	mein film ki shooting
+hamar	hamare	delete	actor ne
+hehar	shehar	delete	actor ne hamare
+kki	ki	double	hamare shehar mein film
+mehnt	mehnat	delete	ke yeh ghar unki
+kii	ki	double	yeh ghar unki mehnat
+hi	hai	drop_vowel	unki mehnat ki kamai
+keht	kehte	drop_vowel	abbu
+lke	ke	keyboard	abbu kehte hain
+yehh	yeh	double	abbu kehte hain ke
+hin	hain	delete	abbu kehte
+uni	unki	delete	hain ke yeh ghar
+ghr	ghar	drop_vowels	kehte hain ke yeh
+abb	abbu	drop_vowels	
+bacay	bachay	missing_h	
+bard	bare	keyboard	bachay bhi yahan
+bi	bhi	short_form	bachay
+yqhan	yahan	keyboard	bachay bhi
+gay	gayi	drop_vowel	cycle ki ghanti toot
+mrei	meri	swap	abbu
+ik	ki	swap	abbu meri cycle
+ganti	ghanti	missing_h	abbu meri cycle ki
+abb	abbu	drop_vowel	
+tot	toot	drop_vowel	meri cycle ki ghanti
+cylce	cycle	swap	abbu meri
+han	haan	drop_vowel	
+k	ko	short_form	haan shaam
+bazara	bazaar	swap	haan shaam ko
+sham	shaam	drop_vowel	haan
+han	haan	drop_vowel	
+km	kaam	drop_vowels	haan bolo kya
+hai	hai	none	haan bolo kya kaam
+kyw	kya	keyboard	haan bolo
+tm	tum	drop_vowel	pakka aaunga naashta
+paka	pakka	delete	
+karwana	karwana	none	pakka aaunga naashta tum
+mien	mein	swap	karachi mein humidity august
+karaci	karachi	delete	
+mn	mein	short_form	karachi
+marvh	march	keyboard	kinnow december se
+sed	se	keyboard	kinnow december
+panch	paanch	drop_vowel	
+kilometerr	kilometer	double	paanch
+cala	chala	missing_h	paanch kilometer
+acah	acha	swap	bohat
+mwehsoos	mehsoos	keyboard	bohat acha
+hu	hua	drop_vowel	bohat acha mehsoos
+bht	bohat	drop_vowels	
+cpy	copy	drop_vowel	pichle malik ka cnic
+ak	ka	swap	pichle malik
+malik	malik	none	pichle
+len	lena	delete	malik ka cnic copy
+baej	baje	swap	hai main saarhe chaar
+ttheek	theek	double	
+az	aa	keyboard	main saarhe chaar baje
+mai	main	delete	theek hai
+h	hai	short_form	theek
+chr	chaar	drop_vowels	theek hai main saarhe
+hai	hai	none	kitni pyari subah
+hai	hai	none	thandi hawa chal rahi
+subh	subah	drop_vowel	kitni pyari
+pari	pyari	delete	kitni
+rh	rahi	drop_vowels	aaj thandi hawa chal
+aj	aaj	drop_vowel	kitni pyari subah hai
+ktn	kitni	drop_vowels	
+chl	chal	drop_vowel	hai aaj thandi hawa
+ahwa	hawa	swap	subah hai aaj thandi
+ammi	ammi	none	
+bsn	besan	drop_vowels	ammi ne
+en	ne	swap	abbu
+abb	abbu	drop_vowel	
+iabhi	kabhi	keyboard	abbu ne kaha
+kaa	kaha	delete	abbu ne
+akbhi	kabhi	swap	abbu ne kaha kabhi
+yai	hai	keyboard	kaha kabhi kabhi theek
+threk	theek	keyboard	ne kaha kabhi kabhi
+hawwa	hawa	keyboard	petrol pump par
+bi	bhi	missing_h	petrol pump par hawa
+pumo	pump	keyboard	petrol
+petroo	petrol	keyboard	
+pra	par	swap	petrol pump
+oil	oil	none	mechanic ne kaha brake
+kah	kaha	delete	mechanic ne
+ihatam	khatam	keyboard	ne kaha brake oil
+nne	ne	double	mechanic
+ha	hai	drop_vowel	kaha brake oil khatam
+wzle	wale	keyboard	gas
+badla	badla	none	gas wale ne cylinder
+nne	ne	double	gas wale
+og	log	delete	kitne
+practice	practice	none	
+zaj	aaj	keyboard	practice karo
+kro	karo	short_form	practice
+raat	raat	none	practice karo aaj
+thha	tha	double	cheese cake zabardast
+zabardst	zabardast	drop_vowel	cheese cake
+ck	cake	drop_vowels	cheese
+tffee	toffee	drop_vowel	ne kaha hamare liye
+lye	liye	drop_vowels	bachon ne kaha hamare
+be	ne	keyboard	bachon
+bachon	bachon	none	
+hamarre	hamare	double	bachon ne kaha
+kh	kaha	drop_vowels	bachon ne
+mn	mein	short_form	aaj raat ke khane
+aurr	aur	double	ammi ne bhuna gosht
+en	ne	swap	ke khane mein ammi
+banaye	banaye	none	gosht aur zeera chawal
+ike	ke	keyboard	aaj raat
+chawl	chawal	drop_vowel	bhuna gosht aur zeera
+qaj	aaj	keyboard	
+zeea	zeera	delete	ne bhuna gosht aur
+gost	gosht	delete	mein ammi ne bhuna
+rat	raat	drop_vowel	aaj
+amm	ammi	drop_vowel	raat ke khane mein
+latfe	late	keyboard	das minute
+minuts	minute	keyboard	das
+pohanca	pohancha	missing_h	das minute late
+dsas	das	keyboard	
+k	ke	short_form	mohalle
+hkush	khush	swap	mohalle ke log bohat
+bohat	bohat	none	mohalle ke log
+lg	log	delete	mohalle ke
+haing	hain	keyboard	ke log bohat khush
+lod	load	delete	garmiyon mein phir bhi
+garmiyno	garmiyon	swap	
+mn	mein	drop_vowels	garmiyon
+phr	phir	drop_vowels	garmiyon mein
+ghi	bhi	keyboard	garmiyon mein phir
+interivew	interview	swap	do ne
+ha	hai	drop_vowel	interview ke liye bulaya
+bulya	bulaya	drop_vowel	ne interview ke liye
+ly	liye	drop_vowels	do ne interview ke
+ek	ke	swap	do ne interview
+do	do	none	
+ne	ne	none	do
+kha	kaha	drop_vowel	unhon ne
+unhn	unhon	drop_vowels	
+hafrte	hafte	keyboard	unhon ne kaha agle
+nse	ne	keyboard	unhon
+ml	mil	drop_vowel	laptop aur id card
+ar	aur	drop_vowel	laptop
+gya	gaya	short_form	aur id card mil
+crd	card	drop_vowels	laptop aur id
+ar	kar	delete	kamre ka pankha awaaz
+k	ka	short_form	mere kamre
+aawaz	awaaz	swap	mere kamre ka pankha
+ha	hai	short_form	pankha awaaz kar raha
+rh	raha	drop_vowels	ka pankha awaaz kar
+mr	mere	drop_vowels	
+ml	mil	delete	naya project
+gya	gaya	drop_vowel	naya project mil
+project	project	none	naya
+naay	naya	swap	
+aram	garam	delete	geyser
+nh	nahi	drop_vowels	geyser garam
+gnaye	gaye	keyboard	ticket mil
+ml	mil	drop_vowel	ticket
+ticket	ticket	none	
+khatam	khatam	none	perfume
+hho	ho	double	radio sunte
+radi	radio	drop_vowel	
+kazb	kab	keyboard	abbu
+babu	abbu	swap	
+wlh	woh	keyboard	
+boht	bohat	short_form	uske notes
+sb	sab	drop_vowel	ne perfume laga ke
+ku	ko	short_form	perfume laga ke sab
+en	ne	swap	bhai
+ke	ke	none	bhai ne perfume laga
+lg	laga	drop_vowels	bhai ne perfume
+bhi	bhai	drop_vowels	
+mwaza	maza	keyboard	teen din khoob
+ten	teen	drop_vowel	
+in	din	delete	teen
+koob	khoob	missing_h	teen din
+dctr	doctor	drop_vowels	
+hi	hai	delete	doctor ka appointment
+ak	ka	swap	doctor
+sr	sir	drop_vowel	
+mr	mere	drop_vowels	sir
+km	kam	drop_vowel	sir mere marks
+mrks	marks	drop_vowels	sir mere
+gayy	gaye	chat_ending	mere marks kam lag
+llag	lag	double	sir mere marks kam
+pper	paper	drop_vowel	dikhao
+dikao	dikhao	missing_h	
+id	idea	drop_vowels	acha
+aca	acha	delete	
+ahi	hai	swap	acha idea
+kii	ki	double	haath baar baar phone
+phoen	phone	swap	haath baar baar
+baa	baar	delete	haath baar
+bar	baar	drop_vowel	haath
+th	tha	drop_vowel	phone ki taraf jata
+jwta	jata	keyboard	baar phone ki taraf
+araf	taraf	delete	baar baar phone ki
+hxath	haath	keyboard	
+gzrta	guzarta	drop_vowels	ke saath zyada waqt
+je	ke	keyboard	ghar walon
+hi	hai	delete	saath zyada waqt guzarta
+ghat	ghar	keyboard	
+asath	saath	swap	ghar walon ke
+ziada	zyada	short_form	ghar walon ke saath
+wqat	waqt	swap	walon ke saath zyada
+waalon	walon	double	ghar
+ab	ab	none	
+ek	ek	none	ab hafte mein
+meig	mein	keyboard	ab hafte
+hfte	hafte	drop_vowel	ab
+hbi	bhi	swap	padhai mein
+mn	mein	drop_vowels	padhai
+pasandeda	pasandeeda	drop_vowel	tumhara
+criketer	cricketer	delete	tumhara pasandeeda
+ha	hai	drop_vowel	tumhara pasandeeda cricketer kaun
+aun	kaun	delete	tumhara pasandeeda cricketer
+tumhara	tumhara	none	
+je	ne	keyboard	masjid ke imam sahab
+nikh	nikah	drop_vowel	
+imm	imam	drop_vowels	nikah masjid ke
+prhya	parhaya	drop_vowels	ke imam sahab ne
+masjd	masjid	drop_vowel	nikah
+sahab	sahab	none	nikah masjid ke imam
+k	ke	short_form	nikah masjid
+en	ne	swap	dulhe ke dosto
+see	se	double	ne dulhan ki saheliyon
+dlhn	dulhan	drop_vowels	dulhe ke dosto ne
+k	ki	short_form	saheliyon se joota churane
+mki	ki	keyboard	joota churane ki rasm
+ojota	joota	swap	dulhan ki saheliyon se
+kio	ki	keyboard	ke dosto ne dulhan
+kde	ke	keyboard	dulhe
+pr	par	drop_vowel	dulha dulhan stage
+dulhn	dulhan	delete	dulha
+stgae	stage	swap	dulha dulhan
+dulha	dulha	none	
+al	kal	delete	
+rat	raat	drop_vowel	kal
+baith	baith	none	kal raat chhat par
+pa	par	delete	kal raat chhat
+chaht	chhat	swap	kal raat
+k	ke	short_form	raat chhat par baith
+k	ke	short_form	khana zameen par baith
+khansa	khana	keyboard	abbu kehte hain
+xbbu	abbu	keyboard	
+hen	hain	short_form	abbu kehte
+pr	par	drop_vowel	kehte hain khana zameen
+bath	baith	drop_vowel	hain khana zameen par
+kh	khao	drop_vowels	zameen par baith ke
+sameen	zameen	keyboard	abbu kehte hain khana
+ekhte	kehte	swap	abbu
+sunah	subah	keyboard	dada kehte the
+dd	dada	drop_vowels	
+uth	utho	drop_vowels	kehte the subah jaldi
+jalid	jaldi	swap	dada kehte the subah
+khte	kehte	drop_vowel	dada
+hen	hain	short_form	ache log
+olg	log	swap	ache
+mmi	ammi	delete	
+ana	bana	delete	please mera naashta jaldi
+jldi	jaldi	delete	ammi please mera naashta
+mr	mera	drop_vowels	ammi please
+dwin	dein	keyboard	mera naashta jaldi bana
+krta	kurta	drop_vowels	dhobi bhai
+tazk	tak	keyboard	dhobi bhai kurta jumme
+dhobi	dhobi	none	
+chahiyf	chahiye	keyboard	bhai kurta jumme tak
+bhae	bhai	short_form	dhobi
+dctor	doctor	drop_vowel	
+shb	sahab	drop_vowels	doctor
+rha	raha	short_form	sahab bukhar nahi utar
+nahoi	nahi	keyboard	doctor sahab bukhar
+itar	utar	keyboard	doctor sahab bukhar nahi
+bjli	bijli	drop_vowels	sardi mein geyser
+sardi	sardi	none	
+par	par	none	sardi mein geyser bijli
+medin	mein	keyboard	sardi
+ddhoop	dhoop	double	
+oore	poore	delete	dhoop
+dn	din	delete	dhoop poore
+me	mein	short_form	shuru hote hi ghar
+brh	barh	drop_vowels	hi ghar mein shor
+gy	gaya	drop_vowels	ghar mein shor barh
+shru	shuru	drop_vowel	ki garmiyon ki chhuttiyan
+bgachon	bachon	keyboard	
+hte	hote	drop_vowel	garmiyon ki chhuttiyan shuru
+garmiykn	garmiyon	keyboard	bachon ki
+k	ki	short_form	bachon
+ki	ki	none	bachon ki garmiyon
+ghr	ghar	drop_vowel	chhuttiyan shuru hote hi
+es	se	swap	bachay khushi
+bachay	bachay	none	
+kushi	khushi	delete	bachay
+ohti	hoti	swap	samandar par hawa tez
+samandr	samandar	drop_vowel	
+awa	hawa	delete	samandar par
+ha	hai	delete	par hawa tez hoti
+pr	par	drop_vowel	samandar
+jam	jam	none	pani
+jaat	jata	swap	pani jam
+pai	pani	delete	
+tha	tha	none	pani jam jata
+aat	raat	delete	
+tk	tak	drop_vowel	raat ko der
+der	der	none	raat ko
+kko	ko	double	raat
+ppehle	pehle	double	abbu kehte hain
+khte	kehte	drop_vowels	abbu
+abbu	abbu	none	
+degrer	degree	keyboard	abbu kehte hain pehle
+hai	hain	delete	abbu kehte
+geely	geelay	drop_vowel	
+bstr	bistar	drop_vowels	geelay towel
+pr	par	delete	geelay towel bistar
+ma	mat	delete	geelay towel bistar par
+do	dho	delete	phal
+kao	khao	missing_h	phal dho ke
+phl	phal	drop_vowel	
+ek	ke	swap	phal dho
+ubaaal	ubaal	double	pani
+k	ke	short_form	pani ubaal
+piy	piyo	delete	pani ubaal ke
+ani	pani	delete	
+oani	pani	keyboard	pauday ko shaam ko
+shm	shaam	drop_vowels	pauday ko
+ku	ko	short_form	pauday ko shaam
+k	ko	short_form	pauday
+tar	har	keyboard	engine oil
+il	oil	delete	engine
+ten	teen	drop_vowel	engine oil har
+enginde	engine	keyboard	
+mein	mein	none	atm card kitne din
+din	din	none	atm card kitne
+cadr	card	swap	atm
+shrrti	shararti	drop_vowels	abbu bhi
+hi	bhi	delete	abbu
+abb	abbu	drop_vowel	
+tak	thak	delete	beti
+k	ke	short_form	beti thak
+ebti	beti	swap	
+gay	gayi	drop_vowel	beti thak ke so
+aso	so	keyboard	beti thak ke
+pr	par	drop_vowel	main ne waqt
+ns	ne	keyboard	main
+awqt	waqt	swap	main ne
+dy	diya	drop_vowels	ne waqt par bhar
+bhr	bhar	drop_vowel	main ne waqt par
+maiin	main	double	
+hai	hai	none	abbu pani geela kyun
+kuyn	kyun	swap	abbu pani geela
+gela	geela	delete	abbu pani
+pni	pani	drop_vowel	abbu
+anbu	abbu	keyboard	
+sazbi	sabzi	swap	jab doodh piyoge aur
+jab	jab	none	
+or	aur	short_form	jab doodh piyoge
+coodh	doodh	keyboard	jab
+kk	ki	keyboard	kal school
+chhutt	chhutti	delete	kal school ki
+ha	hai	short_form	kal school ki chhutti
+kl	kal	delete	
+schl	school	drop_vowels	kal
+dkh	dekh	drop_vowel	ab main cartoon
+sakta	sakta	none	ab main cartoon dekh
+xb	ab	keyboard	
+carton	cartoon	delete	ab main
+holn	hoon	keyboard	main cartoon dekh sakta
+mn	main	drop_vowels	ab
+urd	urdu	drop_vowel	kal
+kka	ka	double	kal urdu
+ahi	hai	swap	kal urdu ka imtihan
+kal	kal	none	
+chahiyy	chahiye	chat_ending	mujhe toffee ke paise
+toffey	toffee	chat_ending	ammi mujhe
+k	ke	short_form	ammi mujhe toffee
+mujbe	mujhe	keyboard	ammi
+axmmi	ammi	keyboard	
+bhy	bhai	chat_ending	
+mee	mere	delete	bhai ne
+dy	diye	drop_vowels	ne mere khilone tor
+tr	tor	drop_vowel	bhai ne mere khilone
+gaya	gaya	none	gurya ka dupatta kho
+amm	ammi	drop_vowel	
+merii	meri	double	ammi
+duptta	dupatta	drop_vowel	ammi meri gurya ka
+ko	kho	delete	meri gurya ka dupatta
+kka	ka	double	ammi meri gurya
+pchli	pichli	drop_vowels	
+rh	raha	drop_vowels	pichli dafa sher so
+do	so	keyboard	pichli dafa sher
+qher	sher	keyboard	pichli dafa
+ta	tha	short_form	dafa sher so raha
+mra	mera	drop_vowel	
+gya	gaya	short_form	mera volcano phat
+hot	hoti	drop_vowel	beta galti sab se
+sab	sab	none	baat nahi beta galti
+kki	koi	keyboard	
+naho	nahi	keyboard	koi baat
+beta	beta	none	koi baat nahi
+baxt	baat	keyboard	koi
+haii	hai	double	galti sab se hoti
+calclator	calculator	drop_vowel	woh jis mein
+js	jis	delete	woh
+wh	woh	drop_vowel	
+hota	hota	none	jis mein calculator laga
+hy	hai	short_form	mein calculator laga hota
+mein	mein	none	woh jis
+lga	laga	drop_vowel	woh jis mein calculator
+bhy	bhai	chat_ending	
+nee	ne	double	bhai
+jalyi	jalayi	drop_vowel	bhai ne torch
+torcm	torch	keyboard	bhai ne
+he	ne	keyboard	ammi
+laga	laga	none	ammi ne dawai
+mmi	ammi	delete	
+daaai	dawai	keyboard	ammi ne
+hy	hai	short_form	cat ka naam mano
+ua	ka	keyboard	cat
+nam	naam	drop_vowel	cat ka
+el	le	swap	ammi please ek billi
+bill	billi	delete	ammi please ek
+mmi	ammi	delete	
+ta	tha	missing_h	ka din bohat acha
+k	ka	short_form	aaj
+aca	acha	missing_h	aaj ka din bohat
+aja	aaj	swap	
+boht	bohat	short_form	aaj ka din
+dn	din	delete	aaj ka
+walle	wale	double	abbu chhutti
+lee	le	double	abbu chhutti wale din
+chhtti	chhutti	drop_vowel	abbu
+dni	din	swap	abbu chhutti wale
+wbbu	abbu	keyboard	
+chahiye	chahiye	none	mujhe stethoscope
+mjhe	mujhe	drop_vowels	
+ki	koi	drop_vowel	mujhe
+skaa	saka	swap	mujhe koi pakar nahi
+pqkar	pakar	keyboard	mujhe koi
+mujh	mujhe	drop_vowel	
+nai	nahi	delete	mujhe koi pakar
+gamri	garmi	swap	aaj van mein bohat
+vn	van	drop_vowel	aaj
+aj	aaj	delete	
+ti	thi	short_form	van mein bohat garmi
+bhat	bohat	drop_vowel	aaj van mein
+mmein	mein	double	aaj van
+use	use	none	ka template kaun sa
+as	sa	swap	slides ka template kaun
+ka	ka	none	slides
+kaun	kaun	none	slides ka template
+karein	karein	none	template kaun sa use
+suko	usko	swap	
+lsagaye	lagaye	keyboard	usko bolo headphones
+phr	phir	short_form	agle semester
+sehester	semester	keyboard	agle
+krn	karna	drop_vowels	agle semester phir try
+try	try	none	agle semester phir
+karna	karna	none	shaam ko try
+trey	try	keyboard	shaam ko
+kko	ko	double	shaam
+shama	shaam	swap	
+aaye	aaye	none	hai mere to paanch
+ro	to	keyboard	acha hai mere
+hai	hai	none	acha
+panch	paanch	drop_vowel	acha hai mere to
+ere	mere	delete	acha hai
+ach	acha	drop_vowel	
+uqiz	quiz	swap	sir ne kaha surprise
+sr	sir	drop_vowel	
+khaa	kaha	swap	sir ne
+hga	hoga	drop_vowels	ne kaha surprise quiz
+ne	ne	none	sir
+hai	hai	none	paper parhne ko diya
+ku	ko	short_form	ne research paper parhne
+dia	diya	delete	research paper parhne ko
+sr	sir	drop_vowel	
+ppaer	paper	swap	sir ne research
+vna	van	swap	
+hai	hain	delete	van book karwa lete
+lety	lete	chat_ending	van book karwa
+kawa	karwa	delete	van book
+ar	aur	drop_vowel	
+bhij	bhi	keyboard	aur lunch
+kqa	ka	keyboard	kis
+ksi	kis	swap	
+zro	zero	drop_vowels	dono ka
+dono	dono	none	
+k	ka	short_form	dono
+ak	ka	swap	mere roommate
+hy	hai	short_form	mere roommate ka birthday
+mee	mere	delete	
+aj	aaj	drop_vowel	roommate ka birthday hai
+rata	raat	swap	ka birthday hai aaj
+mn	mein	drop_vowels	check kar lo inbox
+chck	check	drop_vowels	
+ar	kar	delete	check
+hala	chala	delete	bonus ka kuch pata
+kuchn	kuch	keyboard	bonus ka
+bons	bonus	drop_vowel	
+pat	pata	drop_vowel	bonus ka kuch
+k	ka	short_form	bonus
+jmein	mein	keyboard	attendance machine
+nhi	nahi	drop_vowel	attendance machine mein finger
+lg	lag	drop_vowel	machine mein finger nahi
+rha	raha	short_form	mein finger nahi lag
+fingr	finger	drop_vowel	attendance machine mein
+mahcine	machine	swap	attendance
+mubara	mubarak	delete	
+hio	ho	keyboard	mubarak
+lana	lana	none	mubarak ho mithai
+mithai	mithai	none	mubarak ho
+raha	raha	none	ka ac nahi chal
+nhi	nahi	drop_vowels	office ka ac
+chl	chal	drop_vowel	office ka ac nahi
+kaa	ka	double	office
+office	office	none	
+kra	kar	swap	pooch
+dekh	dekho	drop_vowel	pooch kar
+poch	pooch	drop_vowel	
+al	all	delete	ghalti se reply
+gy	gaya	drop_vowels	se reply all ho
+ghlti	ghalti	drop_vowel	
+hto	ho	keyboard	ghalti se reply all
+es	se	swap	ghalti
+se	se	none	hr
+tr	hr	keyboard	
+kro	karo	delete	hr se baat
+bat	baat	short_form	hr se
+oate	late	keyboard	candidate
+ayaa	aaya	swap	candidate late
+interview	interview	none	candidate late aaya
+mn	mein	drop_vowels	candidate late aaya interview
+hft	hafte	drop_vowels	payment agle
+karebga	karega	keyboard	payment agle hafte
+gzaya	gaya	keyboard	laptop charger ghar reh
+ghar	ghar	none	mera laptop charger
+rh	reh	drop_vowel	mera laptop charger ghar
+chargre	charger	swap	mera laptop
+mer	mera	drop_vowel	
+kab	kab	none	jumma
+aayeag	aayega	swap	jumma kab
+mndy	monday	drop_vowels	
+k	ko	short_form	monday
+daftxr	daftar	keyboard	monday ko phir wohi
+fir	phir	short_form	monday ko
+woi	wohi	delete	monday ko phir
+cualna	chalna	keyboard	liberty market
+lberty	liberty	drop_vowel	
+mraket	market	swap	liberty
+haai	hai	double	liberty market chalna
+dukzandar	dukandar	keyboard	
+nne	ne	double	dukandar
+bht	bohat	short_form	dukandar ne
+zyadas	zyada	keyboard	dukandar ne bohat
+waia	wala	keyboard	yeh
+ha	hai	short_form	yeh wala brand nahi
+branmd	brand	keyboard	yeh wala
+yet	yeh	keyboard	
+nai	nahi	delete	yeh wala brand
+le	le	none	koi bhi
+bhi	bhi	none	koi
+koii	koi	double	
+aai	aao	keyboard	koi bhi le
+sac	sach	missing_h	
+ain	hain	delete	sach mein chalo dekhte
+emin	mein	swap	sach
+cchalo	chalo	double	sach mein
+dkhte	dekhte	drop_vowels	sach mein chalo
+pcahaas	pachaas	swap	
+rupa	rupay	delete	pachaas
+abb	abbu	delete	
+rhe	rahe	short_form	abbu keh
+gde	ge	keyboard	is dafa gaye lein
+gaye	gaye	none	rahe hain is dafa
+hn	hain	short_form	abbu keh rahe
+kh	keh	drop_vowel	abbu
+boht	bohat	short_form	mandi mein
+men	mein	drop_vowel	mandi
+mandi	mandi	none	
+thi	thi	none	mandi mein bohat bheer
+bher	bheer	drop_vowel	mandi mein bohat
+nna	na	double	meethe hain
+dekh	dekho	drop_vowel	hain na chakh ke
+chkh	chakh	delete	meethe hain na
+me	ke	keyboard	meethe hain na chakh
+hen	hain	short_form	meethe
+laro	karo	keyboard	saat ka try
+ty	try	delete	saat ka
+jka	ka	keyboard	saat
+sat	saat	drop_vowel	
+kla	ka	keyboard	sasti cheez
+anjm	anjaam	drop_vowels	sasti cheez ka
+bur	bura	drop_vowel	sasti cheez ka anjaam
+hi	hai	drop_vowel	ka anjaam bura hota
+hotaa	hota	double	cheez ka anjaam bura
+chz	cheez	drop_vowels	sasti
+dia	diya	delete	ne kurta ghalat sil
+drzi	darzi	drop_vowel	
+ghlat	ghalat	drop_vowel	darzi ne kurta
+ne	ne	none	darzi
+kurt	kurta	drop_vowel	darzi ne
+wh	woh	drop_vowel	
+new	ne	keyboard	raha hai naap aap
+naapp	naap	double	woh keh raha hai
+trha	tha	keyboard	naap aap ne diya
+rha	raha	short_form	woh keh
+azap	aap	keyboard	keh raha hai naap
+ai	hai	delete	woh keh raha
+ekh	keh	swap	woh
+dya	diya	drop_vowels	hai naap aap ne
+nai	nahi	short_form	in darziyon ka kuch
+sakga	sakta	keyboard	ka kuch nahi ho
+hho	ho	double	darziyon ka kuch nahi
+ka	ka	none	uff in darziyon
+ukch	kuch	swap	uff in darziyon ka
+ni	in	swap	uff
+iff	uff	keyboard	
+chahiyd	chahiye	keyboard	mujhe review parhne
+mujhy	mujhe	chat_ending	
+code	code	none	naya
+nay	naya	drop_vowel	
+lago	lagao	delete	naya code
+krte	karte	short_form	foodpanda se order
+hn	hain	drop_vowels	foodpanda se order karte
+rder	order	delete	foodpanda se
+es	se	swap	foodpanda
+pizz	pizza	drop_vowel	
+ay	ya	swap	pizza
+ie	le	keyboard	is dafa dukaan se
+dukaan	dukaan	none	is dafa
+sxe	se	keyboard	is dafa dukaan
+at	aate	drop_vowels	dafa dukaan se le
+hian	hain	swap	dukaan se le aate
+naih	nahi	swap	woh ghar par
+parf	par	keyboard	woh ghar
+wih	woh	keyboard	
+hn	hain	drop_vowels	woh ghar par nahi
+ghhar	ghar	double	woh
+not	note	drop_vowel	sau ka
+sua	sau	swap	
+hy	hai	short_form	sau ka note
+oa	ka	keyboard	sau
+amazn	amazon	drop_vowel	
+hy	hai	short_form	amazon se cheez mangwani
+chz	cheez	drop_vowels	amazon se
+me	mein	short_form	internet bhi hai us
+bi	bhi	short_form	internet
+ha	hai	drop_vowel	internet bhi
+intrnt	internet	drop_vowels	
+ami	ammi	delete	yeh to sasta hai
+yh	yeh	drop_vowel	
+ha	hai	drop_vowel	yeh to sasta
+ot	to	swap	yeh
+xasta	sasta	keyboard	yeh to
+hy	hai	short_form	kya
+ky	kya	drop_vowel	
+hafet	hafte	swap	cheez aane mein do
+gaye	gaye	none	mein do hafte lag
+ddo	do	double	cheez aane mein
+chz	cheez	drop_vowels	
+min	mein	delete	cheez aane
+anae	aane	swap	cheez
+lag	lag	none	aane mein do hafte
+wli	wali	short_form	upar
+mn	mein	short_form	upar wali shelf
+upr	upar	drop_vowels	
+chhor	chhor	none	neeche ka
+dok	do	keyboard	neeche ka chhor
+k	ka	short_form	neeche
+pln	plan	drop_vowel	bbq ka
+oa	ka	keyboard	bbq
+chat	chhat	missing_h	bbq ka plan hai
+pxr	par	keyboard	ka plan hai chhat
+h	hai	short_form	bbq ka plan
+ha	hai	drop_vowel	cheese mehngi
+mhngi	mehngi	drop_vowel	cheese
+ku	ko	short_form	kisi
+batain	batani	swap	kisi ko nahi
+nzahi	nahi	keyboard	kisi ko
+kisk	kisi	keyboard	
+es	se	swap	bana lo bache chawal
+bch	bache	drop_vowels	fried rice bana lo
+chwl	chawal	drop_vowels	rice bana lo bache
+ricee	rice	double	fried
+bwna	bana	keyboard	fried rice
+freid	fried	swap	
+baa	bana	delete	aaj main
+hpon	hoon	keyboard	aaj main bana leti
+aj	aaj	delete	
+ain	main	delete	aaj
+bih	bhi	swap	aur cheese
+uar	aur	swap	
+banati	banati	none	tum acha
+hho	ho	double	tum acha banati
+ach	acha	drop_vowel	tum
+tuhm	tum	keyboard	
+mn	mein	drop_vowels	saat baje eidgah
+saat	saat	none	
+bje	baje	delete	saat
+bnt	baant	drop_vowels	padosion mein
+doo	do	double	padosion mein baant
+mein	mein	none	padosion
+ein	mein	delete	fridge
+frridge	fridge	keyboard	
+jagh	jagah	drop_vowel	fridge mein
+nah	nahi	drop_vowel	fridge mein jagah
+ku	ko	short_form	bbq raat
+aat	raat	delete	bbq
+saaath	saath	double	tab sab
+sb	sab	short_form	tab
+htoe	hote	swap	tab sab saath
+ttab	tab	double	
+gya	gaya	short_form	sehri mein so
+sehr	sehri	drop_vowel	
+mmein	mein	double	sehri
+os	so	swap	sehri mein
+ilye	liye	swap	raat ko sehri ke
+wwala	wala	double	sehri ke liye dhol
+ko	ko	none	raat
+rt	raat	drop_vowels	
+fdhol	dhol	keyboard	ko sehri ke liye
+kke	ke	double	raat ko sehri
+sehi	sehri	delete	raat ko
+aata	aata	none	ke liye dhol wala
+ha	hai	short_form	liye dhol wala aata
+taayyar	tayyar	double	eid ka jora
+kka	ka	double	eid
+eid	eid	none	
+joera	jora	keyboard	eid ka
+h	hai	short_form	eid ka jora tayyar
+khla	khala	drop_vowel	
+kah	kaha	drop_vowel	khala ne
+en	ne	swap	khala
+owh	woh	swap	khala ne kaha
+dhlk	dholak	drop_vowels	khala ne kaha woh
+ku	ki	keyboard	chachu
+yari	gari	keyboard	chachu ki
+shb	sahab	drop_vowels	qazi
+klo	ko	keyboard	qazi sahab
+dya	diya	drop_vowel	qazi sahab ko bata
+bee	bees	delete	bohat zyada hai
+donga	doonga	delete	bohat zyada hai bees
+zayda	zyada	swap	bohat
+hy	hai	short_form	bohat zyada
+bohat	bohat	none	
+thna	tha	keyboard	ka khana bohat acha
+bohaat	bohat	double	valima ka khana
+aha	acha	delete	valima ka khana bohat
+khana	khana	none	valima ka
+ka	ka	none	valima
+th	thi	drop_vowel	kheer thandi
+khdeer	kheer	keyboard	
+sb	sab	drop_vowel	crockery bohat milti hai
+ku	ko	short_form	bohat milti hai sab
+ahi	hai	swap	crockery bohat milti
+boht	bohat	short_form	crockery
+ue	ke	keyboard	shadi
+bad	baad	drop_vowel	shadi ke
+khn	kahan	drop_vowels	shadi ke baad honeymoon
+shdai	shadi	swap	
+kao	karo	delete	bawarchi ko call
+ku	ko	short_form	bawarchi
+awarchi	bawarchi	delete	
+sur	aur	keyboard	tappay
+han	hain	drop_vowel	station par baithe
+apr	par	swap	station
+sttion	station	drop_vowel	
+boht	bohat	drop_vowel	train mein
+me	mein	short_form	train
+hy	hai	short_form	train mein bohat rush
+rsh	rush	drop_vowels	train mein bohat
+rain	train	delete	
+dt	deti	drop_vowels	hostess khana bhi
+khna	khana	drop_vowel	hostess
+ai	hai	delete	hostess khana bhi deti
+bi	bhi	short_form	hostess khana
+hn	hain	drop_vowels	lounge mein baithe
+men	mein	drop_vowel	lounge
+jne	jane	delete	murree
+hy	hai	short_form	murree jane ka plan
+ak	ka	swap	murree jane
+pplan	plan	keyboard	murree jane ka
+hi	hai	drop_vowel	road band
+bnd	band	drop_vowel	road
+wajh	wajah	drop_vowel	band hai barf ki
+baff	barf	keyboard	road band hai
+rd	road	drop_vowels	
+kk	ki	keyboard	road band hai barf
+es	se	swap	hai barf ki wajah
+waly	wale	chat_ending	local gari
+jaste	jate	keyboard	local gari wale le
+hen	hain	short_form	gari wale le jate
+lcal	local	drop_vowel	
+gri	gari	drop_vowels	local
+le	le	none	local gari wale
+pa	par	delete	service area
+ara	area	drop_vowels	service
+srvice	service	drop_vowel	
+isi	kisi	delete	
+rasta	rasta	none	kisi se
+poch	pooch	drop_vowel	kisi se rasta
+es	se	swap	kisi
+gya	gaya	short_form	visa lag
+pag	lag	keyboard	visa
+vsa	visa	drop_vowel	
+badshah	badshahi	drop_vowel	
+majsid	masjid	swap	badshahi
+stret	street	drop_vowel	food
+fod	food	delete	
+anarkal	anarkali	drop_vowel	
+bazara	bazaar	swap	anarkali
+zaror	zaroor	delete	le aana
+el	le	swap	
+ana	aana	drop_vowels	le
+haxi	hai	keyboard	bufet
+baje	baje	none	barah
+taak	tak	double	barah baje
+arah	barah	delete	
+hawwa	hawa	keyboard	samandari
+bnd	band	drop_vowel	samandari hawa
+samandar	samandari	drop_vowel	
+hai	hai	none	samandari hawa band
+uba	ubal	delete	nala
+nala	nala	none	
+pandrh	pandrah	delete	rickshaw wale ne
+walee	wale	double	rickshaw
+ns	ne	keyboard	rickshaw wale
+au	sau	delete	rickshaw wale ne pandrah
+rickshzaw	rickshaw	keyboard	
+iis	is	double	karachi kings jeetegi
+karachui	karachi	keyboard	
+kigns	kings	swap	karachi
+ha	hai	drop_vowel	bhi khana mil jata
+do	do	none	raat
+baj	baje	drop_vowel	raat do
+aat	raat	delete	
+mill	mil	double	do baje bhi khana
+bi	bhi	delete	raat do baje
+jaat	jata	swap	baje bhi khana mil
+khna	khana	drop_vowels	raat do baje bhi
+wahan	wahan	none	mera cousin
+hy	hai	short_form	cousin wahan kaam karta
+krt	karta	drop_vowels	mera cousin wahan kaam
+kam	kaam	short_form	mera cousin wahan
+mer	mera	delete	
+ghant	ghanta	drop_vowel	dha se gulberg ek
+se	se	none	dha
+ekk	ek	double	dha se gulberg
+boht	bohat	drop_vowel	lahore ke log
+dl	dil	drop_vowel	ke log bohat zinda
+hain	hain	none	log bohat zinda dil
+lg	log	drop_vowel	lahore ke
+lahor	lahore	delete	
+zind	zinda	delete	lahore ke log bohat
+k	ke	short_form	lahore
+sb	sab	delete	lahori nashta
+sse	se	keyboard	lahori nashta sab
+lhori	lahori	delete	
+nashtta	nashta	double	lahori
+bhari	bhaari	drop_vowel	lahori nashta sab se
+saao	saal	keyboard	pichle
+garl	gari	keyboard	lahore mein
+lahoe	lahore	delete	
+mushkl	mushkil	drop_vowel	lahore mein gari chalana
+ha	hai	short_form	mein gari chalana mushkil
+chalan	chalana	drop_vowel	lahore mein gari
+mn	mein	drop_vowels	lahore
+sazi	sabzi	delete	taza
+se	se	none	taza sabzi wahan
+tazaa	taza	double	
+whn	wahan	drop_vowels	taza sabzi
+hy	hai	short_form	mein makhan zyada hota
+krahi	karahi	drop_vowel	lahori
+zyawda	zyada	keyboard	lahori karahi mein makhan
+makhan	makhan	none	lahori karahi mein
+ohta	hota	swap	karahi mein makhan zyada
+nein	mein	keyboard	lahori karahi
+lahori	lahori	none	
+lahlre	lahore	keyboard	
+bttle	bottle	drop_vowels	pohanch kar pani ki
+pni	pani	drop_vowel	upar pohanch kar
+k	ki	short_form	upar pohanch kar pani
+upr	upar	drop_vowel	
+mar	kar	keyboard	upar pohanch
+pohnch	pohanch	drop_vowel	upar
+hn	hain	drop_vowels	saari cheezein sasti milti
+cheezwin	cheezein	keyboard	saari
+saar	saari	drop_vowel	
+traffi	traffic	delete	
+ka	kam	delete	traffic
+ahi	hai	swap	traffic kam
+seed	speed	delete	lekin
+agah	jagah	delete	lekin speed camera har
+caera	camera	delete	lekin speed
+lkn	lekin	short_form	
+hagr	har	keyboard	lekin speed camera
+k	ko	short_form	mein sab ek dusre
+hen	hain	short_form	ek dusre ko jaante
+ei	ek	keyboard	mohalle mein sab
+mai	mein	short_form	mohalle
+dusry	dusre	chat_ending	mohalle mein sab ek
+sb	sab	short_form	mohalle mein
+braf	barf	swap	
+chalen	chalein	drop_vowel	barf dekhne
+nationao	national	keyboard	
+ligrary	library	keyboard	national
+tijme	time	keyboard	saath baje ka
+ka	ka	none	saath baje
+sath	saath	drop_vowel	
+taxk	tak	keyboard	ka time das baje
+ds	das	drop_vowel	saath baje ka time
+bje	baje	drop_vowels	baje ka time das
+bajy	baje	chat_ending	saath
+shru	shuru	drop_vowel	time das baje tak
+bachn	bachon	drop_vowel	
+tarekh	tareekh	drop_vowel	bachon ko dikhao
+klo	ko	keyboard	bachon
+dkho	dikhao	drop_vowels	bachon ko
+nawazj	nawazi	keyboard	peshawar mein mehman
+meun	mein	keyboard	peshawar
+ha	hai	short_form	mein mehman nawazi bohat
+boht	bohat	drop_vowel	peshawar mein mehman nawazi
+pehsawar	peshawar	swap	
+grm	garam	drop_vowels	
+ek	ke	swap	garam pani
+ly	liye	drop_vowels	garam pani ke
+par	par	none	ke liye pateela chulhe
+pani	pani	none	garam
+lg	laga	drop_vowels	namak
+namk	namak	drop_vowel	
+kke	ke	double	namak laga
+ajm	jam	swap	sardiyon mein
+jti	jati	drop_vowels	sardiyon mein jam
+mn	mein	short_form	sardiyon
+ha	hai	short_form	sardiyon mein jam jati
+h	hai	short_form	khushk saali
+sasl	saal	keyboard	khushk saali hai kai
+kzi	kai	keyboard	khushk saali hai
+sli	saali	drop_vowels	khushk
+khhushk	khushk	double	
+whan	wahan	delete	
+ungle	jungle	delete	wahan juniper ke
+k	ke	short_form	wahan juniper
+shha	shah	swap	
+lam	alam	delete	shah rukn e
+rkn	rukn	drop_vowel	shah
+rshni	roshni	drop_vowel	raat ko
+rat	raat	drop_vowel	
+k	ko	short_form	raat
+mien	mein	swap	raat ko roshni
+k	ka	short_form	nawabon
+nawbon	nawabon	drop_vowel	
+sndhi	sindhi	delete	
+ht	hoti	drop_vowels	sindhi biryani teekhi
+h	hai	short_form	sindhi biryani teekhi hoti
+chr	chaar	drop_vowels	
+mn	mein	drop_vowels	naukri karachi
+hydreabad	hyderabad	swap	karachi mein hai ghar
+min	mein	delete	mein hai ghar hyderabad
+hak	hai	keyboard	naukri karachi mein
+karadhi	karachi	keyboard	naukri
+gghar	ghar	double	naukri karachi mein hai
+mai	mein	short_form	garmi
+hy	hai	short_form	mein nehar hi sukoon
+sukon	sukoon	drop_vowel	garmi mein nehar hi
+nhr	nehar	drop_vowels	garmi mein
+grami	garmi	swap	
+ih	hi	swap	garmi mein nehar
+snp	saanp	drop_vowels	
+dr	dar	drop_vowel	saanp ka
+k	ka	short_form	saanp
+hwi	hai	keyboard	saanp ka dar
+karan	karna	swap	spray
+sppray	spray	double	
+wh	woh	drop_vowel	
+hag	har	keyboard	woh
+hao	hai	keyboard	ek hi dawai deta
+dt	deta	drop_vowels	ki ek hi dawai
+ek	ek	none	woh har bimari ki
+k	ki	short_form	woh har bimari
+ih	hi	swap	har bimari ki ek
+daai	dawai	delete	bimari ki ek hi
+hin	hain	drop_vowel	chaupal mein bare baithe
+mein	mein	none	chaupal
+bwre	bare	keyboard	chaupal mein
+nshta	nashta	drop_vowels	gaon ka
+ahi	hai	swap	ka nashta bhari hota
+hta	hota	drop_vowels	gaon ka nashta bhari
+gaon	gaon	none	
+k	ka	short_form	gaon
+bari	bhari	missing_h	gaon ka nashta
+hi	hai	drop_vowel	sarkari rate kya
+rt	rate	drop_vowels	sarkari
+kya	kya	none	sarkari rate
+saarkari	sarkari	double	
+dd	dadi	drop_vowels	
+k	ka	short_form	dadi ke haath
+taath	haath	keyboard	dadi ke
+k	ke	short_form	dadi
+sg	saag	drop_vowels	dadi ke haath ka
+grm	garam	drop_vowels	
+gu	gur	delete	garam
+ak	ka	swap	garam gur bohat mazay
+mazy	mazay	drop_vowel	garam gur bohat
+boht	bohat	short_form	garam gur
+nsya	naya	keyboard	
+h	hai	short_form	naya lagwana
+hw	hawa	drop_vowels	subah thandi
+subau	subah	keyboard	
+cali	chali	missing_h	subah thandi hawa
+k	ki	short_form	bachay kaghaz
+bxchay	bachay	keyboard	
+chl	chala	drop_vowels	bachay kaghaz ki kashti
+ksht	kashti	drop_vowels	bachay kaghaz ki
+kahgaz	kaghaz	swap	bachay
+ain	hain	delete	ki kashti chala rahe
+gahe	rahe	keyboard	kaghaz ki kashti chala
+maty	mat	keyboard	bachon ko bahar
+bahatr	bahar	keyboard	bachon ko
+bacon	bachon	missing_h	
+kok	ko	keyboard	bachon
+kro	karo	drop_vowel	khirkiyan band
+khirkiya	khirkiyan	delete	
+ban	band	delete	khirkiyan
+kahhan	kahan	double	barish mein
+brish	barish	drop_vowel	
+mein	mein	none	barish
+kpray	kapray	drop_vowel	khana aur
+kana	khana	missing_h	
+au	aur	delete	khana
+hani	hain	swap	transformer jal jate
+jaty	jate	chat_ending	transformer jal
+jsl	jal	keyboard	transformer
+lg	log	drop_vowel	pehle
+khs	khas	drop_vowel	pehle log
+k	ki	short_form	pehle log khas
+pehle	pehle	none	
+hn	hain	short_form	unke ghutne bata dete
+edte	dete	swap	unke ghutne bata
+mn	mein	short_form	garmi
+bhot	bohat	short_form	mein bijli ka bill
+k	ka	short_form	garmi mein bijli
+bjl	bijli	drop_vowels	garmi mein
+gxrmi	garmi	keyboard	
+ay	aaya	drop_vowels	bijli ka bill bohat
+pahees	pachees	delete	
+jazaar	hazaar	keyboard	pachees
+whn	wahan	drop_vowels	
+hia	hai	swap	wahan thand
+thnd	thand	drop_vowels	wahan
+kma	kam	swap	namak
+nmaak	namak	swap	
+phle	pehle	drop_vowel	
+kch	kuch	short_form	pehle
+kha	kha	none	pehle kuch
+apni	pani	swap	ka sachet ghol lo
+mein	mein	none	sachet ghol lo pani
+ghok	ghol	keyboard	ors ka sachet
+k	ka	short_form	ors
+acnal	canal	swap	root
+ahi	hai	swap	root canal mehnga
+uo	ko	keyboard	bache
+h	hai	short_form	bache ko teeka lagwana
+teek	teeka	delete	bache ko
+bace	bache	missing_h	
+ka	kar	delete	kal discharge
+dscharge	discharge	drop_vowel	kal
+ksl	kal	keyboard	
+chz	cheez	drop_vowels	bhari
+utana	uthana	missing_h	bhari cheez mat
+amt	mat	swap	bhari cheez
+bhadi	bhari	keyboard	
+kawro	karo	keyboard	neend poori
+poor	poori	delete	neend
+neehd	neend	keyboard	
+hani	hain	swap	par daane nikal aaye
+aaye	aaye	none	chehre par daane nikal
+chhre	chehre	delete	
+nikal	nikal	none	chehre par daane
+pr	par	delete	chehre
+mn	mein	short_form	kamar
+bth	baith	drop_vowels	hai kursi par baith
+hai	hai	none	kamar mein dard
+ddard	dard	double	kamar mein
+kurs	kursi	drop_vowel	kamar mein dard hai
+bth	baith	drop_vowels	dard hai kursi par
+pr	par	drop_vowel	mein dard hai kursi
+kamra	kamar	swap	
+k	ke	short_form	kursi par baith baith
+roti	roti	none	dopahar ko salad aur
+xur	aur	keyboard	dopahar ko salad
+salads	salad	keyboard	dopahar ko
+ku	ko	short_form	dopahar
+bad	baad	drop_vowel	teen mahine
+ten	teen	drop_vowel	
+aayti	aati	keyboard	mujhe neend nahi
+raaat	raat	double	mujhe neend nahi aati
+k	ko	short_form	neend nahi aati raat
+ahi	nahi	delete	mujhe neend
+mjuhe	mujhe	swap	
+nnd	neend	drop_vowels	mujhe
+kka	ka	double	nana
+us	usi	drop_vowel	nana ka ilaj
+hua	hua	none	ka ilaj usi se
+nna	nana	drop_vowels	
+ilj	ilaj	drop_vowels	nana ka
+es	se	swap	nana ka ilaj usi
+subha	subah	swap	itni
+itn	itni	drop_vowels	
+kilometter	kilometer	double	saath
+sath	saath	drop_vowel	
+lekin	lekin	none	
+khna	khana	delete	lekin
+bi	bhi	short_form	lekin khana
+ka	kam	delete	lekin khana bhi
+hn	hoon	drop_vowels	mein hissa le raha
+uissa	hissa	keyboard	marathon mein
+raa	raha	delete	marathon mein hissa le
+mekin	mein	keyboard	marathon
+el	le	swap	marathon mein hissa
+hin	hain	drop_vowel	lunch break mein khelte
+berak	break	swap	lunch
+mein	mein	none	lunch break
+mn	mein	drop_vowels	chess club
+shmil	shamil	delete	chess club mein
+huaw	hua	keyboard	chess club mein shamil
+clb	club	drop_vowel	chess
+nya	naya	drop_vowels	roz
+roz	roz	none	
+me	mein	short_form	javelin
+qpna	apna	keyboard	hotspot do
+dl	do	keyboard	hotspot
+aas	aa	keyboard	4g signal nahi
+signal	signal	none	4g
+ni	nahi	short_form	4g signal
+rha	raha	short_form	4g signal nahi aa
+ein	mein	delete	nahi aa raha ghar
+ghr	ghar	drop_vowels	signal nahi aa raha
+arwana	karwana	delete	mera number port
+numbr	number	drop_vowel	mera
+mera	mera	none	
+prt	port	drop_vowel	mera number
+hy	hai	short_form	mera number port karwana
+woh	wohi	drop_vowel	number
+nunber	number	keyboard	
+haki	hai	keyboard	number wohi rehta
+rhta	rehta	drop_vowels	number wohi
+ha	hai	short_form	company badal jati
+compay	company	delete	
+jati	jati	none	company badal
+badal	badal	none	company
+ai	hai	delete	awaaz kam aa rahi
+ein	mein	delete	earbuds
+az	aa	keyboard	earbuds mein awaaz kam
+kamh	kam	keyboard	earbuds mein awaaz
+awaz	awaaz	drop_vowel	earbuds mein
+rhi	rahi	short_form	mein awaaz kam aa
+edna	dena	swap	lekin zyada mat
+lkn	lekin	short_form	
+mmat	mat	double	lekin zyada
+zada	zyada	short_form	lekin
+youtuube	youtube	double	
+bannai	banani	swap	website
+hwi	hai	keyboard	website banani
+wegsite	website	keyboard	
+ha	hai	drop_vowel	free
+free	free	none	
+parta	parta	none	sasta
+sassta	sasta	double	
+hsi	hai	keyboard	sasta parta
+ap	app	delete	
+ase	se	keyboard	app
+ddo	do	double	bhej
+mka	ka	keyboard	ya google drive
+drve	drive	delete	ya google
+lnk	link	drop_vowel	ya google drive ka
+googly	google	chat_ending	ya
+chhye	chahiye	drop_vowels	lekin khud bhi parhna
+lkn	lekin	short_form	
+parhna	parhna	none	lekin khud bhi
+bhi	bhi	none	lekin khud
+kjud	khud	keyboard	lekin
+bili	billi	delete	
+wai	wali	delete	billi
+bolck	block	swap	
+kro	karo	short_form	block
+pst	post	drop_vowel	linkedin par job ki
+dapi	dali	keyboard	par job ki post
+pra	par	swap	linkedin
+jib	job	keyboard	linkedin par
+ki	ki	none	linkedin par job
+cance	dance	keyboard	tiktok par
+vido	video	delete	tiktok par dance
+parf	par	keyboard	tiktok
+kya	kiya	drop_vowel	mujhe kis ne add
+dad	add	swap	mein mujhe kis ne
+mujhe	mujhe	none	group mein
+mein	mein	none	group
+kis	kis	none	group mein mujhe
+ggroup	group	double	
+ne	ne	none	group mein mujhe kis
+k	ko	short_form	report karo instagram
+kro	karo	short_form	report
+reoprt	report	swap	
+edo	do	keyboard	access
+acceess	access	double	
+ga	ya	keyboard	
+k	ke	short_form	ya mil
+mik	mil	keyboard	ya
+ks	kis	drop_vowel	editing
+editng	editing	drop_vowel	
+see	se	double	editing kis app
+ap	app	delete	editing kis
+k	ka	short_form	instagram
+gya	gaya	short_form	instagram ka algorithm badal
+bwdal	badal	keyboard	instagram ka algorithm
+ds	das	drop_vowel	
+sl	saal	drop_vowels	das
+k	ki	short_form	das saal pehle
+photo	photo	none	das saal pehle ki
+ephle	pehle	swap	das saal
+bdal	badal	drop_vowel	password
+psswrd	password	drop_vowels	
+dya	diya	drop_vowels	password badal
+hy	hai	short_form	lekin sab ke paas
+sb	sab	drop_vowel	lekin
+ps	paas	drop_vowels	lekin sab ke
+lkin	lekin	drop_vowel	
+k	ke	short_form	lekin sab
+moil	mil	keyboard	wicket
+gai	gayi	short_form	wicket mil
+wcket	wicket	delete	
+nah	nahi	drop_vowel	yeh wide
+wide	wide	none	yeh
+th	tha	drop_vowel	yeh wide nahi
+yh	yeh	drop_vowel	
+tickt	ticket	drop_vowel	
+ka	ka	none	ticket kitne
+ail	ali	swap	ghulam
+kj	ki	keyboard	ghulam ali
+ghula	ghulam	delete	
+k	ke	short_form	gaana ga
+dimag	dimagh	missing_h	gaana
+es	se	swap	gaana dimagh
+nah	nahi	delete	gaana dimagh se
+nialta	nikalta	delete	gaana dimagh se nahi
+sho	show	delete	ab game
+mn	mein	drop_vowels	ab game show
+ab	ab	none	
+sigrf	sirf	keyboard	ab game show mein
+gqme	game	keyboard	ab
+ni	nahi	short_form	bataunga
+yaad	yaad	none	bohat
+bhat	bohat	drop_vowel	
+aayega	aayega	none	bohat yaad
+k	ko	short_form	sab doston
+sb	sab	short_form	
+dostn	doston	drop_vowel	sab
+usk	usko	drop_vowel	jo
+jjo	jo	double	
+psnd	pasand	drop_vowels	jo usko
+oh	ho	swap	jo usko pasand
+raah	raat	keyboard	doston ke sath
+sth	sath	drop_vowels	doston ke
+khla	khela	drop_vowels	sath raat bhar ludo
+bhar	bhar	none	doston ke sath raat
+dotson	doston	swap	
+katra	karta	swap	hi har dafa message
+ar	har	delete	main hi
+hn	hoon	drop_vowels	har dafa message karta
+man	main	drop_vowel	
+abh	abhi	drop_vowel	
+kar	karo	drop_vowel	abhi call
+diy	diya	drop_vowel	doston ka group bana
+bana	bana	none	purane doston ka group
+dostn	doston	drop_vowel	purane
+ka	ka	none	purane doston
+parr	par	double	group bana diya whatsapp
+grup	group	drop_vowel	purane doston ka
+dad	add	swap	sab ko
+ok	ko	swap	sab
+sb	sab	delete	
+kiysa	kiya	keyboard	sab ko add
+kef	ke	keyboard	dost mujhse cheezein maang
+mer	mera	drop_vowel	
+dots	dost	swap	mera
+nhi	nahi	short_form	cheezein maang ke wapas
+krta	karta	drop_vowel	maang ke wapas nahi
+maang	maang	none	mera dost mujhse cheezein
+wpas	wapas	drop_vowel	mujhse cheezein maang ke
+ceezein	cheezein	missing_h	mera dost mujhse
+od	do	swap	meri kitaab
+sl	saal	drop_vowels	meri kitaab do
+sse	se	keyboard	meri kitaab do saal
+mr	meri	drop_vowels	
+kiatab	kitaab	swap	meri
+paaas	paas	double	do saal se uske
+dst	dost	delete	
+hai	hai	none	dost bimar
+pra	para	drop_vowel	mujhe sikhana
+mujhe	mujhe	none	
+sikhana	sikhana	none	mujhe
+haat	haath	missing_h	ammi ka
+sb	sab	short_form	ammi ka haath ka
+kqa	ka	keyboard	ammi ka haath
+ammi	ammi	none	
+ak	ka	swap	ammi
+cha	acha	delete	haath ka sab se
+socha	socha	none	ke baare mein kya
+shd	shadi	drop_vowels	beta
+k	ke	short_form	beta shadi
+hai	hai	none	baare mein kya socha
+beat	beta	swap	
+mai	mein	short_form	beta shadi ke baare
+ky	kya	drop_vowel	shadi ke baare mein
+baade	baare	keyboard	beta shadi ke
+kuh	kuch	delete	daantne se
+nhi	nahi	drop_vowel	daantne se kuch
+hoat	hota	swap	daantne se kuch nahi
+pehi	pehli	delete	beti ne
+banay	banaya	drop_vowel	ne pehli dafa khana
+bti	beti	delete	
+hkana	khana	swap	beti ne pehli dafa
+en	ne	swap	beti
+pehil	pehli	swap	bache ki
+k	ki	short_form	bache
+ayai	aayi	swap	bache ki pehli salary
+bche	bache	drop_vowel	
+shruu	shuru	swap	bagbani
+h	hai	short_form	bagbani shuru ki
+k	ki	short_form	bagbani shuru
+mn	mein	drop_vowels	sardi
+lnea	lena	swap	sardi mein pehen
+asrdi	sardi	swap	
+chhr	chhor	drop_vowel	bete ne naukri
+id	di	swap	bete ne naukri chhor
+me	ne	keyboard	bete
+bn	ban	drop_vowel	ammi ab dadi
+ammi	ammi	none	
+gyi	gayi	short_form	ammi ab dadi ban
+sb	ab	keyboard	ammi
+addi	dadi	swap	ammi ab
+azaar	hazaar	delete	jaan ne mujhe ek
+diye	diye	none	ne mujhe ek hazaar
+en	ne	swap	nana jaan
+ke	ek	swap	nana jaan ne mujhe
+nn	nana	drop_vowels	
+jan	jaan	drop_vowel	nana
+mijhe	mujhe	keyboard	nana jaan ne
+ilj	ilaj	drop_vowels	nuskha har bimari ka
+haar	har	double	nani ka nuskha
+ak	ka	swap	ka nuskha har bimari
+nni	nani	delete	
+k	ka	short_form	nani
+juskha	nuskha	keyboard	nani ka
+nnai	nani	swap	
+gai	gayi	short_form	ki aankhein kamzor ho
+k	ki	short_form	nani
+kamzor	kamzor	none	nani ki aankhein
+han	hain	drop_vowel	aankhein kamzor ho gayi
+phkne	phone	keyboard	roz
+rzo	roz	swap	
+ai	hai	delete	roz phone karti
+krti	karti	drop_vowel	roz phone
+boht	bohat	short_form	bhai behen mein
+emin	mein	swap	bhai behen
+bhi	bhai	drop_vowel	
+lari	larai	drop_vowel	bhai behen mein bohat
+hot	hoti	drop_vowel	behen mein bohat larai
+ha	hai	drop_vowel	mein bohat larai hoti
+sch	sach	drop_vowels	
+haii	hai	double	sach
+hud	khud	delete	phir
+hir	phir	delete	
+bi	bhi	short_form	phir khud
+gro	ro	keyboard	phir khud bhi
+diy	diya	drop_vowel	phir khud bhi ro
+k	ki	short_form	khala
+hum	hum	none	khala ki beti meri
+umr	umar	drop_vowel	ki beti meri hum
+kala	khala	missing_h	
+beti	beti	none	khala ki
+h	hai	short_form	beti meri hum umar
+mer	meri	drop_vowel	khala ki beti
+kro	karo	short_form	mehnat
+ehnat	mehnat	delete	
+nhanti	ghanti	keyboard	bacha hamare ghar ki
+baca	bacha	missing_h	padosi ka
+hamary	hamare	chat_ending	padosi ka bacha
+baag	bhaag	missing_h	ki ghanti baja ke
+hai	hai	none	baja ke bhaag jata
+k	ka	short_form	padosi
+jaya	jata	keyboard	ghanti baja ke bhaag
+k	ki	short_form	ka bacha hamare ghar
+gbar	ghar	keyboard	padosi ka bacha hamare
+k	ke	short_form	ghar ki ghanti baja
+baa	baja	delete	hamare ghar ki ghanti
+eki	ek	keyboard	kachre wala hafte mein
+ata	aata	drop_vowels	hafte mein ek dafa
+wla	wala	short_form	kachre
+haai	hai	double	mein ek dafa aata
+haft	hafte	drop_vowel	kachre wala
+mn	mein	drop_vowels	kachre wala hafte
+hia	hai	swap	unka ghar ka mamla
+gbar	ghar	keyboard	unka
+ka	ka	none	unka ghar
+kya	kiya	drop_vowel	fire brigade ko call
+ku	ko	short_form	fire brigade
+fier	fire	swap	
+ok	ko	swap	mohalle ki aurtein shaam
+mn	mein	short_form	aurtein shaam ko gali
+hain	hain	none	ko gali mein baithti
+gli	gali	drop_vowel	ki aurtein shaam ko
+k	ki	short_form	mohalle
+shm	shaam	drop_vowels	mohalle ki aurtein
+sabi	sabzi	delete	
+wle	wale	drop_vowels	sabzi
+haain	hain	double	hamare ghar khelne aate
+ghr	ghar	drop_vowels	padosi ke bachay hamare
+bachy	bachay	drop_vowel	padosi ke
+k	ke	short_form	padosi
+at	aate	drop_vowels	bachay hamare ghar khelne
+hamar	hamare	drop_vowel	padosi ke bachay
+onlinee	online	double	
+diyya	diya	double	online kar
+kasr	kar	keyboard	online
+mrea	mera	swap	
+hi	hai	drop_vowel	mera number teesra
+number	number	none	mera
+teesr	teesra	drop_vowel	mera number
+mushil	mushkil	delete	bike bhi chalana
+chlna	chalana	drop_vowels	bike bhi
+bi	bhi	missing_h	bike
+rckshw	rickshaw	drop_vowels	chai samosa
+bacht	bachat	delete	saal bhar ki
+sl	saal	drop_vowels	
+khatm	khatam	delete	saal bhar ki bachat
+ik	ki	swap	saal bhar
+bhr	bhar	drop_vowel	saal
+kpry	kapray	drop_vowels	online
+onlnie	online	swap	
+bcehna	bechna	swap	online kapray
+bah	barh	delete	dollar
+dlolar	dollar	swap	
+gay	gaya	drop_vowel	dollar barh
+bes	bees	delete	har mahine
+hzaar	hazaar	drop_vowel	har mahine bees
+ar	har	delete	
+gs	gas	drop_vowel	
+ahi	nahi	delete	gas
+ha	hai	delete	gas nahi
+shary	share	chat_ending	location
+kr	kar	delete	location share
+maga	mana	keyboard	driver
+km	kam	drop_vowel	mana kar deta hai
+drivr	driver	drop_vowel	
+parr	par	double	kar deta hai kam
+eeta	deta	keyboard	driver mana kar
+hai	hai	none	driver mana kar deta
+kr	kar	short_form	driver mana
+apni	pani	swap	
+mn	mein	drop_vowels	pani
+maf	mat	keyboard	pani mein se
+ai	hai	delete	nayi number plate lagwani
+nmbr	number	drop_vowels	nayi
+pllate	plate	double	nayi number
+nyai	nayi	swap	
+hog	hoga	drop_vowel	pehle chalan
+chalna	chalan	swap	pehle
+pehle	pehle	none	
+nai	nahi	short_form	ghante se ek inch
+inh	inch	delete	ek ghante se ek
+ek	ek	none	ek ghante se
+ke	ek	swap	
+sd	se	keyboard	ek ghante
+hie	hile	delete	se ek inch nahi
+kli	ki	keyboard	safar
+ua	dua	delete	safar ki
+sfr	safar	drop_vowels	
+hkana	khana	swap	paratha roll
+hi	hai	drop_vowel	paratha roll khana
+parath	paratha	drop_vowel	
+zbardast	zabardast	drop_vowel	doodh patti
+dokodh	doodh	keyboard	
+ptti	patti	delete	doodh
+hcinese	chinese	swap	
+wal	wali	drop_vowel	nalli
+saath	saath	none	naan ke
+aan	naan	delete	
+k	ke	short_form	naan
+masala	masala	none	
+zayda	zyada	swap	masala
+sf	se	keyboard	malai upar
+malaik	malai	keyboard	
+upr	upar	drop_vowel	malai
+hai	hai	none	desserts mein kya
+ka	kya	delete	desserts mein
+mdin	mein	keyboard	desserts
+ok	ko	swap	waiter
+peeka	pheeka	delete	
+rha	tha	keyboard	pheeka
+men	mein	drop_vowel	schedule
+iikha	likha	keyboard	schedule mein ek ghanta
+fk	ek	keyboard	schedule mein
+ghantx	ghanta	keyboard	schedule mein ek
+th	tha	delete	mein ek ghanta likha
+scheduls	schedule	keyboard	
+krwana	karwana	drop_vowel	naya paint
+hai	hai	none	naya paint karwana
+nay	naya	drop_vowel	
+pait	paint	delete	naya
+pla	peela	drop_vowels	halka
+halk	halka	drop_vowel	
+nni	nani	drop_vowels	
+drama	drama	none	nani dekhti hain
+hen	hain	short_form	nani dekhti
+meinn	mein	double	pani
+pn	pani	drop_vowels	
+rhi	rahi	drop_vowels	pani mein bu aa
+xa	aa	keyboard	pani mein bu
+hhai	hai	double	mein bu aa rahi
+safaio	safai	keyboard	
+wal	wala	delete	safai
+vheck	check	keyboard	
+kjharab	kharab	keyboard	transformer
+ahi	hai	swap	transformer kharab
+electrc	electric	drop_vowel	
+baghir	baghair	delete	haha gas ke
+zindgai	zindagi	swap	haha gas ke baghair
+kd	ke	keyboard	haha gas
+gs	gas	drop_vowel	haha
+ani	apni	delete	
+marzi	marzi	none	apni
+lka	ka	keyboard	apni marzi
+mete	meter	delete	apni marzi ka
+bhui	bhi	keyboard	pauday
+hen	hain	short_form	pauday bhi lagwane
+ku	ko	short_form	billi
+dodh	doodh	delete	billi ko
+od	do	swap	billi ko doodh
+bill	billi	drop_vowel	
+abb	abbu	drop_vowel	
+muhe	mujhe	delete	abbu bole jab
+hi	thi	delete	jab mujhe aql nahi
+jaab	jab	double	abbu bole
+nahi	nahi	none	bole jab mujhe aql
+ksi	kisi	drop_vowels	billiyan
+nshi	nahi	keyboard	billiyan kisi ki
+k	ki	short_form	billiyan kisi
+kil	ki	keyboard	apni marzi
+alni	apni	keyboard	
+maalki	maalik	swap	apni marzi ki
+marzi	marzi	none	apni
+kro	karo	short_form	aaram
+hgoa	hoga	swap	sab acha
+acha	acha	none	sab
+sb	sab	short_form	
+k	ke	short_form	khushi
+gye	gaye	drop_vowels	khushi ke aansu aa
+khush	khushi	drop_vowel	
+chahiyy	chahiye	chat_ending	umeed nahi chhorni
+uemed	umeed	swap	
+nhi	nahi	drop_vowel	umeed
+k	ka	short_form	aaj kuch acha karne
+dl	dil	drop_vowel	kuch acha karne ka
+aha	acha	delete	aaj kuch
+ha	hai	short_form	acha karne ka dil
+krne	karne	drop_vowels	aaj kuch acha
+kch	kuch	short_form	aaj
+aja	aaj	swap	
+duya	dua	keyboard	
+k	ke	short_form	dua parh
+pah	parh	delete	dua
+pyr	pyar	drop_vowels	
+kr	karo	drop_vowels	mohabbat ki baatein mat
+baatein	baatein	none	pyar mohabbat ki
+kk	ki	keyboard	pyar mohabbat
+hmohabbat	mohabbat	keyboard	pyar
+mt	mat	drop_vowel	pyar mohabbat ki baatein
+kch	kuch	short_form	
+nhai	nahi	swap	kuch khaas
+khaazs	khaas	keyboard	kuch
+edr	der	swap	
+krna	karna	short_form	der mat
+matt	mat	double	der
+h	hai	short_form	bukhar kaisa
+aisa	kaisa	delete	bukhar
+btana	batana	delete	jaldi
+jld	jaldi	drop_vowels	
+hai	hai	none	mood kaisa
+akisa	kaisa	swap	mood
+mod	mood	drop_vowel	
+hono	hoon	swap	main roza rakh sakta
+rhi	rahi	short_form	ke abhi dawai chal
+unhn	unhon	delete	rakh sakta hoon to
+pocha	poocha	drop_vowel	main ne doctor se
+nf	ne	keyboard	sakta hoon to unhon
+hi	hai	delete	abhi dawai chal rahi
+ssakta	sakta	double	kya main roza rakh
+dawy	dawai	chat_ending	ne kaha ke abhi
+rk	ruk	drop_vowel	hai isliye kuch din
+k	ke	short_form	to unhon ne kaha
+mn	main	drop_vowels	
+k	ke	short_form	ne doctor se poocha
+bi	bhi	short_form	online
+onlime	online	keyboard	
+shuur	shuru	swap	online bhi bechna
+kaeo	karo	keyboard	online bhi bechna shuru
+behna	bechna	delete	online bhi
+kam	kaam	short_form	sab
+sav	sab	keyboard	
+chahye	chahiye	drop_vowel	sab kaam qanooni hona
+qanooi	qanooni	delete	sab kaam
+hna	hona	drop_vowel	sab kaam qanooni
+lgo	logo	drop_vowel	
+ka	ka	none	logo design
+dsgn	design	drop_vowels	logo
+phr	phir	drop_vowel	
+rooz	roz	double	
+dcas	das	keyboard	roz
+saat	saath	delete	dost ke
+je	ke	keyboard	dost
+dost	dost	none	
+gy	gaye	drop_vowels	ab alag ho
+ba	ab	swap	
+oh	ho	swap	ab alag
+alg	alag	drop_vowels	ab
+lkh	likha	drop_vowels	partnership mein sab
+sb	sab	short_form	partnership mein
+partnership	partnership	none	
+me	mein	short_form	partnership
+chaiye	chahiye	short_form	mein sab likha hona
+hoona	hona	double	partnership mein sab likha
+ml	mil	drop_vowel	sabaq
+sabaq	sabaq	none	
+gxaya	gaya	keyboard	sabaq mil
+lkn	lekin	short_form	mehnga hai
+hogs	hoga	keyboard	mehnga hai lekin faida
+faida	faida	none	mehnga hai lekin
+hi	hai	drop_vowel	mehnga
+teacer	teacher	delete	day par kya dein
+teacghers	teachers	keyboard	
+dy	day	drop_vowel	teachers
+ku	ko	short_form	par kya dein teacher
+pr	par	drop_vowel	teachers day
+ky	kya	drop_vowel	teachers day par
+dn	dein	drop_vowels	teachers day par kya
+nhi	nahi	drop_vowels	formula yaad
+formua	formula	delete	
+yyaad	yaad	double	formula
+nhote	hote	keyboard	formula yaad nahi
+se	se	none	example
+alg	alag	drop_vowel	lekin naye tareeqay
+nwaye	naye	keyboard	lekin
+hai	hain	delete	lekin naye tareeqay alag
+lekuin	lekin	keyboard	
+tareeqay	tareeqay	none	lekin naye
+mn	mein	short_form	teacher ne kaha library
+nee	ne	double	teacher
+laha	kaha	keyboard	teacher ne
+lbrry	library	drop_vowels	teacher ne kaha
+techer	teacher	drop_vowel	
+prho	parho	drop_vowel	kaha library mein kitaben
+barht	barhti	drop_vowel	aql
+h	hai	short_form	aql barhti
+hqin	hain	keyboard	experiment karwate
+kr	kar	short_form	online order
+order	order	none	online
+onlien	online	swap	
+ed	eid	drop_vowel	
+pehle	pehle	none	eid se
+sba	sab	swap	eid se pehle
+see	se	double	eid
+mei	mein	delete	se pehle sab salon
+hth	haath	drop_vowels	paanch sau mein dono
+mei	mein	delete	paanch sau
+sau	sau	none	paanch
+odno	dono	swap	paanch sau mein
+ppaanch	paanch	double	
+natiyal	nariyal	keyboard	ya
+krawaya	karwaya	swap	nail art
+at	art	delete	nail
+ay	ya	swap	
+laha	laga	keyboard	mehndi
+mhndi	mehndi	drop_vowel	
+le	le	none	used
+phirt	phir	keyboard	used le lo
+dega	dena	keyboard	own money
+monney	money	double	own
+aaa	aaya	delete	corolla ka naya model
+odel	model	delete	corolla ka naya
+kaw	ka	keyboard	corolla
+nya	naya	drop_vowel	corolla ka
+k	ka	short_form	suspension
+msla	masla	drop_vowel	suspension ka
+five	five	none	honda one twenty
+on	one	drop_vowel	honda
+wtenty	twenty	swap	honda one
+honda	honda	none	
+phig	phir	keyboard	
+bh	bhi	drop_vowel	phir
+pliya	liya	keyboard	ab lagwa
+abv	ab	keyboard	
+lagw	lagwa	drop_vowel	ab
+hai	hai	none	electric bike aa rahi
+ax	aa	keyboard	electric bike
+electic	electric	delete	
+rah	rahi	drop_vowel	electric bike aa
+ghr	ghar	drop_vowel	apna
+kka	ka	double	apna ghar sab
+sab	sab	none	apna ghar
+apns	apna	keyboard	
+scurity	security	drop_vowel	
+ameen	ameen	none	
+shukriyax	shukriya	keyboard	ameen
+anpe	apne	swap	aap
+ap	aap	drop_vowel	
+han	hain	drop_vowel	aap apne
+k	ki	short_form	aap ne kyun takleef
+nne	ne	double	aap
+axap	aap	keyboard	
+takleef	takleef	none	aap ne kyun
+kyn	kyun	drop_vowels	aap ne
+k	ki	short_form	shukriya aap
+ka	ka	none	shukriya aap ki duaon
+dauon	duaon	swap	shukriya aap ki
+shukriya	shukriya	none	
+aao	aap	keyboard	shukriya
+boat	bohat	delete	
+suhkriya	shukriya	swap	bohat bohat
+bht	bohat	drop_vowels	bohat
+haiu	hai	keyboard	aadab arz
+srz	arz	keyboard	aadab
+do	do	none	
+cp	cup	drop_vowel	do
+hgar	ghar	swap	haan lekin der se
+lekn	lekin	short_form	haan
+aaet	aate	swap	lekin der se ghar
+deer	der	double	haan lekin
+han	haan	drop_vowel	
+hn	hain	short_form	der se ghar aate
+es	se	swap	haan lekin der
+mshkil	mushkil	delete	
+ha	hai	drop_vowel	mushkil routine
+jaya	naya	keyboard	kuch
+kch	kuch	drop_vowel	
+kro	karo	short_form	kuch naya
+yhi	yahi	drop_vowels	roz
+ro	roz	delete	
+pni	paani	drop_vowels	
+kew	ke	keyboard	paani
+hn	hain	short_form	sab se pehle uthti
+qab	sab	keyboard	ammi subah
+sbh	subah	drop_vowels	ammi
+amm	ammi	drop_vowel	
+uthti	uthti	none	subah sab se pehle
+pehl	pehle	delete	ammi subah sab se
+wse	se	keyboard	ammi subah sab
+mujge	mujhe	keyboard	
+chhiye	chahiye	delete	mujhe naye joote
+aye	naye	delete	mujhe
+qasm	qasam	drop_vowel	
+khaa	kha	double	qasam
+me	mein	short_form	madad karunga tayyari
+mdd	madad	drop_vowels	
+karunna	karunga	keyboard	madad
+oz	roz	delete	ammi lunch mein
+ammmi	ammi	double	
+mien	mein	swap	ammi lunch
+dti	deti	delete	lunch mein roz paratha
+paraatha	paratha	double	ammi lunch mein roz
+hn	hain	short_form	mein roz paratha deti
+gyi	gayi	short_form	meri cycle chori ho
+meru	meri	keyboard	yaar
+ho	ho	none	yaar meri cycle chori
+chri	chori	drop_vowels	yaar meri cycle
+cycly	cycle	chat_ending	yaar meri
+yar	yaar	short_form	
+lagayaa	lagaya	double	taala nahi
+th	tha	drop_vowel	taala nahi lagaya
+taalaw	taala	keyboard	
+nhi	nahi	delete	taala
+prk	park	drop_vowel	lake view
+vw	view	drop_vowels	lake
+lake	lake	none	
+dekh	dekho	drop_vowel	upar
+upar	upar	none	
+khana	khana	none	
+hy	hai	short_form	barish ka forecast
+baeish	barish	keyboard	
+ka	ka	none	barish
+bjl	bijli	drop_vowels	mohalla group mein
+me	mein	short_form	mohalla group
+mohalla	mohalla	none	
+mi	ki	keyboard	mohalla group mein bijli
+grop	group	drop_vowel	mohalla
+baj	baje	drop_vowel	kal raat barah
+barh	barah	drop_vowel	kal raat
+rat	raat	drop_vowel	kal
+lal	kal	keyboard	
+mill	mil	double	sab
+ab	sab	delete	
+arte	karte	delete	sab mil ke
+ke	ke	none	sab mil
+hain	hain	none	sab mil ke karte
+thha	tha	double	counter par
+par	par	none	counter
+cunter	counter	drop_vowel	
+mein	mein	none	ghus aaye thay ghar
+aay	aaye	drop_vowel	chor ghus
+hgar	ghar	swap	chor ghus aaye thay
+chr	chor	drop_vowels	
+crd	card	drop_vowels	
+frn	foran	drop_vowels	card block karwao
+bllock	block	double	card
+jao	jao	none	ghar aa
+oran	foran	delete	ghar aa jao
+aq	aa	keyboard	ghar
+ghr	ghar	drop_vowels	
+gri	gari	drop_vowels	
+no	ho	keyboard	gari raste mein band
+ggayi	gayi	double	raste mein band ho
+band	band	none	gari raste mein
+mai	mein	short_form	gari raste
+rst	raste	drop_vowels	gari
+rt	raat	drop_vowels	
+jaah	jagah	delete	raat ko sunsaan
+kl	ko	keyboard	raat
+injction	injection	drop_vowel	rabies ka
+k	ka	short_form	rabies
+lari	larai	drop_vowel	pados mein
+gay	gayi	delete	pados mein larai ho
+mrein	mein	keyboard	pados
+oh	ho	swap	pados mein larai
+dctr	doctor	drop_vowels	
+kaa	kaha	delete	doctor ne
+bahar	bahar	none	ne kaha khatre se
+ze	se	keyboard	doctor ne kaha khatre
+en	ne	swap	doctor
+krta	karta	drop_vowel	call back
+bacl	back	keyboard	call
+oon	hoon	delete	call back karta
+bra	bara	delete	file size bohat
+ohat	bohat	delete	file size
+hy	hai	short_form	file size bohat bara
+siez	size	swap	file
+file	file	none	
+kr	kar	short_form	tracking show
+ashow	show	keyboard	tracking
+rha	raha	drop_vowels	tracking show kar
+ha	hai	short_form	tracking show kar raha
+akr	kar	swap	receipt save
+hoon	hoon	none	cardio zyada karta
+krta	karta	short_form	cardio zyada
+zyd	zyada	drop_vowels	cardio
+dae	date	delete	joining
+security	security	none	
+cvheck	check	keyboard	security
+kr	karo	drop_vowels	security check
+traffc	traffic	delete	
+hvy	heavy	drop_vowels	traffic
+h	hai	short_form	traffic heavy
+kro	karo	short_form	gps follow
+par	par	none	toll plaza
+plazza	plaza	double	toll
+ha	hai	short_form	license expire ho raha
+hho	ho	double	license expire
+raha	raha	none	license expire ho
+mihutes	minutes	keyboard	meeting
+meting	meeting	delete	
+dk	do	keyboard	meeting minutes bhej
+ibaday	ibadat	keyboard	raat ko
+raaat	raat	double	
+ko	ko	none	raat
+ach	acha	drop_vowel	mashallah bohat
+bht	bohat	short_form	mashallah
+ach	acha	drop_vowel	sehat ke liye bhi
+k	ke	short_form	sehat
+sehwt	sehat	keyboard	
+bi	bhi	short_form	sehat ke liye
+liye	liye	none	sehat ke
+parthe	parhte	swap	tasbeeh
+raho	raho	none	tasbeeh parhte
+tsabeeh	tasbeeh	swap	
+kq	ka	keyboard	sawab
+kaak	kaam	keyboard	sawab ka
+ssawab	sawab	double	
+ik	ki	swap	kal meri beti
+ha	hai	drop_vowel	meri beti ki saalgirah
+kl	kal	drop_vowel	
+bti	beti	drop_vowels	kal meri
+saalgirha	saalgirah	swap	kal meri beti ki
+mefi	meri	keyboard	kal
+wla	wala	drop_vowels	gurya
+ke	ke	none	sab ne jaan boojh
+jaan	jaan	none	sab ne
+ne	ne	none	sab
+sb	sab	short_form	
+booih	boojh	keyboard	sab ne jaan
+iya	kiya	delete	boss ne bhi wish
+new	ne	keyboard	boss
+bh	bhi	drop_vowel	boss ne
+wsh	wish	drop_vowels	boss ne bhi
+bss	boss	drop_vowels	
+kitni	kitni	none	waqt
+waqt	waqt	none	
+jldi	jaldi	short_form	waqt kitni
+gzr	guzra	drop_vowels	waqt kitni jaldi
+mn	main	short_form	
+krunga	karunga	drop_vowel	main complaint
+bla	bola	drop_vowels	committee ko kitni dafa
+committey	committee	chat_ending	
+ktni	kitni	drop_vowels	committee ko
+ku	ko	short_form	committee
+nani	nahi	keyboard	agli dafa main
+wgli	agli	keyboard	
+mn	main	drop_vowels	agli dafa
+hen	hain	short_form	bhi intezar kar rahe
+bhi	bhi	none	hum
+rhae	rahe	swap	hum bhi intezar kar
+hmu	hum	swap	
+ar	kar	delete	hum bhi intezar
+roa	roz	keyboard	pados ka bacha
+bcha	bacha	drop_vowels	pados ka
+ghnt	ghanti	drop_vowels	ka bacha roz hamari
+ahi	hai	swap	roz hamari ghanti bajata
+hamari	hamari	none	pados ka bacha roz
+k	ka	short_form	pados
+bajtaa	bajata	swap	bacha roz hamari ghanti
+hn	hain	short_form	dekhne hospital ja rahe
+aj	ja	swap	nana ko dekhne hospital
+hopital	hospital	delete	nana ko dekhne
+nna	nana	drop_vowel	
+rahe	rahe	none	ko dekhne hospital ja
+k	ko	short_form	nana
+bhtr	behtar	drop_vowels	nana ab
+hn	hain	short_form	nana ab behtar
+ana	nana	delete	
+de	se	keyboard	ghar
+aaao	aao	double	se pedestal pankha le
+ghr	ghar	drop_vowel	
+kka	ka	double	mareez
+akisa	kaisa	swap	mareez ka haal
+mreez	mareez	drop_vowel	
+hi	hai	drop_vowel	mareez ka haal kaisa
+haasl	haal	keyboard	mareez ka
+bhar	bahar	drop_vowel	
+pra	par	swap	bahar sarak
+laago	lagao	swap	bahar sarak par
+pr	par	drop_vowel	weekend
+bait	baith	missing_h	saara din
+ddin	din	double	saara
+k	ke	short_form	saara din baith
+kro	karo	drop_vowel	bare buzurgon se mashwara
+bzurgon	buzurgon	drop_vowel	bare
+es	se	swap	bare buzurgon
+mashawra	mashwara	swap	bare buzurgon se
+brae	bare	swap	
+shm	shaam	drop_vowels	
+k	ko	short_form	shaam
+khsh	khushi	drop_vowels	phir dono
+khuushi	khushi	keyboard	phir dono khushi
+lag	lage	drop_vowel	dono khushi khushi rehne
+don	dono	drop_vowel	phir
+rehny	rehne	chat_ending	phir dono khushi khushi
+fir	phir	short_form	
+wada	wapda	delete	
+nee	ne	double	wapda wale
+ko	ki	keyboard	wapda wale ne band
+band	band	none	wapda wale ne
+wl	wale	drop_vowels	wapda
+saat	saath	missing_h	daal ke
+adna	anda	swap	daal ke saath
+daal	daal	none	
+daant	daant	none	ammi mera
+amm	ammi	delete	
+tt	toot	drop_vowels	ammi mera daant
+gya	gaya	drop_vowel	ammi mera daant toot
+era	mera	delete	ammi
+bnd	band	drop_vowel	aankhein
+aro	karo	delete	aankhein band
+phle	pehle	drop_vowel	
+ghanta	ghanta	none	pehle
+lagt	lagta	delete	pehle ghanta
+ta	tha	short_form	pehle ghanta lagta
+lig	log	keyboard	
+gaey	gaye	swap	log ghabra
+ghabr	ghabra	delete	log
+crickt	cricket	drop_vowel	
+k	ka	short_form	cricket team
+tam	team	delete	cricket
+laan	elaan	delete	cricket team ka
+subah	subah	none	
+shm	shaam	drop_vowels	subah aur
+aurr	aur	double	subah
+br	bara	drop_vowels	bohat
+hubsurat	khubsurat	delete	bohat bara aur
+aur	aur	none	bohat bara
+bhat	bohat	drop_vowel	
+hr	hero	drop_vowels	qaumi
+qaumi	qaumi	none	
+mer	meri	drop_vowel	tum ne
+sun	suni	drop_vowel	ne meri baat nahi
+nahi	nahi	none	tum ne meri baat
+en	ne	swap	tum
+faat	baat	keyboard	tum ne meri
+tum	tum	none	
+khte	kehte	drop_vowels	tum har dafa yahi
+hra	har	swap	tum
+hho	ho	double	har dafa yahi kehte
+um	tum	delete	
+ahi	yahi	delete	tum har dafa
+acha	acha	none	kyun ke har dafa
+lagt	lagta	drop_vowel	ke har dafa acha
+kuun	kyun	keyboard	
+ek	ke	swap	kyun
+ahr	har	swap	kyun ke
+hzi	hai	keyboard	har dafa acha lagta
+par	par	none	foodpanda
+kj	ki	keyboard	naai
+rush	rush	none	naai ki dukaan par
+dikaan	dukaan	keyboard	naai ki
+nbaai	naai	keyboard	
+pra	par	swap	naai ki dukaan
+ny	naya	drop_vowels	
+ojota	joota	swap	naya
+hazar	hazaar	drop_vowel	naya joota do
+k	ka	short_form	naya joota do hazaar
+od	do	swap	naya joota
+gon	gaon	drop_vowel	
+crad	card	swap	dono waldain ka
+dogo	dono	keyboard	
+chahye	chahiye	short_form	dono waldain ka card
+ka	ka	none	dono waldain
+waldin	waldain	delete	dono
+bh	bhi	delete	affidavit
+edna	dena	swap	license ka test
+trst	test	keyboard	license ka
+hi	hai	drop_vowel	license ka test dena
+k	ka	short_form	license
+waps	wapas	drop_vowel	
+kabb	kab	double	wapas
+tang	tang	none	daftar mein babu bohat
+arte	karte	delete	mein babu bohat tang
+dftr	daftar	drop_vowels	sarkari
+hakn	hain	keyboard	babu bohat tang karte
+bht	bohat	drop_vowels	sarkari daftar mein babu
+sarkxri	sarkari	keyboard	
+mai	mein	short_form	sarkari daftar
+ads	das	swap	cnic ki copy
+coy	copy	delete	cnic ki
+k	ki	short_form	cnic
+ai	hai	delete	ghar ka kharcha chalta
+chala	chalta	delete	ghar ka kharcha
+gahr	ghar	swap	
+kyarcha	kharcha	keyboard	ghar ka
+k	ka	short_form	ghar
+ap	app	delete	
+ss	se	keyboard	app
+patra	parta	swap	app se sasta
+ahi	hai	swap	app se sasta parta
+sassta	sasta	double	app se
+kisi	kisi	none	
+amt	mat	swap	kisi ki baat
+bat	baat	short_form	kisi ki
+kki	ki	double	kisi
+sun	suno	delete	kisi ki baat mat
+rhe	rahe	drop_vowel	bachay pardes mein pal
+hain	hain	none	pardes mein pal rahe
+min	mein	drop_vowel	bachay pardes
+prdes	pardes	drop_vowel	bachay
+bacay	bachay	missing_h	
+pal	pal	none	bachay pardes mein
+ke	ke	none	permanent residence
+lye	liye	drop_vowel	permanent residence ke
+phr	phir	short_form	
+zndgi	zindagi	drop_vowels	pardes ki
+tanhzi	tanhai	keyboard	pardes ki zindagi
+pareds	pardes	swap	
+hy	hai	short_form	ki zindagi tanhai wali
+oi	ki	keyboard	pardes
+wli	wali	short_form	pardes ki zindagi tanhai
+che	chhe	missing_h	youm e difa
+septeber	september	delete	youm e difa chhe
+sab	sab	none	
+pyari	pyari	none	sab
+or	aur	short_form	nusrat
+abda	abida	drop_vowel	nusrat aur
+nucrat	nusrat	keyboard	
+yahi	yahi	none	
+ki	ki	none	yahi qaum
+tqat	taqat	drop_vowel	yahi qaum ki
+hia	hai	swap	yahi qaum ki taqat
+qaukm	qaum	keyboard	yahi
+dkh	dekho	drop_vowels	freezer mein
+freeser	freezer	keyboard	
+min	mein	drop_vowel	freezer
+kro	karo	short_form	khane ki baat mat
+k	ki	short_form	khane
+ma	mat	delete	khane ki baat
+bat	baat	short_form	khane ki
+or	aur	short_form	tamatar
+k	ki	short_form	paanch rupay
+rpay	rupay	drop_vowel	paanch
+pnch	paanch	drop_vowels	
+k	ka	short_form	halwa puri
+hlwa	halwa	drop_vowels	
+purii	puri	double	halwa
+ja	jao	delete	phone rakho aur so
+rkho	rakho	drop_vowel	phone
+soo	so	double	phone rakho aur
+aur	aur	none	phone rakho
+pone	phone	missing_h	
+ai	hai	delete	bijli gayi hui
+bjli	bijli	drop_vowel	
+gayi	gayi	none	bijli
+hi	hui	drop_vowel	bijli gayi
+sso	so	double	dua parh ke
+ja	jao	drop_vowel	dua parh ke so
+prh	parh	drop_vowel	dua
+k	ke	short_form	dua parh
+dua	dua	none	
+gai	hai	keyboard	aadat ban jati
+adt	aadat	drop_vowels	
+bn	ban	drop_vowel	aadat
+jt	jati	drop_vowels	aadat ban
+nh	nahi	drop_vowels	se nikalne ka dil
+sardi	sardi	none	
+il	dil	delete	razai se nikalne ka
+me	mein	short_form	sardi
+razy	razai	chat_ending	sardi mein
+k	ka	short_form	mein razai se nikalne
+sukono	sukoon	swap	bohat
+boht	bohat	drop_vowel	
+wli	wali	drop_vowels	bohat sukoon
+neend	neend	none	bohat sukoon wali
+nend	neend	drop_vowel	ek pal
+opal	pal	keyboard	ek
+nah	nahi	drop_vowel	ek pal neend
+eek	ek	double	
+ten	teen	drop_vowel	
+mshkil	mushkil	drop_vowel	subah uthna
+uhtna	uthna	swap	subah
+sbah	subah	delete	
+nubmer	number	swap	ghar
+ghr	ghar	drop_vowel	
+bes	bees	drop_vowel	ghar number
+schol	school	delete	
+wla	wala	short_form	school ke peeche
+ie	ke	keyboard	school
+prk	park	drop_vowels	school ke peeche wala
+qareb	qareeb	drop_vowel	
+h	hai	short_form	qareeb hi
+story	store	chat_ending	ali general
+egneral	general	swap	ali
+ali	ali	none	
+lih	likh	delete	landmark bhi
+dya	diya	drop_vowel	landmark bhi likh
+bi	bhi	short_form	landmark
+flm	film	drop_vowel	yeh
+ysh	yeh	keyboard	
+ti	thi	short_form	yeh film kaisi
+kasii	kaisi	swap	yeh film
+tghak	thak	keyboard	theek
+ti	thi	short_form	theek thak
+teek	theek	missing_h	
+shado	shadi	keyboard	mere khayal mein
+kharcha	kharcha	none	mein shadi mein itna
+kayal	khayal	delete	mere
+min	mein	drop_vowel	mere khayal mein shadi
+krna	karna	short_form	mein itna kharcha nahi
+nahhi	nahi	double	shadi mein itna kharcha
+me	mein	short_form	mere khayal
+chahiye	chahiye	none	itna kharcha nahi karna
+itn	itna	drop_vowel	khayal mein shadi mein
+medre	mere	keyboard	
+ha	hai	drop_vowel	yeh gari kaisi
+kaisi	kaisi	none	yeh gari
+garri	gari	double	yeh
+eh	yeh	delete	
+pasadn	pasand	swap	yeh gaana
+qaya	aaya	keyboard	yeh gaana pasand
+yh	yeh	drop_vowel	
+hta	hota	delete	acha nahi
+nhi	nahi	drop_vowels	acha
+aqcha	acha	keyboard	
+mai	main	delete	hello haan
+hon	hoon	drop_vowel	haan main bol raha
+hhello	hello	double	
+bil	bol	keyboard	hello haan main
+arha	raha	swap	hello haan main bol
+haa	haan	delete	hello
+hllo	hello	delete	nani
+nn	nani	drop_vowels	
+mn	main	short_form	nani
+hoon	hoon	none	nani main
+nani	nani	none	
+ku	ko	short_form	bata dena sab
+dna	dena	drop_vowel	bata
+sb	sab	short_form	bata dena
+edta	deta	swap	haan bata
+hasn	haan	keyboard	
+hun	hoon	short_form	haan bata deta
+k	ki	short_form	mujhe call kyun nahi
+kyn	kyun	drop_vowels	mujhe call
+mjhe	mujhe	short_form	
+nhi	nahi	drop_vowels	mujhe call kyun
+gga	ga	double	documents saath laiye
+saaht	saath	swap	documents
+laiye	laiye	none	documents saath
+aya	aaya	drop_vowels	reri wala
+ha	hai	delete	reri wala aaya
+wla	wala	short_form	reri
+mein	mein	none	sardi
+ardi	sardi	delete	
+mshkil	mushkil	drop_vowel	sardi mein nahana
+nhi	nahi	drop_vowel	sarak nazar
+rahgi	rahi	keyboard	sarak nazar nahi aa
+azar	nazar	delete	sarak
+aw	aa	keyboard	sarak nazar nahi
+jama	jama	none	pani
+mt	mat	drop_vowel	pani jama
+panhi	pani	keyboard	
+ohne	hone	swap	pani jama mat
+yhn	yahan	drop_vowels	bohat lambi hoti hai
+nohat	bohat	keyboard	garmi
+lambi	lambi	none	garmi bohat
+ggarmi	garmi	double	
+hai	hai	none	garmi bohat lambi hoti
+hhoti	hoti	double	garmi bohat lambi
+alagb	alag	keyboard	safed aur rangeen
+akro	karo	swap	safed aur rangeen alag
+rngeen	rangeen	drop_vowel	safed aur
+auur	aur	double	safed
+saaf	saaf	none	abhi
+abi	abhi	missing_h	
+kr	karo	drop_vowels	abhi saaf
+deo	do	keyboard	abhi kar
+kaar	kar	double	abhi
+abh	abhi	drop_vowel	
+dekte	dekhte	missing_h	ek ghanta photos
+phtos	photos	drop_vowel	ek ghanta
+eek	ek	double	
+rh	rahe	drop_vowels	ek ghanta photos dekhte
+ghanha	ghanta	keyboard	ek
+min	mein	drop_vowel	madad karunga cv bhejne
+mmadad	madad	double	main
+mainn	main	double	
+krnga	karunga	drop_vowels	main madad
+heek	theek	delete	lekin
+hi	hai	drop_vowel	lekin theek ho jata
+lekn	lekin	short_form	
+jata	jata	none	lekin theek ho
+no	ho	keyboard	lekin theek
+rhe	rahe	delete	hum sab dua kar
+sb	sab	drop_vowel	hum
+dau	dua	swap	hum sab
+hmain	hain	keyboard	sab dua kar rahe
+kar	kar	none	hum sab dua
+hm	hum	drop_vowel	
+wqt	waqt	short_form	
+k	ke	short_form	waqt
+samah	samajh	delete	waqt ke saath
+saat	saath	missing_h	waqt ke
+ayaega	aayega	swap	waqt ke saath samajh
+phl	phal	drop_vowel	sabr ka
+mtha	meetha	drop_vowels	sabr ka phal
+k	ka	short_form	sabr
+sbr	sabr	drop_vowel	
+nye	naye	drop_vowel	
+liy	liye	drop_vowel	naye skin
+kin	skin	delete	naye
+bar	bara	drop_vowel	bohat
+boihat	bohat	keyboard	
+bbar	babar	drop_vowel	
+century	century	none	babar se
+qe	se	keyboard	babar
+roz	roz	none	
+saat	saath	missing_h	roz
+haun	hain	keyboard	roz saath khelte
+k	ke	short_form	sach mein samandar
+min	mein	delete	sach
+sch	sach	delete	
+lmbi	lambi	drop_vowels	haan bohat
+hn	haan	drop_vowels	
+bhot	bohat	short_form	haan
+bari	bhari	missing_h	cheezein thandi ho ke
+hot	hoti	delete	thandi ho ke bhari
+hin	hain	drop_vowel	ho ke bhari hoti
+tr	tar	drop_vowel	haan zyada
+yo	ho	keyboard	zyada tar cheezein thandi
+chezein	cheezein	drop_vowel	haan zyada tar
+k	ke	short_form	tar cheezein thandi ho
+hn	haan	drop_vowels	
+zyaa	zyada	delete	haan
+akag	alag	keyboard	pani
+pni	pani	drop_vowels	
+hi	hai	delete	pani alag
+ti	thi	short_form	khud se chalti
+chalti	chalti	none	khud se
+kud	khud	missing_h	
+we	se	keyboard	khud
+psasword	password	swap	mera wifi ka
+hadal	badal	keyboard	mera wifi ka password
+la	ka	keyboard	mera wifi
+ki	kis	delete	ka password badal diya
+diyaa	diya	double	wifi ka password badal
+nhe	ne	keyboard	password badal diya kis
+mera	mera	none	
+bh	bhi	drop_vowel	anday
+andy	anday	chat_ending	
+nsf	nisf	drop_vowels	
+kl	kal	short_form	bachon ki parents meeting
+meeging	meeting	keyboard	bachon ki parents
+k	ki	short_form	bachon
+bchon	bachon	drop_vowel	
+nai	hai	keyboard	ki parents meeting kal
+el	le	swap	main chhutti
+mwin	main	keyboard	
+chhtti	chhutti	drop_vowel	main
+lunga	lunga	none	main chhutti le
+patatha	paratha	keyboard	anda
+ada	anda	delete	
+kla	kal	swap	
+ka	ka	none	kal
+bann	ban	double	khana
+khana	khana	none	
+ha	hai	delete	khana ban gaya
+gy	gaya	drop_vowels	khana ban
+mein	mein	none	kis subject
+is	kis	delete	
+or	aur	short_form	hunza
+swt	swat	drop_vowel	hunza aur
+thi	thi	none	pehli tankhwah kitni
+pwehli	pehli	keyboard	
+kitn	kitni	delete	pehli tankhwah
+teachr	teacher	delete	pasandeeda
+pasandeeeda	pasandeeda	double	
+seekhn	seekhna	delete	kya
+chahtee	chahte	double	kya seekhna
+oh	ho	swap	kya seekhna chahte
+ky	kya	drop_vowel	
+zimmdari	zimmedari	delete	ab
+zada	zyada	short_form	ab zimmedari bhi
+ab	ab	none	
+bi	bhi	short_form	ab zimmedari
+rah	rahe	drop_vowel	jaldi seekh
+seekt	seekh	keyboard	jaldi
+ialdi	jaldi	keyboard	
+hin	hain	drop_vowel	jaldi seekh rahe
+depivery	delivery	keyboard	
+der	der	none	delivery mein
+mai	mein	short_form	delivery
+mra	mera	drop_vowel	kal
+of	off	delete	kal mera
+ha	hai	short_form	kal mera off
+kl	kal	drop_vowel	
+ti	it	swap	
+k	ko	short_form	it
+sa	sab	delete	
+chahiyew	chahiye	keyboard	proof
+prf	proof	drop_vowels	
+manage	manager	delete	
+ser	se	keyboard	manager
+ofice	office	delete	
+mein	mein	none	office
+cale	cake	keyboard	office mein birthday
+at	ta	swap	so
+os	so	swap	
+ada	adha	missing_h	adha
+hain	hain	none	adha adha karte
+ada	adha	missing_h	
+kart	karte	drop_vowel	adha adha
+en	ne	swap	abbu
+cyce	cycle	delete	abbu ne
+dii	di	double	abbu ne cycle dilwa
+abbj	abbu	keyboard	
+yai	hai	keyboard	gaane lagata
+rja	raja	drop_vowels	main play mein
+mn	main	drop_vowels	
+mai	mein	short_form	main play
+mn	mein	short_form	gaon
+ghra	ghar	swap	gaon mein apna
+gaong	gaon	keyboard	
+ana	apna	delete	gaon mein
+min	mein	drop_vowel	shehar
+fodo	food	swap	shehar mein fast
+shehr	shehar	drop_vowel	
+fst	fast	drop_vowels	shehar mein
+gn	gaon	drop_vowels	
+uki	ki	keyboard	gaon
+naidan	maidan	keyboard	gaon mein bachay khule
+bchy	bachay	drop_vowels	gaon mein
+hin	hain	drop_vowel	khule maidan mein khelte
+min	mein	delete	gaon
+mmein	mein	double	mein bachay khule maidan
+hgaon	gaon	keyboard	
+rt	raat	drop_vowels	gaon ki
+mein	mein	none	gaon ki raat
+gn	gaon	drop_vowels	
+eidd	eid	double	gaon ki
+k	ki	short_form	gaon
+ala	alag	delete	ki eid ka maza
+mz	maza	drop_vowels	gaon ki eid ka
+gan	gaon	drop_vowel	
+k	ka	short_form	gaon ki eid
+uhm	hum	swap	
+kr	kar	drop_vowel	hum sab tumhara intezar
+sb	sab	delete	hum
+tmhra	tumhara	drop_vowels	hum sab
+rahhe	rahe	double	sab tumhara intezar kar
+kr	kar	drop_vowel	woh main ne khatam
+yum	tum	keyboard	
+kitab	kitaab	delete	tum ne jo
+wh	woh	drop_vowel	jo kitaab di thi
+khatsm	khatam	keyboard	thi woh main ne
+jo	jo	none	tum ne
+lk	li	keyboard	main ne khatam kar
+thki	thi	keyboard	ne jo kitaab di
+en	ne	swap	tum
+nme	ne	keyboard	di thi woh main
+mn	main	drop_vowels	kitaab di thi woh
+pelhe	pehle	swap	jaan ki tabiyat ab
+bethar	behtar	swap	tabiyat ab pehle se
+abb	ab	double	dada jaan ki tabiyat
+ha	hai	short_form	ab pehle se behtar
+tahiyat	tabiyat	keyboard	dada jaan ki
+jaan	jaan	none	dada
+dasda	dada	keyboard	
+k	ki	short_form	dada jaan
+pehi	pehli	delete	hain ke unhon ne
+dii	di	double	pehli tankhwah ammi ko
+ti	thi	missing_h	tankhwah ammi ko di
+amm	ammi	drop_vowels	unhon ne pehli tankhwah
+hai	hain	delete	abbu kehte
+en	ne	swap	kehte hain ke unhon
+unohn	unhon	swap	abbu kehte hain ke
+keht	kehte	drop_vowel	abbu
+ku	ko	short_form	ne pehli tankhwah ammi
+ke	ke	none	abbu kehte hain
+abnu	abbu	keyboard	
+haibn	hain	keyboard	din bohat yaad aate
+bhot	bohat	short_form	kabhi kabhi purane din
+kabhi	kabhi	none	mujhe
+yad	yaad	delete	kabhi purane din bohat
+dn	din	drop_vowel	mujhe kabhi kabhi purane
+aate	aate	none	purane din bohat yaad
+mjhe	mujhe	short_form	
+koabhi	kabhi	keyboard	mujhe kabhi
+karn	karna	delete	ke humein jaldi faisla
+k	ke	short_form	mujhe lagta hai
+jald	jaldi	delete	lagta hai ke humein
+mhjhe	mujhe	keyboard	
+cahiye	chahiye	delete	humein jaldi faisla karna
+ha	hai	drop_vowel	mujhe lagta
+lagt	lagta	delete	mujhe
+fsla	faisla	drop_vowels	hai ke humein jaldi
+paar	par	double	mujhe chhoti chhoti baaton
+nh	nahi	drop_vowels	chhoti baaton par ghussa
+chahiiye	chahiye	double	par ghussa nahi karna
+krna	karna	short_form	baaton par ghussa nahi
+mujhy	mujhe	chat_ending	
+ku	ko	short_form	roz subah apne pauday
+wwoh	woh	double	
+ai	hai	delete	pauday ko pani deti
+roza	roz	keyboard	woh
+ape	apne	delete	woh roz subah
+lani	pani	keyboard	subah apne pauday ko
+subah	subah	none	woh roz
+dti	deti	delete	apne pauday ko pani
+ach	acha	drop_vowel	mujhe
+k	ke	short_form	mujhe acha nahi laga
+nah	nahi	drop_vowel	mujhe acha
+sb	sab	drop_vowel	nahi laga ke usne
+ue	ke	keyboard	laga ke usne sab
+lag	laga	drop_vowel	mujhe acha nahi
+mjh	mujhe	drop_vowels	
+maaaq	mazaq	keyboard	usne sab ke samne
+smne	samne	drop_vowel	ke usne sab ke
+ba	ab	swap	bohat ghussa karta tha
+krta	karta	short_form	woh pehle bohat ghussa
+pehle	pehle	none	woh
+hi	hai	drop_vowel	tha ab bohat narm
+wh	woh	drop_vowel	
+boht	bohat	drop_vowel	ghussa karta tha ab
+bhat	bohat	drop_vowel	woh pehle
+th	tha	drop_vowel	pehle bohat ghussa karta
+rz	roz	drop_vowel	woh
+ha	hai	drop_vowel	ke saath cricket khelta
+xapne	apne	keyboard	woh roz shaam ko
+ek	ke	swap	shaam ko apne dosto
+criket	cricket	delete	apne dosto ke saath
+saath	saath	none	ko apne dosto ke
+woh	woh	none	
+shm	shaam	drop_vowels	woh roz
+k	ko	short_form	woh roz shaam
+khubsruat	khubsurat	swap	tum ne kitna
+ghr	ghar	drop_vowel	tum ne kitna khubsurat
+ge	ne	keyboard	tum
+ahi	hai	swap	kitna khubsurat ghar sajaya
+ktna	kitna	drop_vowel	tum ne
+sjya	sajaya	drop_vowels	ne kitna khubsurat ghar
+tu	tum	delete	
+kla	kal	swap	yaar
+iml	mil	swap	yaar kal
+yr	yaar	drop_vowels	
+na	na	none	kal mil rahe ho
+rae	rahe	delete	yaar kal mil
+deta	deta	none	haan keh
+hun	hoon	short_form	haan keh deta
+haan	haan	none	
+keh	keh	none	haan
+project	project	none	
+gya	gaya	drop_vowel	project late ho
+laty	late	chat_ending	project
+hy	hai	short_form	haan theek
+haan	haan	none	
+khn	kahan	drop_vowels	haan theek hai
+thk	theek	drop_vowels	haan
+diys	diya	keyboard	haan bata
+hn	haan	drop_vowels	
+apas	wapas	delete	subah jayenge raat
+raa	raat	delete	subah jayenge
+subah	subah	none	
+hainn	hain	double	jin ke chaar bachay
+hn	hain	short_form	naye log shift hue
+mai	mein	short_form	humari building
+bahay	bachay	delete	hain jin ke chaar
+log	log	none	humari building mein naye
+caar	chaar	missing_h	hue hain jin ke
+k	ke	short_form	shift hue hain jin
+naey	naye	swap	humari building mein
+builidng	building	swap	humari
+he	hue	delete	mein naye log shift
+jiin	jin	double	log shift hue hain
+mdre	mere	keyboard	ammi ne
+hlwa	halwa	drop_vowel	mera pasandeeda gajar ka
+banay	banaya	drop_vowel	pasandeeda gajar ka halwa
+pasandeeda	pasandeeda	none	ne mere liye mera
+mer	mera	delete	ammi ne mere liye
+k	ka	short_form	liye mera pasandeeda gajar
+en	ne	swap	ammi
+lye	liye	drop_vowels	ammi ne mere
+ammi	ammi	none	
+k	ki	short_form	hai ke usko sardi
+sb	sab	short_form	usko sardi ki dhoop
+dhp	dhoop	drop_vowels	ke usko sardi ki
+woth	woh	keyboard	
+es	se	swap	sardi ki dhoop sab
+sko	usko	delete	woh kehti hai ke
+ahi	hai	swap	woh kehti
+lagtj	lagti	keyboard	dhoop sab se achi
+sari	sardi	delete	kehti hai ke usko
+kht	kehti	drop_vowels	woh
+hi	hai	drop_vowel	sab se achi lagti
+ke	ke	none	woh kehti hai
+es	se	swap	nani ki dua
+nai	nani	delete	
+oi	ki	keyboard	nani
+baruat	barkat	keyboard	humare ghar mein hamesha
+hy	hai	short_form	mein hamesha barkat rehti
+du	dua	drop_vowel	nani ki
+mein	mein	none	dua se humare ghar
+gar	ghar	delete	ki dua se humare
+humare	humare	none	nani ki dua se
+rht	rehti	drop_vowels	ghar mein hamesha barkat
+hmesha	hamesha	short_form	se humare ghar mein

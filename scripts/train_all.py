@@ -25,6 +25,7 @@ STEPS = [
     ("skeleton", ["scripts/tune_skeleton.py", "--out-dir", "artifacts/models"]),   # stage 8: bhot -> bohot
     ("forms", ["scripts/tune_valid_forms.py", "--out-dir", "artifacts/models"]),   # stage 9: mehnga stays mehnga
     ("shortforms", ["scripts/tune_short_forms.py", "--write"]),   # k = ki / ke / ka readings (next-word counts)
+    ("suggest", ["scripts/tune_suggest.py"]),
     ("evaluate", ["scripts/evaluate.py"]),
     ("ablation", ["-m", "src.eval.ablation"]),
     ("errors", ["-m", "src.eval.error_analysis"]),

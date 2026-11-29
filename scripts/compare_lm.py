@@ -5,7 +5,8 @@ For each checkpoint:
   * LM only (ONNX dynamic INT8):    top-1/3 and file size -- the deployable model (budget: 25 MB)
   * engine suggester (LM + n-gram blend, alpha from engine_config.json): top-1/3 and simulated keystroke savings
     (same 300 test sentences and same simulation as scripts/evaluate.py)
-Writes experiments/lm_comparison.csv.
+Writes experiments/lm_comparison.csv (or --out). --split val scores the validation split instead of test, for choosing
+between models without touching test.
 
     python scripts/compare_lm.py --before artifacts/models/lm_run2_8M.pt --after artifacts/models/lm.pt
 """
@@ -85,6 +86,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--before", required=True, type=Path)
     ap.add_argument("--after", required=True, type=Path)
+    ap.add_argument("--split", choices=("test", "val"), default="test")
+    ap.add_argument("--out", type=Path, help="results CSV (default: experiments/lm_comparison.csv)")
     args = ap.parse_args()
     cfg = load_config()
     set_seed(cfg["seed"])
@@ -94,15 +97,15 @@ def main() -> None:
     alpha = json.loads((models / "engine_config.json").read_text()).get("ngram_alpha", 0.0)
     from src.models.ngram import NGramModel
     ngram = NGramModel.load(models / "ngram.pkl") if alpha > 0 else None
-    sents = M.sample(R.read_lines(resolve(P["interim_dir"]) / "test.txt"), E["test_sentences"], cfg["seed"])
+    sents = M.sample(R.read_lines(resolve(P["interim_dir"]) / f"{args.split}.txt"), E["test_sentences"], cfg["seed"])
     d = {"sentences": sents, "ks_sentences": sents[:300]}  # same sample and 300-sentence slice as evaluate.py
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         for tag, path in (("before", args.before), ("after", args.after)):
             for k, v in evaluate(path, vocab, ngram, alpha, d, cfg, Path(tmp), tag).items():
                 rows.append({"model": tag, "task": "next_word", "metric": k, "value": round(float(v), 4),
-                             "subset": "test", "notes": f"{path.name}; engine = LM + n-gram alpha {alpha}"})
-    out = resolve(P["experiments_dir"]) / "lm_comparison.csv"
+                             "subset": args.split, "notes": f"{path.name}; engine = LM + n-gram alpha {alpha}"})
+    out = args.out or resolve(P["experiments_dir"]) / "lm_comparison.csv"
     M.write_results(out, rows)
     print("wrote", out)
 

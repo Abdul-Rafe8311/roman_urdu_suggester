@@ -1,13 +1,13 @@
 {
-  "raw_lines": 5282,
-  "after_min_words": 5242,
-  "after_dedup": 5174,
+  "raw_lines": 22142,
+  "after_min_words": 21739,
+  "after_dedup": 20796,
   "heldout_sentences_checked": 44944,
   "heldout_phrases_checked": 12469,
   "removed_exact_heldout": 1,
-  "removed_trigram_overlap_ge_0.5": 70,
-  "removed_gold_phrase": 119,
-  "kept": 4984,
+  "removed_trigram_overlap_ge_0.5": 388,
+  "removed_gold_phrase": 197,
+  "kept": 20210,
   "removed_examples": {
     "exact": [
       "wah kya baat hai"
@@ -37,34 +37,38 @@
       "ammi ne kaha hai jahez ka saman pura ho gaya"
     ]
   },
-  "val_sentences": 249,
-  "val_typo_pairs": 1355,
+  "split": {
+    "kept_previous_side": 20210,
+    "new": 0
+  },
+  "val_sentences": 1019,
+  "val_typo_pairs": 4558,
   "val_typo_types": {
-    "chat_ending": 14,
-    "delete": 177,
-    "double": 99,
-    "drop_vowel": 212,
-    "drop_vowels": 130,
-    "keyboard": 222,
-    "missing_h": 21,
-    "none": 166,
-    "short_form": 164,
-    "swap": 150
+    "chat_ending": 45,
+    "delete": 577,
+    "double": 286,
+    "drop_vowel": 744,
+    "drop_vowels": 481,
+    "keyboard": 754,
+    "missing_h": 72,
+    "none": 540,
+    "short_form": 544,
+    "swap": 515
   },
-  "val_unique_pairs": 958,
-  "train_sentences": 4735,
-  "train_typo_pairs": 26293,
+  "val_unique_pairs": 2664,
+  "train_sentences": 19191,
+  "train_typo_pairs": 86503,
   "train_typo_types": {
-    "chat_ending": 192,
-    "delete": 3245,
-    "double": 1551,
-    "drop_vowel": 4239,
-    "drop_vowels": 2783,
-    "keyboard": 4629,
-    "missing_h": 452,
-    "none": 3205,
-    "short_form": 3148,
-    "swap": 2849
+    "chat_ending": 658,
+    "delete": 10536,
+    "double": 5008,
+    "drop_vowel": 14022,
+    "drop_vowels": 9158,
+    "keyboard": 15051,
+    "missing_h": 1598,
+    "none": 10488,
+    "short_form": 10445,
+    "swap": 9539
   },
-  "train_unique_pairs": 8943
+  "train_unique_pairs": 21039
 }

@@ -6,6 +6,9 @@ Outputs:
     data/synthetic/chat_sentences.txt   cleaned, deduplicated, overlap-filtered sentences (all of them)
     data/synthetic/chat_train.txt       95% -> LM fine-tuning and char-scorer typo pairs
     data/synthetic/chat_val.txt         5%  -> validation only (LM checkpoint selection, char-scorer val loss)
+    The split is stable: a sentence that is already in chat_train.txt / chat_val.txt keeps its side, so models
+    trained on an earlier build never see their validation sentences move into training (or the reverse); a new
+    sentence goes to validation when a hash of its text falls in the lowest VAL_FRACTION.
     data/synthetic/chat_typos_{train,val}.tsv   noisy, clean, error_type, prev_words (src/data/chat_typos.py)
     data/synthetic/build_report.json    counts for every filtering step
 
@@ -21,6 +24,7 @@ Usage: python scripts/build_synthetic.py
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import random
 import re
@@ -75,6 +79,22 @@ def heldout_phrases(cfg: dict) -> set[str]:
     return out
 
 
+def stable_split(lines: list[str], previous: dict[str, list[str]], val_fraction: float) -> dict[str, list[str]]:
+    """Split `lines` into train / val so that every sentence of the previous build keeps its side (and its file order);
+    a new sentence goes to val when a hash of its text falls in the lowest `val_fraction`. Old sentences that are no
+    longer kept are dropped."""
+    side = {x: s for s, v in previous.items() for x in v}
+    kept = set(lines)
+    order = [x for v in previous.values() for x in v if x in kept] + [x for x in lines if x not in side]
+
+    def side_of(x: str) -> str:
+        if x in side:
+            return side[x]
+        return "val" if int(hashlib.sha256(x.encode("utf-8")).hexdigest()[:8], 16) / 0xFFFFFFFF < val_fraction else "train"
+
+    return {"val": [x for x in order if side_of(x) == "val"], "train": [x for x in order if side_of(x) == "train"]}
+
+
 def main() -> None:
     cfg = load_config()
     set_seed(cfg["seed"])
@@ -114,11 +134,19 @@ def main() -> None:
                   "removed_examples": {"exact": exact[:10], "trigram": near[:10], "phrase": phr[:10]}})
     split.write_lines(root / "chat_sentences.txt", lines)
 
-    rng = random.Random(cfg["seed"])
-    order = list(lines)
-    rng.shuffle(order)
-    n_val = int(len(order) * VAL_FRACTION)
-    parts = {"val": order[:n_val], "train": order[n_val:]}
+    # stable split: keep the side of every sentence of the previous build; hash new ones
+    previous = {side: list(split.read_lines(root / f"chat_{side}.txt"))   # read_lines is a generator
+                for side in ("train", "val") if (root / f"chat_{side}.txt").exists()}
+    if previous:
+        parts = stable_split(lines, previous, VAL_FRACTION)
+        prev = {x for v in previous.values() for x in v}
+        stats["split"] = {"kept_previous_side": sum(x in prev for x in lines), "new": sum(x not in prev for x in lines)}
+    else:   # first build: seeded shuffle, as before
+        rng = random.Random(cfg["seed"])
+        order = list(lines)
+        rng.shuffle(order)
+        n_val = int(len(order) * VAL_FRACTION)
+        parts = {"val": order[:n_val], "train": order[n_val:]}
     vocab = {w for w, _ in read_vocab(resolve(cfg["paths"]["vocab_dir"]) / "vocab.tsv")}
     for name, sents in parts.items():
         split.write_lines(root / f"chat_{name}.txt", sents)

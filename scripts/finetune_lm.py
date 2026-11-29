@@ -1,11 +1,12 @@
 """Continue training the GRU LM from its best checkpoint on the training split + Claude-written chat sentences.
 
     python scripts/finetune_lm.py [--repeat 20] [--lr 0.0005] [--epochs 2]
+                                  [--init BEST.pt --init-opt LAST.pt --out-dir DIR]
 
 Starts from artifacts/checkpoints/lm_best_pre_synth.pt (the model before this change) and its optimizer state
-(lm_last_pre_synth.pt). Training data: data/interim/train.txt + data/synthetic/chat_train.txt (repeated).
-Validation only: data/interim/val.txt and data/synthetic/chat_val.txt. Writes artifacts/checkpoints/lm_ft_{best,last}.pt
-and experiments/lm_finetune_curve.csv. It does not touch artifacts/models/lm.pt: compare with scripts/compare_lm.py and
+(lm_last_pre_synth.pt), or from --init / --init-opt; the architecture is read from the starting checkpoint. Training data: data/interim/train.txt + data/synthetic/chat_train.txt (repeated).
+Validation only: data/interim/val.txt and data/synthetic/chat_val.txt. Writes lm_ft_{best,last}.pt to --out-dir
+(default artifacts/checkpoints) and experiments/lm_finetune_curve.csv (or --curve). It does not touch artifacts/models/lm.pt: compare with scripts/compare_lm.py and
 copy the checkpoint there only if it is better.
 """
 from __future__ import annotations
@@ -31,6 +32,10 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=0.0005)
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--evals-per-epoch", type=int, default=4)
+    ap.add_argument("--init", type=Path, help="starting weights (default: checkpoints/lm_best_pre_synth.pt)")
+    ap.add_argument("--init-opt", type=Path, help="checkpoint holding the optimizer state (default: lm_last_pre_synth.pt)")
+    ap.add_argument("--out-dir", type=Path, help="where lm_ft_{best,last}.pt go (default: checkpoints dir)")
+    ap.add_argument("--curve", type=Path, help="loss-curve CSV (default: experiments/lm_finetune_curve.csv)")
     args = ap.parse_args()
     cfg = load_config()
     set_seed(cfg["seed"])
@@ -41,9 +46,10 @@ def main() -> None:
     vocab = Vocab.from_tsv(resolve(P["vocab_dir"]) / "vocab.tsv")
     state = finetune_lm(cfg, vocab, R.read_lines(interim / "train.txt"), R.read_lines(syn / "chat_train.txt"), args.repeat,
                         R.read_lines(interim / "val.txt"), R.read_lines(syn / "chat_val.txt"),
-                        ck / "lm_best_pre_synth.pt", ck / "lm_last_pre_synth.pt", ck, device, args.lr, args.epochs,
+                        args.init or ck / "lm_best_pre_synth.pt", args.init_opt or ck / "lm_last_pre_synth.pt",
+                        args.out_dir or ck, device, args.lr, args.epochs,
                         args.evals_per_epoch, log=lambda s: print(s, flush=True))
-    out = resolve(P["experiments_dir"]) / "lm_finetune_curve.csv"
+    out = args.curve or resolve(P["experiments_dir"]) / "lm_finetune_curve.csv"
     with open(out, "w", encoding="utf-8") as f:
         f.write("epoch,step,train_loss,val_loss,chat_val_loss,seconds\n")
         for h in state["history"]:

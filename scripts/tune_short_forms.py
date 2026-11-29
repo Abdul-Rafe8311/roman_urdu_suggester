@@ -59,6 +59,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models-dir", default=None)
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--counts-file", default=None,
+                    help=f"name of the counts file in the vocab dir (default {S.FILE_NAME}); stored in the config")
     ap.add_argument("--threads", type=int, default=2)
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
@@ -72,7 +74,7 @@ def main() -> None:
     t0 = time.time()
     all_readings = {r for v in eng.short_forms.values() for r in v}
     counts = S.count_right([resolve(P["interim_dir"]) / "train.txt", syn / "chat_train.txt"], all_readings)
-    out = resolve(P["vocab_dir"]) / S.FILE_NAME
+    out = resolve(P["vocab_dir"]) / (args.counts_file or S.FILE_NAME)
     S.save(out, counts)
     print(f"counted the right context of {sorted(all_readings)} in {time.time() - t0:.0f}s ->", out,
           {r: counts[(r, S.TOTAL, "")] for r in sorted(all_readings)}, flush=True)
@@ -114,6 +116,7 @@ def main() -> None:
             path = resolve(P["models_dir"]) / "engine_config.json"
             conf = json.loads(path.read_text())
             conf["short_form"] = {"beta": best["beta"], "mu": best["mu"], "mu2": best["mu2"],
+                                  **({"file": args.counts_file} if args.counts_file else {}),
                                   "val": {k: v for k, v in best.items() if k.endswith("top1")},
                                   "val_previous_words_only": {k: v for k, v in base.items() if k.endswith("top1")}}
             path.write_text(json.dumps(conf, indent=2))
