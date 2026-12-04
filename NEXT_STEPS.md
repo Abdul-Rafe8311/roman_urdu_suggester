@@ -1,5 +1,10 @@
 # Next steps (stopped Sun 29 Nov 2026, 23:30)
 
+> **Update 4 Dec 2026:** the deployed models are final for submission (see `docs/final_report.md`). A second retune
+> attempt on 4 Dec was stopped in stage 5 of tune_engine; nothing was written. `models_r3` is future work: the steps
+> below still apply unchanged. Note: `python3` on PATH is now Homebrew 3.15 without the project packages; use
+> `/Library/Frameworks/Python.framework/Versions/3.14/bin/python3`.
+
 ## Where we stopped
 
 The **deployed models are unchanged** (`artifacts/models/`: small LM + char scorer, config reads `chat_train_v1.txt`).
