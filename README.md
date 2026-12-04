@@ -111,7 +111,18 @@ Models are loaded once at startup from `artifacts/models/`. If they are missing,
 With the server running, open <http://localhost:8000/demo>: type Roman Urdu in the box and the page shows the
 corrected text with changed words highlighted (hover one to see the original), plus 3 next-word suggestions as
 buttons — clicking one completes the word you're typing, or adds the next word. It is a single static page
-(`src/api/demo.html`) that calls `/correct` and `/suggest`; no build step.
+(`src/api/demo.html`) that calls `/correct` and `/suggest`; no build step. `/` redirects to `/demo`.
+
+### Deploy as a Hugging Face Space
+`space/` holds the Docker Space files (Dockerfile with CPU-only torch on port 7860, `requirements.txt`, the Space
+`README.md`). `scripts/build_space.py` stages only what the app needs: code, the deployed models, the n-gram file
+and the vocab files. The chat dictionary ships as a word list (`chat_words_v1.txt`), not the chat sentences. No
+training, gold, typo or synthetic sentence files and no checkpoints are included. `--check` confirms the staged
+engine answers the same as the local one.
+```bash
+python scripts/build_space.py --out /tmp/likho_space --check --upload <user>/likho
+```
+Docker Spaces on free CPU need a Hugging Face PRO account.
 
 ### `POST /correct`
 Request: `text` (up to 5,000 chars) and optional `user_style` (`{"variant": "preferred spelling"}`, applied to this

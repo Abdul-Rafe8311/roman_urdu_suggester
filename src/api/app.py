@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.engine.engine import Engine, MissingArtifactError
@@ -115,6 +115,11 @@ def _engine() -> Engine:
 @app.get("/health")
 def health() -> dict:
     return {"ready": STATE["engine"] is not None, "error": STATE["error"]}
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse("/demo")
 
 
 @app.get("/demo", response_class=HTMLResponse, include_in_schema=False)

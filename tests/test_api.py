@@ -74,3 +74,8 @@ def test_demo_page_served(client):
     r = client.get("/demo")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
     assert "/correct" in r.text and "/suggest" in r.text and "<textarea" in r.text
+
+
+def test_root_redirects_to_demo(client):
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/demo"
