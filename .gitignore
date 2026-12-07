@@ -10,3 +10,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 logs/
+likho_runtime.zip
+data/synthetic/chat_words_v1.txt

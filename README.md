@@ -56,10 +56,28 @@ git clone <this repo> && cd roman_urdu_suggester
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
-The trained models are **not** in git (`artifacts/` is ignored). Either copy an existing `artifacts/models/` folder into
-the repo, or train them yourself: put `train_set.txt`, `validation_set.txt`, `test_set.txt` in the repo root and run
-`python scripts/train_all.py` (see [One-command workflow](#one-command-workflow)). The API needs at least
-`artifacts/models/` (LM, char scorer, vocab, `engine_config.json`).
+The trained models are **not** in git (`artifacts/` is ignored). Either unzip the runtime bundle (below), or train them
+yourself: put `train_set.txt`, `validation_set.txt`, `test_set.txt` in the repo root and run
+`python scripts/train_all.py` (see [One-command workflow](#one-command-workflow)).
+
+### Runtime bundle (`likho_runtime.zip`)
+`likho_runtime.zip` (~63 MB) holds only the files the app needs at runtime, the same set staged for the Hugging Face
+Space. It has no training data and no checkpoints:
+```
+artifacts/models/lm.pt  char_scorer.pt  ngram.pkl  engine_config.json
+data/vocab/vocab.tsv  english_common.txt  english_known.txt  short_form_next.tsv
+data/synthetic/chat_words_v1.txt          (unique chat words; engine_config.json points here)
+```
+`data/vocab/variants.tsv` is also needed but is already in git. **Unzip it in the repo root** (the folder that
+contains `src/` and `configs/`). The paths inside the zip already start at `artifacts/` and `data/`:
+```bash
+cd roman_urdu_suggester                 # repo root of the fresh clone
+unzip -n /path/to/likho_runtime.zip     # -n: never overwrite existing files
+ls artifacts/models                     # char_scorer.pt  engine_config.json  lm.pt  ngram.pkl
+uvicorn src.api.app:app --port 8000     # then open http://localhost:8000/demo
+```
+To rebuild the zip from a trained checkout: `python scripts/build_runtime_zip.py` (writes `likho_runtime.zip` in the
+repo root; the zip file and `data/synthetic/chat_words_v1.txt` are git-ignored).
 
 ## Dataset
 Raw files stay untouched in the repo root (paths in `configs/default.yaml`): `train_set.txt`, `validation_set.txt`, `test_set.txt`
