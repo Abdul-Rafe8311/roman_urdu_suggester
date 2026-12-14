@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Likho — Type Roman Urdu faster and correctly</title>
+<meta name="description" content="Likho fixes Roman Urdu typos as you type, suggests the next word, and helps with short forms like k (ka, ki, ke).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..700&family=Noto+Nastaliq+Urdu:wght@500&display=swap" rel="stylesheet">
+<script>
+  // apply a saved theme before first paint so the page never flashes the wrong colours
+  (() => { const t = localStorage.getItem("likho-theme"); if (t) document.documentElement.dataset.theme = t; })();
+</script>
+<style>
+  :root {
+    --paper: #f4f6f1; --surface: #ffffff; --ink: #16221e; --muted: #5e6b66; --line: #d3dad2;
+    --green: #1e5245; --green-soft: #e3ece6; --saffron: #f4c04e; --saffron-ink: #6b4a00; --error: #a3261b;
+    --shadow: 0 1px 0 rgba(22, 34, 30, .06), 0 18px 40px -24px rgba(22, 34, 30, .35);
+    --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --nastaliq: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --paper: #101814; --surface: #17231e; --ink: #e5ece7; --muted: #94a39c; --line: #2b3a34;
+    --green: #8fd1b4; --green-soft: #1f3129; --saffron: rgba(214, 160, 52, .5); --saffron-ink: #ffd98a; --error: #ff8a7a;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .4), 0 24px 48px -28px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #101814; --surface: #17231e; --ink: #e5ece7; --muted: #94a39c; --line: #2b3a34;
+      --green: #8fd1b4; --green-soft: #1f3129; --saffron: rgba(214, 160, 52, .5); --saffron-ink: #ffd98a; --error: #ff8a7a;
+      --shadow: 0 1px 0 rgba(0, 0, 0, .4), 0 24px 48px -28px rgba(0, 0, 0, .8);
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; font: 400 17px/1.55 var(--sans); color: var(--ink); background: var(--paper);
+         font-feature-settings: "ss01", "tnum" 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--surface); padding: 8px 12px; z-index: 10; }
+  .skip:focus { left: 8px; }
+
+  /* header */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand-mark { font: 500 1.4rem/1.9 var(--nastaliq); color: var(--green); margin-top: .1em; }
+  .brand-name { font-weight: 800; font-size: 1.25rem; letter-spacing: -.02em; }
+  .nav { display: flex; align-items: center; gap: 4px; }
+  .nav a { text-decoration: none; color: var(--muted); font-size: .95rem; padding: 8px 12px; border-radius: 8px; }
+  .nav a:hover { color: var(--ink); }
+  .theme { display: grid; place-items: center; width: 40px; height: 40px; margin-left: 6px; border: 1px solid var(--line);
+           border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+  .theme svg { width: 18px; height: 18px; }
+  .theme .sun { display: none; }
+  :root[data-theme="dark"] .theme .sun { display: block; }
+  :root[data-theme="dark"] .theme .moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme .sun { display: block; }
+    :root:not([data-theme="light"]) .theme .moon { display: none; }
+  }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start;
+          padding-block: 56px 96px; }
+  .hero h1 { font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800;
+             margin: 0 0 24px; max-width: 11ch; text-wrap: balance; }
+  .lede { font-size: 1.18rem; color: var(--muted); max-width: 34ch; margin: 0 0 32px; }
+  .examples-title { font-size: .95rem; font-weight: 600; margin: 0 0 10px; }
+  .examples { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .examples button { font: inherit; font-size: 1rem; color: var(--ink); background: none; border: 0; padding: 4px 0;
+                     cursor: pointer; text-decoration: underline; text-decoration-color: var(--line);
+                     text-decoration-thickness: 2px; text-underline-offset: 5px; text-align: left; }
+  .examples button:hover { text-decoration-color: var(--saffron); }
+
+  /* demo */
+  .demo { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+          overflow: hidden; }
+  .demo-input { position: relative; padding: 26px 28px 18px; }
+  .demo label, .out-label { display: block; font-size: .88rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  textarea { display: block; width: 100%; min-height: 132px; padding: 0; border: 0; resize: vertical; background: none;
+             color: var(--ink); font: 500 clamp(1.3rem, 2.4vw, 1.6rem)/1.45 var(--sans); letter-spacing: -.01em; }
+  textarea::placeholder { color: var(--muted); opacity: .55; }
+  textarea:focus { outline: none; }
+  .demo-input:focus-within { box-shadow: inset 3px 0 0 var(--green); }
+  .counter { position: absolute; right: 28px; top: 26px; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .demo-output { border-top: 1px dashed var(--line); padding: 20px 28px 26px; background: var(--green-soft); }
+  #corrected { font-size: clamp(1.2rem, 2.1vw, 1.42rem); line-height: 1.7; min-height: 1.7em; white-space: pre-wrap;
+               overflow-wrap: anywhere; }
+  #corrected .empty { color: var(--muted); font-size: 1rem; }
+
+  /* the highlighter: corrected words get a saffron stroke that sweeps in */
+  mark { background-color: transparent; color: inherit; }
+  .fix { position: relative; padding: 0 3px; margin: 0 -1px; border-radius: 3px; cursor: help;
+         background-image: linear-gradient(transparent 52%, var(--saffron) 52%, var(--saffron) 92%, transparent 92%);
+         background-repeat: no-repeat; background-size: 100% 100%; }
+  .fix.new { animation: sweep .45s cubic-bezier(.3, .7, .2, 1) both; }
+  @keyframes sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+  .fix::after { content: attr(data-was); position: absolute; left: 50%; bottom: calc(100% + 6px);
+                transform: translate(-50%, 4px); white-space: nowrap; pointer-events: none; opacity: 0;
+                font-size: .82rem; line-height: 1; padding: 7px 10px; border-radius: 8px; background: var(--ink);
+                color: var(--paper); text-decoration: line-through; text-decoration-thickness: 1.5px;
+                transition: opacity .12s, transform .12s; }
+  .fix:hover::after, .fix:focus::after { opacity: 1; transform: translate(-50%, 0); }
+  .fix:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+  .ambig { text-decoration: underline wavy var(--green); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+
+  .chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; min-height: 40px; }
+  .chips-row[hidden] { display: none; }
+  .chips-row .out-label { margin: 0 6px 0 0; width: 100%; }
+  .chip { font: 500 1rem/1 var(--sans); padding: 10px 16px; border-radius: 999px; cursor: pointer;
+          border: 1px solid transparent; background: var(--surface); color: var(--ink);
+          box-shadow: 0 1px 0 var(--line); transition: transform .08s; }
+  .chip:hover { border-color: var(--green); }
+  .chip:active { transform: translateY(1px); }
+  .chip kbd { font: 600 .72rem/1 var(--sans); color: var(--muted); margin-left: 8px; }
+  .short { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-right: 10px; }
+  .short-from { font-weight: 600; padding-right: 2px; }
+  .short-from::after { content: " could be"; font-weight: 400; color: var(--muted); }
+  .chip.alt { background: transparent; border: 1px dashed var(--green); box-shadow: none; }
+  .chip.alt small { font-size: .78rem; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--muted); font-size: .95rem; }
+  #status { color: var(--error); font-size: .92rem; margin-top: 12px; }
+  #status:empty { display: none; }
+
+  /* sections */
+  section.block { padding: 96px 0; border-top: 1px solid var(--line); }
+  .block h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 800;
+              margin: 0 0 14px; max-width: 18ch; }
+  .block .intro { color: var(--muted); font-size: 1.1rem; max-width: 52ch; margin: 0 0 56px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 0; padding: 0; list-style: none;
+           counter-reset: step; }
+  .steps li { counter-increment: step; position: relative; padding-top: 72px; }
+  .steps li::before { content: counter(step); position: absolute; top: 0; left: 0; font-size: 3.4rem; font-weight: 800;
+                      line-height: 1; letter-spacing: -.04em; color: var(--green); }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; top: 26px; left: 56px; right: -24px;
+                                      border-top: 2px dotted var(--line); }
+  .steps h3 { font-size: 1.25rem; letter-spacing: -.015em; margin: 0 0 8px; }
+  .steps p { margin: 0; color: var(--muted); max-width: 34ch; }
+  .steps .eg { display: inline-block; margin-top: 14px; font-size: .98rem; color: var(--ink); }
+  .eg s { color: var(--muted); text-decoration-thickness: 1.5px; }
+
+  .stats { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 64px; }
+  .stat { padding: 30px 0; border-top: 1px solid var(--line); display: grid;
+          grid-template-columns: minmax(7.2ch, auto) 1fr; column-gap: 24px; align-items: baseline; }
+  .stat dt { grid-column: 2; grid-row: 1; font-weight: 600; font-size: 1.1rem; }
+  .stat dd { margin: 0; }
+  .stat .num { grid-column: 1; grid-row: 1 / span 3; font-size: clamp(2.4rem, 4vw, 3.2rem); font-weight: 800;
+               letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .num small { font-size: .45em; letter-spacing: 0; font-weight: 700; margin-left: 2px; }
+  .stat .note { grid-column: 2; color: var(--muted); font-size: .95rem; }
+  .meter { grid-column: 2; position: relative; height: 8px; margin: 12px 0 6px; border-radius: 4px; background: var(--green-soft); }
+  .meter span { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--green); }
+  .meter i { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+  .source { margin-top: 32px; color: var(--muted); font-size: .92rem; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; align-items: center; }
+  footer nav { display: flex; gap: 24px; }
+  footer a { color: var(--ink); text-underline-offset: 4px; }
+  .gh { display: inline-flex; align-items: center; gap: 8px; }
+  .gh svg { width: 18px; height: 18px; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; gap: 0; padding-block: 36px 72px; }
+    .hero-copy { display: contents; }
+    .hero h1, .lede { order: 0; }
+    .demo { order: 1; margin-bottom: 36px; }
+    .examples-title, .examples { order: 2; }
+    .hero h1 { max-width: 14ch; }
+    .steps { grid-template-columns: 1fr; gap: 36px; }
+    .steps li { padding: 0 0 0 64px; }
+    .steps li::before { font-size: 2.4rem; }
+    .steps li:not(:last-child)::after { display: none; }
+    .stats { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .wrap { padding-inline: 18px; }
+    .nav a:not(.keep) { display: none; }
+    .demo-input, .demo-output { padding-left: 18px; padding-right: 18px; }
+    .counter { right: 18px; }
+    section.block { padding: 64px 0; }
+    .stat { grid-template-columns: 1fr; }
+    .stat .num, .stat dt, .stat .note, .meter { grid-column: 1; grid-row: auto; }
+    .stat .num { margin-bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .fix.new { animation: none; }
+    .fix::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#input">Skip to the demo</a>
+
+<header class="wrap top">
+  <a class="brand" href="#" aria-label="Likho home">
+    <span class="brand-mark" lang="ur" dir="rtl" aria-hidden="true">لکھو</span>
+    <span class="brand-name">Likho</span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#numbers">Results</a>
+    <a class="keep gh" href="https://github.com/Abdul-Rafe8311/roman_urdu_suggester">GitHub</a>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <h1>Type Roman Urdu faster and correctly.</h1>
+      <p class="lede">Likho fixes typos as you write, suggests your next word, and helps you choose between
+        ka, ki and ke. It runs on your own machine in a few milliseconds.</p>
+      <p class="examples-title" id="examples-title">Try a sentence</p>
+      <ul class="examples" aria-labelledby="examples-title">
+        <li><button type="button" data-example="mjhe ap se baat krni hai">mjhe ap se baat krni hai</button></li>
+        <li><button type="button" data-example="kal k mtch ka kia scene hai">kal k mtch ka kia scene hai</button></li>
+        <li><button type="button" data-example="wo bhot acha hai, main ghr ja rha hon">wo bhot acha hai, main ghr ja rha hon</button></li>
+      </ul>
+    </div>
+
+    <div class="demo" id="demo">
+      <div class="demo-input">
+        <label for="input">Write in Roman Urdu</label>
+        <span class="counter" id="counter" aria-hidden="true"></span>
+        <textarea id="input" placeholder="mein ghr ja rha hon" maxlength="2000" spellcheck="false"
+                  autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      </div>
+      <div class="demo-output">
+        <span class="out-label" id="corrected-label">Corrected</span>
+        <div id="corrected" aria-live="polite" aria-labelledby="corrected-label"><span class="empty">Your corrected text appears here.</span></div>
+
+        <div class="chips-row" id="short-row" hidden>
+          <span class="out-label">Short forms: choose one</span>
+          <div id="shortforms" style="display:contents"></div>
+        </div>
+
+        <div class="chips-row">
+          <span class="out-label" id="next-label">Next word</span>
+          <div id="suggestions" role="group" aria-labelledby="next-label" style="display:contents">
+            <span class="hint">Type a word and a space.</span>
+          </div>
+        </div>
+        <div id="status" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">How it works</h2>
+      <p class="intro">Likho was trained on 3.4 million Roman Urdu sentences and on real chat messages. It looks at
+        each word and at the sentence around it.</p>
+      <ol class="steps">
+        <li>
+          <h3>You type the way you chat</h3>
+          <p>Short, fast and with dropped vowels. You don't need to change how you write.</p>
+          <span class="eg">mjhe ap se baat krni hai</span>
+        </li>
+        <li>
+          <h3>Each word is checked in context</h3>
+          <p>A spelling model finds the words you probably meant. A language model reads the sentence to pick the
+            one that fits.</p>
+          <span class="eg"><s>mjhe</s> mujhe, <s>krni</s> karni</span>
+        </li>
+        <li>
+          <h3>You keep control</h3>
+          <p>Clear typos are fixed. Short forms like <strong>k</strong> stay as you wrote them until you pick ka, ki or
+            ke, and your next word is one tap away.</p>
+          <span class="eg">ali <strong>k</strong>: ke, ka or ki?</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="numbers" aria-labelledby="numbers-title">
+    <div class="wrap">
+      <h2 id="numbers-title">Measured on held-out test data</h2>
+      <p class="intro">All results come from one run on sentences the models never saw during training. Each bar shows
+        the result next to the target set before testing.</p>
+      <dl class="stats">
+        <div class="stat">
+          <dt>Typos corrected</dt>
+          <dd class="num">80.1<small>%</small></dd>
+          <dd class="meter" aria-hidden="true"><span style="width:80.1%"></span><i style="left:80%"></i></dd>
+          <dd class="note">16,288 test typos. Target: 80%. Correct words are changed by mistake 1.6% of the time.</dd>
+        </div>
+        <div class="stat">
+          <dt>Keystrokes saved</dt>
+          <dd class="num">33<small>%</small></dd>
+          <dd class="meter" aria-hidden="true"><span style="width:33.27%"></span></dd>
+          <dd class="note">On 300 test sentences, picking from 3 next-word suggestions.</dd>
+        </div>
+        <div class="stat">
+          <dt>To correct a sentence</dt>
+          <dd class="num">3.9<small>ms</small></dd>
+          <dd class="meter" aria-hidden="true"><span style="width:7.8%"></span><i style="left:calc(100% - 2px)"></i></dd>
+          <dd class="note">Median for a 9-word sentence with typos, on one CPU thread. Target: under 50 ms.</dd>
+        </div>
+        <div class="stat">
+          <dt>Model size</dt>
+          <dd class="num">17.9<small>MB</small></dd>
+          <dd class="meter" aria-hidden="true"><span style="width:71.8%"></span><i style="left:calc(100% - 2px)"></i></dd>
+          <dd class="note">Language model and spelling model together. Target: under 25 MB.</dd>
+        </div>
+      </dl>
+      <p class="source">Full method and results: <a href="https://github.com/Abdul-Rafe8311/roman_urdu_suggester/blob/main/docs/final_report.md">final report</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Likho, a Roman Urdu typing assistant.</span>
+    <nav aria-label="Footer">
+      <a href="/docs">API reference</a>
+      <a class="gh" href="https://github.com/Abdul-Rafe8311/roman_urdu_suggester">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Source on GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const input = $("input"), correctedEl = $("corrected"), suggestionsEl = $("suggestions");
+const shortEl = $("shortforms"), shortRow = $("short-row"), statusEl = $("status"), counter = $("counter");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let timer = null, seq = 0, typing = null, lastFixes = new Set();
+
+// theme toggle: flips whatever is showing now and remembers the choice
+$("theme").addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  localStorage.setItem("likho-theme", root.dataset.theme);
+});
+
+const API_BASE = "https://supervisor-carpet-merry-phones.trycloudflare.com";
+async function post(path, body) {
+  const r = await fetch(`${API_BASE}${path}`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(body)
+});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 503) throw new Error("The model isn't loaded. Put the trained files in artifacts/models/ and restart the API.");
+  if (!r.ok) throw new Error(j.detail ? (typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail)) : r.statusText);
+  return j;
+}
+
+function el(tag, props = {}, text) {
+  const e = Object.assign(document.createElement(tag), props);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function renderCorrected(original, corrected, short = []) {
+  const ambig = new Map(short.map(s => [s.index, s]));
+  correctedEl.replaceChildren();
+  if (!corrected.trim()) {
+    correctedEl.append(el("span", { className: "empty" }, "Your corrected text appears here."));
+    lastFixes = new Set();
+    return;
+  }
+  const before = original.split(/\s+/).filter(Boolean), after = corrected.split(" ");
+  const fixes = new Set();
+  after.forEach((w, i) => {
+    if (i) correctedEl.append(" ");
+    if (before[i] !== undefined && before[i] !== w) {
+      const key = i + ":" + before[i] + ">" + w;
+      fixes.add(key);
+      // only words that just changed get the sweep; existing ones stay still while you type
+      const m = el("mark", { className: "fix" + (lastFixes.has(key) ? "" : " new"), tabIndex: 0 }, w);
+      m.dataset.was = before[i];
+      m.setAttribute("aria-label", `${w}, corrected from ${before[i]}`);
+      correctedEl.append(m);
+    } else if (ambig.has(i)) {
+      const u = el("span", { className: "ambig" }, w);
+      u.title = ambig.get(i).options.map(o => o.word).join(" / ");
+      correctedEl.append(u);
+    } else correctedEl.append(w);
+  });
+  lastFixes = fixes;
+}
+
+// ambiguous short forms (k = ki / ke / ka) and unsure fixes (krna = karna) are never applied for you: pick one
+function renderShortForms(list) {
+  shortRow.hidden = !list.length;
+  shortEl.replaceChildren(...list.map(({ index, original, options }) => {
+    const group = el("span", { className: "short" });
+    group.append(el("span", { className: "short-from" }, original));
+    options.forEach(({ word, probability }) => {
+      const b = el("button", { type: "button", className: "chip alt" }, word);
+      b.append(el("small", {}, Math.round(probability * 100) + "%"));
+      b.setAttribute("aria-label", `Replace ${original} with ${word}`);
+      b.addEventListener("click", () => replaceWord(index, word));
+      group.append(b);
+    });
+    return group;
+  }));
+}
+
+function renderSuggestions(list) {
+  if (!list.length) {
+    suggestionsEl.replaceChildren(el("span", { className: "hint" },
+      input.value.trim() ? "No suggestion yet. Keep typing." : "Type a word and a space."));
+    return;
+  }
+  suggestionsEl.replaceChildren(...list.map(({ word }) => {
+    const b = el("button", { type: "button", className: "chip" }, word);
+    b.setAttribute("aria-label", `Add ${word}`);
+    b.addEventListener("click", () => addWord(word));
+    return b;
+  }));
+}
+
+function replaceWord(index, word) {
+  let n = -1;
+  input.value = input.value.replace(/\S+/g, w => (++n === index ? word : w));
+  input.focus();
+  update();
+}
+
+function addWord(word) {
+  const t = input.value;
+  // a partly typed last word (no trailing space) is replaced; otherwise the word is appended
+  const base = t === "" || /\s$/.test(t) ? t : t.replace(/\S+$/, "");
+  input.value = base + word + " ";
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  update();
+}
+
+function updateCounter() {
+  const n = input.value.trim() ? input.value.trim().split(/\s+/).length : 0;
+  counter.textContent = n ? n + (n === 1 ? " word" : " words") : "";
+}
+
+async function update() {
+  const text = input.value, mine = ++seq;
+  updateCounter();
+  try {
+    const [c, s] = await Promise.all([
+      post("/correct", { text, user_style: {} }),
+      post("/suggest", { text, top_k: 4, user_style: {} }),
+    ]);
+    if (mine !== seq) return;  // a newer request superseded this one
+    statusEl.textContent = "";
+    renderCorrected(c.original, c.corrected, c.suggestions || []);
+    renderShortForms(c.suggestions || []);
+    renderSuggestions(s.suggestions);
+  } catch (e) {
+    if (mine === seq) statusEl.textContent = e.message;
+  }
+}
+
+function stopTyping() { clearInterval(typing); typing = null; }
+
+// fill the box with an example: typed out letter by letter once on load, instantly otherwise
+function play(text, animate) {
+  stopTyping();
+  if (!animate || reduceMotion) { input.value = text; update(); return; }
+  input.value = "";
+  let i = 0;
+  typing = setInterval(() => {
+    input.value = text.slice(0, ++i);
+    updateCounter();
+    if (text[i - 1] === " " || i === text.length) update();
+    if (i >= text.length) stopTyping();
+  }, 55);
+}
+
+document.querySelectorAll("[data-example]").forEach(b =>
+  b.addEventListener("click", () => { play(b.dataset.example, false); input.focus(); }));
+input.addEventListener("input", () => { stopTyping(); clearTimeout(timer); timer = setTimeout(update, 150); });
+input.addEventListener("pointerdown", stopTyping);
+input.addEventListener("keydown", stopTyping);
+
+// ?text=... opens the demo with that sentence (handy for sharing an example)
+const shared = new URLSearchParams(location.search).get("text");
+play(shared || "mjhe ap se baat krni hai", !shared);
+</script>
+</body>
+</html>
