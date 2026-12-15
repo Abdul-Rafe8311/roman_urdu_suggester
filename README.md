@@ -208,3 +208,5 @@ python -m pytest -q      # tests/test_pipeline_real.py is skipped until models a
 
 ## Docs
 `docs/data_report.md`, `data_sources.md`, `model_card.md`, `error_analysis.md`, `performance.md`, `handoff.md`, `results_for_slides.md`.
+
+Live demo: https://romanurdusuggester-frontend.vercel.app/
